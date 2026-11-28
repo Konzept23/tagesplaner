@@ -1,0 +1,4660 @@
+<!-- ========================================================= -->
+<!-- START BLOCK 1/4: GRUNDGERÜST & DESIGN (v1.0.1)            -->
+<!-- ========================================================= -->
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" id="metaThemeColor" content="#2c4c6b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png?v=1.0.1">
+  <link rel="apple-touch-icon" href="icon-192.png?v=1.0.1">
+  <title>Tageszettel &amp; Eisenhower-Planer (v1.0.1)</title>
+  <style>
+    /* --- FARBSCHEMA: LIGHT MODE (REIZARM & KONTRASTSTARK) --- */
+    :root {
+      --bg-main: #f3f5f7;
+      --bg-card: #ffffff;
+      --bg-soft: #f8fafc;
+      --text-main: #1e293b;
+      --text-muted: #52606d;
+      --border-color: #d8e0e8;
+      --border-strong: #9aa7b6;
+
+      --primary: #2c4c6b;
+      --primary-hover: #213a52;
+      --primary-light: #cde0f5;
+      --primary-text: #ffffff;
+
+      --ok: #4a935a;
+      --ok-bg: #eef7f0;
+      --warn: #d59b2a;
+      --warn-bg: #fcf7eb;
+      --danger: #d9534f;
+      --danger-hover: #bd3f3b;
+      --danger-bg: #fdf2f2;
+
+      --frog-bg: #edf7f0;
+      --frog-border: #3d7d4b;
+      --loop-border: #68559c;
+      --loop-bg: #f4f1fa;
+      --loop-text: #3f3068;
+
+      --q1-border: #d9534f;
+      --q1-bg: #fdf4f4;
+      --q1-head: #9e2d29;
+      --q2-border: #2c4c6b;
+      --q2-bg: #f1f6fa;
+      --q2-head: #213a52;
+      --q3-border: #d59b2a;
+      --q3-bg: #fdf9ee;
+      --q3-head: #8a6113;
+      --q4-border: #6c7a89;
+      --q4-bg: #f5f7f9;
+      --q4-head: #3f4b56;
+
+      --kofi-bg: #fff8e7;
+      --kofi-border: #d59b2a;
+      --kofi-btn: #2c4c6b;
+
+      --input-bg: #ffffff;
+      --badge-bg: #e8eef3;
+      --badge-text: #1e293b;
+      --bar-track: #d8e0e8;
+      --radius: 10px;
+    }
+
+    /* --- FARBSCHEMA: DARK MODE (body.dark-theme) --- */
+    body.dark-theme {
+      --bg-main: #121820;
+      --bg-card: #1e293b;
+      --bg-soft: #16202e;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --border-strong: #64748b;
+
+      --primary: #5282b5;
+      --primary-hover: #3e6b99;
+      --primary-light: #25405c;
+      --primary-text: #ffffff;
+
+      --ok: #5cb86c;
+      --ok-bg: #152c1d;
+      --warn: #e5ab3b;
+      --warn-bg: #312511;
+      --danger: #e05252;
+      --danger-hover: #c53b3b;
+      --danger-bg: #2f1a1d;
+
+      --frog-bg: #152e20;
+      --frog-border: #5cb86c;
+      --loop-border: #9f8cd1;
+      --loop-bg: #251e3b;
+      --loop-text: #e2daf7;
+
+      --q1-border: #e05252;
+      --q1-bg: #2a181b;
+      --q1-head: #f29a9a;
+      --q2-border: #5282b5;
+      --q2-bg: #162436;
+      --q2-head: #9ec2e6;
+      --q3-border: #e5ab3b;
+      --q3-bg: #2b2212;
+      --q3-head: #f2cf83;
+      --q4-border: #64748b;
+      --q4-bg: #182230;
+      --q4-head: #cbd5e1;
+
+      --kofi-bg: #272215;
+      --kofi-border: #e5ab3b;
+      --kofi-btn: #5282b5;
+
+      --input-bg: #121820;
+      --badge-bg: #2b394d;
+      --badge-text: #f1f5f9;
+      --bar-track: #334155;
+    }
+
+    /* --- BASIS & TOUCH-SCHUTZ --- */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: auto;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 12px calc(24px + env(safe-area-inset-bottom));
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input,
+    textarea,
+    select,
+    .selectable-text,
+    .legal-content,
+    .license-text,
+    .task-note-preview {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .app-shell {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    /* --- KOMPAKTER STICKY-HEADER --- */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px 14px;
+      margin: 0 -12px 12px -12px;
+      background: var(--bg-card);
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .version-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid var(--border-strong);
+    }
+
+    .app-date {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .topbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* --- 4 HAUPT-REITER --- */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .nav-tab {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      min-height: 48px;
+      padding: 8px 8px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      border-radius: var(--radius);
+      border: 2px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .nav-tab.aktiv {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary-hover);
+    }
+
+    .tab-badge {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+    }
+
+    .nav-tab.aktiv .tab-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .tab-section {
+      display: none;
+    }
+
+    .tab-section.aktiv {
+      display: block;
+    }
+
+    /* --- BUTTONS & FORMULARE --- */
+    button {
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      min-height: 44px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button:focus-visible,
+    summary:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    a:focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--ok);
+      color: #ffffff;
+      border-color: var(--ok);
+    }
+
+    .btn-danger {
+      background: var(--bg-card);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .btn-danger-solid {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger-hover);
+    }
+
+    .btn-neutral {
+      background: var(--bg-soft);
+      color: var(--text-main);
+      border-color: var(--border-strong);
+    }
+
+    .btn-confirm-safe {
+      background: var(--ok-bg);
+      color: var(--text-main);
+      border-color: var(--ok);
+    }
+
+    .btn-small {
+      min-height: 40px;
+      font-size: 0.88rem;
+      padding: 6px 11px;
+    }
+
+    .btn-mic {
+      min-width: 44px;
+      padding: 8px 11px;
+      background: var(--bg-soft);
+      border-color: var(--border-strong);
+    }
+
+    .btn-mic.aktiv-aufnahme {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger-hover);
+    }
+
+    .btn-toggle.aktiv {
+      background: var(--text-main);
+      color: var(--bg-main);
+      border-color: var(--text-main);
+    }
+
+    .btn-toggle.aktiv-blau {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-toggle.aktiv-gruen {
+      background: var(--frog-border);
+      color: #ffffff;
+      border-color: var(--frog-border);
+    }
+
+    .btn-toggle.aktiv-lila {
+      background: var(--loop-border);
+      color: #ffffff;
+      border-color: var(--loop-border);
+    }
+
+    /* Hover nur auf Geräten mit echtem Mauszeiger – verhindert klebende Hellblau-Buttons am Handy */
+    @media (hover: hover) {
+      button:hover:not(:disabled) {
+        background: var(--primary-light);
+      }
+
+      .nav-tab.aktiv:hover:not(:disabled),
+      .btn-primary:hover:not(:disabled),
+      .btn-toggle.aktiv-blau:hover:not(:disabled) {
+        background: var(--primary-hover);
+        color: var(--primary-text);
+      }
+
+      .btn-success:hover:not(:disabled) {
+        background: var(--ok);
+        color: #ffffff;
+        filter: brightness(0.92);
+      }
+
+      .btn-danger:hover:not(:disabled) {
+        background: var(--danger-bg);
+        color: var(--danger);
+      }
+
+      .btn-danger-solid:hover:not(:disabled),
+      .btn-mic.aktiv-aufnahme:hover:not(:disabled) {
+        background: var(--danger-hover);
+        color: #ffffff;
+      }
+
+      .btn-confirm-safe:hover:not(:disabled) {
+        background: var(--ok);
+        color: #ffffff;
+      }
+
+      .btn-toggle.aktiv:hover:not(:disabled) {
+        background: var(--text-main);
+        color: var(--bg-main);
+      }
+
+      .btn-toggle.aktiv-gruen:hover:not(:disabled) {
+        background: var(--frog-border);
+        color: #ffffff;
+      }
+
+      .btn-toggle.aktiv-lila:hover:not(:disabled) {
+        background: var(--loop-border);
+        color: #ffffff;
+      }
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    textarea,
+    select {
+      font-family: inherit;
+      font-size: 1rem;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 2px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--input-bg);
+      color: var(--text-main);
+    }
+
+    textarea {
+      min-height: 72px;
+      resize: vertical;
+    }
+
+    /* --- KARTEN / PANELS --- */
+    .panel {
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .panel-sub {
+      margin: 0 0 10px 0;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .btn-gruppe {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* --- JALOUSIEN / AKKORDEON-SYSTEM --- */
+    .accordion-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius);
+    }
+
+    .jalousie-liste {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    details.jalousie {
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    details.jalousie[open] {
+      border-color: var(--primary);
+    }
+
+    details.jalousie > summary {
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-height: 54px;
+      padding: 13px 16px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      background: var(--bg-soft);
+    }
+
+    details.jalousie > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    @media (hover: hover) {
+      details.jalousie > summary:hover {
+        background: var(--primary-light);
+      }
+    }
+
+    details.jalousie > summary::after {
+      content: "▼";
+      font-size: 0.88rem;
+      flex: 0 0 auto;
+    }
+
+    details.jalousie[open] > summary::after {
+      content: "▲";
+    }
+
+    .jalousie-sub {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .jalousie-inhalt {
+      padding: 14px 16px;
+      border-top: 2px solid var(--border-color);
+      background: var(--bg-card);
+    }
+
+    /* Jalousie für ältere erledigte Tage im Tageszettel */
+    details.jalousie-archiv {
+      margin-top: 14px;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius);
+      background: var(--bg-soft);
+      overflow: hidden;
+    }
+
+    details.jalousie-archiv > summary {
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 46px;
+      padding: 10px 14px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    details.jalousie-archiv > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.jalousie-archiv > summary::after {
+      content: "▼";
+      font-size: 0.85rem;
+    }
+
+    details.jalousie-archiv[open] > summary::after {
+      content: "▲";
+    }
+
+    .jalousie-archiv-inhalt {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-card);
+    }
+
+    .archiv-tag-gruppe {
+      margin-bottom: 14px;
+    }
+
+    .archiv-tag-gruppe:last-child {
+      margin-bottom: 0;
+    }
+
+    .archiv-tag-titel {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin: 0 0 6px 0;
+    }
+
+    /* --- SCHNELLEINGABE & ÜBERFÄLLIG --- */
+    .quick-add-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .quick-input-wrap {
+      display: flex;
+      flex: 1 1 240px;
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .quick-add-input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .ueberfaellig-panel {
+      border: 2px solid var(--danger);
+      background: var(--danger-bg);
+    }
+
+    /* --- ROLLIERENDE 7-TAGE-LEISTE --- */
+    .wochen-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tag-kachel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 4px;
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-soft);
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: center;
+      min-height: 82px;
+      width: 100%;
+    }
+
+    .tag-kachel.gewaehlt {
+      border: 2px solid var(--primary);
+      background: var(--primary-light);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .tag-kachel.ueberbucht {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .tag-kachel.gewaehlt.ueberbucht {
+      border: 2px solid var(--danger);
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+
+    @media (hover: hover) {
+      .tag-kachel.gewaehlt:hover:not(:disabled) {
+        background: var(--primary-light);
+      }
+
+      .tag-kachel.ueberbucht:hover:not(:disabled) {
+        background: var(--danger-bg);
+      }
+    }
+
+    .tag-wochentag {
+      font-size: 0.9rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .tag-datum {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .tag-werte {
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-top: 4px;
+      line-height: 1.2;
+    }
+
+    .tag-balken-huelle {
+      width: 100%;
+      height: 7px;
+      background: var(--bar-track);
+      border-radius: 4px;
+      margin-top: auto;
+      padding-top: 0;
+      overflow: hidden;
+    }
+
+    .tag-balken-fuellung {
+      height: 100%;
+      background: var(--ok);
+    }
+
+    .tag-balken-fuellung.voll {
+      background: var(--warn);
+    }
+
+    .tag-balken-fuellung.ueber {
+      background: var(--danger);
+    }
+
+    /* --- TAGES-BUDGET-BALKEN --- */
+    .tages-budget-box {
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 2px solid var(--border-color);
+      background: var(--bg-soft);
+      margin-bottom: 12px;
+    }
+
+    .tages-budget-box.warnung {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .budget-kopf {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .budget-balken-gross {
+      width: 100%;
+      height: 14px;
+      background: var(--bar-track);
+      border-radius: 7px;
+      overflow: hidden;
+    }
+
+    .budget-balken-gross-fill {
+      height: 100%;
+      background: var(--ok);
+    }
+
+    .budget-hinweis {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--danger);
+    }
+
+    /* --- AUFGABEN-KARTEN --- */
+    .task-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius);
+    }
+
+    .task-card.ist-frosch {
+      border: 2px solid var(--frog-border);
+      background: var(--frog-bg);
+    }
+
+    .task-card.ist-dauerlaeufer {
+      border-left: 6px solid var(--loop-border);
+    }
+
+    .task-check-btn {
+      flex: 0 0 auto;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 10px;
+      font-size: 1.2rem;
+      font-weight: 900;
+      border-radius: 8px;
+      border: 2px solid var(--ok);
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    @media (hover: hover) {
+      .task-check-btn:hover:not(:disabled) {
+        background: var(--ok);
+        color: #ffffff;
+      }
+    }
+
+    .task-body {
+      flex: 1 1 auto;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .task-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+      word-break: break-word;
+    }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid var(--border-color);
+    }
+
+    .badge-frosch {
+      background: var(--frog-border);
+      color: #ffffff;
+      border-color: var(--frog-border);
+    }
+
+    .badge-loop {
+      background: var(--loop-bg);
+      color: var(--loop-text);
+      border-color: var(--loop-border);
+    }
+
+    .badge-datum {
+      background: var(--primary-light);
+      color: var(--text-main);
+      border-color: var(--primary);
+    }
+
+    .badge-demo {
+      background: var(--warn-bg);
+      color: var(--text-main);
+      border-color: var(--warn);
+    }
+
+    .task-note-preview {
+      margin-top: 6px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      border-left: 3px solid var(--border-strong);
+      padding-left: 8px;
+      word-break: break-word;
+    }
+
+    .task-quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    /* --- EISENHOWER MATRIX (2x2) --- */
+    .eingang-panel {
+      border: 2px solid var(--loop-border);
+      background: var(--loop-bg);
+    }
+
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .quadrant {
+      border-radius: var(--radius);
+      padding: 13px;
+      border: 2px solid var(--border-color);
+      background: var(--bg-card);
+    }
+
+    .quadrant-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .quadrant h2 {
+      margin: 0;
+      font-size: 1.06rem;
+    }
+
+    .quadrant-count {
+      font-size: 0.86rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 2px solid var(--border-strong);
+    }
+
+    .quadrant-sub {
+      margin: 0 0 10px 0;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .q1 { border-color: var(--q1-border); background: var(--q1-bg); }
+    .q1 h2 { color: var(--q1-head); }
+    .q2 { border-color: var(--q2-border); background: var(--q2-bg); }
+    .q2 h2 { color: var(--q2-head); }
+    .q3 { border-color: var(--q3-border); background: var(--q3-bg); }
+    .q3 h2 { color: var(--q3-head); }
+    .q4 { border-color: var(--q4-border); background: var(--q4-bg); }
+    .q4 h2 { color: var(--q4-head); }
+
+    /* --- REITER: LÜCKE NUTZEN --- */
+    .filter-reihe {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .opt-label {
+      font-size: 0.92rem;
+      font-weight: 800;
+      margin-right: 4px;
+    }
+
+    .luecken-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .luecken-spalte {
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 13px;
+    }
+
+    .luecken-spalte h3 {
+      margin: 0 0 10px 0;
+      font-size: 1.05rem;
+    }
+
+    /* --- EINSTELLUNGEN, ARCHIV & RECHTLICHES --- */
+    .budget-zeile {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border-color);
+      max-width: 420px;
+    }
+
+    .budget-zeile label {
+      font-weight: 800;
+    }
+
+    .budget-zeile input {
+      width: 96px;
+      text-align: right;
+    }
+
+    .kat-liste {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .kat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--bg-soft);
+      border: 2px solid var(--border-color);
+      font-weight: 700;
+    }
+
+    .info-box {
+      padding: 11px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-soft);
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+    }
+
+    .csv-modus-zeile {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 10px 0 12px 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-color);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .csv-modus-zeile label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .archiv-auswahl-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .archiv-status-box {
+      padding: 11px 13px;
+      border-radius: 8px;
+      border: 2px solid var(--primary);
+      background: var(--primary-light);
+      font-size: 0.96rem;
+      font-weight: 800;
+      margin: 10px 0;
+    }
+
+    .archiv-warnung-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 2px solid var(--warn);
+      background: var(--warn-bg);
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .trennung-oben {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 2px solid var(--border-color);
+    }
+
+    .legende-liste {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .legende-liste li {
+      margin-bottom: 8px;
+    }
+
+    /* Rechtstexte, Ko-fi & MIT-Lizenz */
+    .legal-content h3 {
+      margin: 14px 0 6px 0;
+      font-size: 1.02rem;
+    }
+
+    .legal-content h3:first-child {
+      margin-top: 0;
+    }
+
+    .legal-content p {
+      margin: 0 0 10px 0;
+      font-size: 0.93rem;
+    }
+
+    .legal-content a {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .kofi-box {
+      margin: 14px 0;
+      padding: 14px;
+      border-radius: var(--radius);
+      border: 2px solid var(--kofi-border);
+      background: var(--kofi-bg);
+    }
+
+    .kofi-box h3 {
+      margin: 0 0 6px 0;
+      font-size: 1.04rem;
+    }
+
+    .kofi-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      background: var(--kofi-btn);
+      color: #ffffff !important;
+      text-decoration: none;
+      font-weight: 800;
+      border: 2px solid var(--primary-hover);
+      margin-top: 6px;
+    }
+
+    @media (hover: hover) {
+      .kofi-btn:hover {
+        background: var(--primary-hover);
+      }
+    }
+
+    .license-details {
+      margin-top: 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--bg-soft);
+      padding: 8px 12px;
+    }
+
+    .license-details > summary {
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 4px 0;
+    }
+
+    .license-text {
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      margin: 10px 0 4px 0;
+      color: var(--text-main);
+    }
+
+    /* --- HEUTE GESCHAFFT --- */
+    .geschafft-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 2px solid var(--border-color);
+    }
+
+    .geschafft-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
+      background: var(--ok-bg);
+      border: 2px solid var(--ok);
+      border-radius: 8px;
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+
+    .geschafft-rechts {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .leer-hinweis {
+      padding: 16px;
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius);
+      text-align: center;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-soft);
+    }
+
+    /* --- FOOTER MIT SPRUNGMARKEN --- */
+    .app-footer {
+      margin-top: 22px;
+      padding: 14px 12px;
+      border-top: 2px solid var(--border-color);
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .footer-link-btn {
+      min-height: 36px;
+      padding: 4px 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+    }
+
+    /* --- MODALS (MOBILE-TASTATUR & SAFE-AREA OPTIMIERT) --- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 16, 24, 0.76);
+      display: none;
+      justify-content: center;
+      align-items: flex-start;
+      padding: calc(16px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom)) 12px;
+      overflow-y: auto;
+      z-index: 1500;
+    }
+
+    .modal-overlay.offen {
+      display: flex;
+    }
+
+    .modal-overlay.hoeher {
+      z-index: 1800;
+      align-items: center;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 620px;
+      max-height: min(85vh, 85dvh);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      scroll-padding-bottom: 120px;
+      background: var(--bg-card);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .modal-box.keyboard-open {
+      padding-bottom: 42vh;
+    }
+
+    .confirm-box {
+      max-width: 500px;
+      border: 3px solid var(--danger);
+    }
+
+    .confirm-box.stufe-2 {
+      border-width: 3px;
+      border-color: var(--danger);
+      background: var(--bg-card);
+    }
+
+    .notice-box {
+      max-width: 480px;
+      border: 2px solid var(--primary);
+    }
+
+    .confirm-step-badge {
+      display: inline-block;
+      margin-bottom: 8px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+    }
+
+    .confirm-box h2 {
+      margin: 0 0 10px 0;
+      font-size: 1.18rem;
+      color: var(--danger);
+    }
+
+    .notice-box h2 {
+      margin: 0 0 10px 0;
+      font-size: 1.18rem;
+      color: var(--primary);
+    }
+
+    .confirm-text,
+    .notice-text {
+      font-size: 0.98rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      white-space: pre-line;
+    }
+
+    .confirm-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 2px solid var(--border-color);
+    }
+
+    /* Striktes 2-Spalten-Grid für die doppelte Sicherheitsabfrage (niemals Umbruch) */
+    #confirmActions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 2px solid var(--border-color);
+    }
+
+    #confirmActions button {
+      width: 100%;
+      min-width: 0;
+      min-height: 48px;
+      padding: 8px 6px;
+      font-size: 0.9rem;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .modal-box h2 {
+      margin-top: 0;
+      font-size: 1.24rem;
+    }
+
+    .form-feld {
+      margin-bottom: 12px;
+    }
+
+    .form-feld label {
+      display: block;
+      font-size: 0.93rem;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    .form-feld input[type="text"],
+    .form-feld input[type="date"],
+    .form-feld textarea,
+    .form-feld select {
+      width: 100%;
+    }
+
+    .label-mit-aktion {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .label-mit-aktion label {
+      margin-bottom: 0;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    .feld-hinweis {
+      margin-top: 6px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .meta-readonly {
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-color);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .etappen-box {
+      margin-top: 12px;
+      padding: 12px;
+      background: var(--bg-soft);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius);
+    }
+
+    .modal-fuss {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 2px solid var(--border-color);
+    }
+
+    /* --- TOAST MIT SOFORT-UNDO & KORREKTUR --- */
+    .toast {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      width: calc(100% - 24px);
+      max-width: 560px;
+      padding: 12px 14px;
+      background: var(--text-main);
+      color: var(--bg-main);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      z-index: 2000;
+    }
+
+    .toast.sichtbar {
+      display: flex;
+    }
+
+    .toast-text {
+      font-size: 0.94rem;
+      font-weight: 700;
+      flex: 1 1 180px;
+    }
+
+    .toast-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .toast-btn {
+      min-height: 36px;
+      padding: 5px 10px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      border-radius: 6px;
+      border: 1px solid var(--bg-main);
+      background: var(--bg-main);
+      color: var(--text-main);
+    }
+
+    @media (hover: hover) {
+      .toast-btn:hover {
+        background: var(--primary-light);
+        color: var(--text-main);
+      }
+    }
+
+    /* --- RESPONSIVE ANPASSUNG FÜR SMARTPHONES --- */
+    @media (max-width: 680px) {
+      .matrix-grid,
+      .luecken-grid,
+      .archiv-auswahl-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .wochen-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .nav-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .wochen-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .form-grid-2,
+      .form-grid-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .app-title {
+        font-size: 1.08rem;
+      }
+    }
+  </style>
+</head>
+<!-- ========================================================= -->
+<!-- ENDE BLOCK 1/4                                            -->
+<!-- ========================================================= -->
+<!-- ========================================================= -->
+<!-- START BLOCK 2/4: SICHTBARE OBERFLÄCHE (v1.0.1)            -->
+<!-- ========================================================= -->
+<body>
+  <div class="app-shell" id="appRoot">
+
+    <!-- KOMPAKTER STICKY-HEADER -->
+    <header class="topbar">
+      <div>
+        <div class="title-row">
+          <h1 class="app-title">Tageszettel &amp; Eisenhower-Planer</h1>
+          <span class="version-tag" id="versionTag">v1.0.1</span>
+        </div>
+        <div class="app-date" id="datumAnzeige">Lädt...</div>
+      </div>
+      <div class="topbar-right">
+        <button type="button" class="btn-primary" data-action="open-new-modal">+ Neue Aufgabe</button>
+        <button type="button" id="themeBtn" data-action="toggle-theme" aria-label="Farbmodus wechseln">🌙 Dunkel</button>
+      </div>
+    </header>
+
+    <!-- 4 HAUPT-REITER -->
+    <nav class="nav-tabs" aria-label="Hauptbereiche">
+      <button type="button" class="nav-tab aktiv" id="nav-heute" data-action="switch-tab" data-tab="heute">
+        Tageszettel <span class="tab-badge" id="badgeHeute">0</span>
+      </button>
+      <button type="button" class="nav-tab" id="nav-matrix" data-action="switch-tab" data-tab="matrix">
+        Matrix <span class="tab-badge" id="badgeMatrix">0</span>
+      </button>
+      <button type="button" class="nav-tab" id="nav-luecke" data-action="switch-tab" data-tab="luecke">
+        Lücke nutzen
+      </button>
+      <button type="button" class="nav-tab" id="nav-settings" data-action="switch-tab" data-tab="settings">
+        Einstellungen
+      </button>
+    </nav>
+
+    <!-- ======================================================= -->
+    <!-- REITER 1: TAGESZETTEL (STARTSEITE)                      -->
+    <!-- ======================================================= -->
+    <section class="tab-section aktiv" id="tab-heute">
+
+      <!-- Schmale Schnelleingabe mit optionaler Spracheingabe -->
+      <div class="panel">
+        <div class="quick-add-bar">
+          <div class="quick-input-wrap">
+            <input
+              type="text"
+              id="quickTitel"
+              class="quick-add-input"
+              placeholder="Schnell notieren (z. B. Zahnarzt anrufen)..."
+              autocomplete="off"
+            >
+            <button type="button" class="btn-mic" data-action="dictate" data-target="quickTitel" title="Per Sprache einsprechen" aria-label="Titel einsprechen">🎤</button>
+          </div>
+          <div class="btn-gruppe">
+            <button type="button" class="btn-primary" id="btnQuickAktiverTag" data-action="quick-add" data-today="1">+ Für Heute</button>
+            <button type="button" data-action="quick-add" data-today="0" title="Legt die Aufgabe ohne Datum im Matrix-Eingang ab">+ Später sortieren</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Überfällige Aufgaben von früheren Tagen (nur sichtbar, wenn vorhanden) -->
+      <div class="panel ueberfaellig-panel" id="ueberfaelligPanel" style="display: none;">
+        <div class="panel-header">
+          <h2 class="panel-title">Noch offen von früheren Tagen</h2>
+          <button type="button" class="btn-small btn-primary" data-action="move-overdue-today">Alle auf Heute holen</button>
+        </div>
+        <div id="ueberfaelligListe"></div>
+      </div>
+
+      <!-- Rollierende 7-Tage-Ansicht & Tageszettel -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title" id="tageszettelUeberschrift">Tageszettel: Heute</h2>
+          <div class="btn-gruppe">
+            <button type="button" class="btn-small" id="btnZurueckHeute" style="display: none;" data-action="select-today">Zurück zu Heute</button>
+            <button type="button" class="btn-small" data-action="ask-move-rest-tomorrow">Offenes auf nächsten Tag</button>
+            <button type="button" class="btn-small btn-primary" id="btnUngeplante" data-action="auto-fill-week" title="Verteilt wichtige/dringende Aufgaben ohne Datum automatisch auf freie Zeitfenster">Ungeplante einplanen (0)</button>
+          </div>
+        </div>
+
+        <!-- Rollierende 7 Tage (immer ab Heute nach rechts) -->
+        <div class="wochen-grid" id="wochenLeiste"></div>
+
+        <!-- Auslastungsbalken für den gewählten Tag -->
+        <div class="tages-budget-box" id="tagesBudgetBox">
+          <div class="budget-kopf">
+            <span id="budgetTextLinks">Verplant: 0 Min</span>
+            <span id="budgetTextRechts">Noch frei: 0 Min</span>
+          </div>
+          <div class="budget-balken-gross">
+            <div class="budget-balken-gross-fill" id="budgetBalkenFill" style="width: 0%;"></div>
+          </div>
+          <div class="budget-hinweis" id="budgetWarnung" style="display: none;"></div>
+        </div>
+
+        <!-- Aufgaben des gewählten Tages -->
+        <div id="tagesListe"></div>
+
+        <!-- Heute geschafft (mit Zurückholen-Button je Eintrag) -->
+        <div class="geschafft-box" id="geschafftBereich" style="display: none;">
+          <h3 style="margin: 0 0 10px 0; font-size: 1.05rem; color: var(--ok);">Heute bereits geschafft</h3>
+          <div id="geschafftListe"></div>
+        </div>
+
+        <!-- Jalousie für ältere erledigte Tage (standardmäßig zugeklappt) -->
+        <details class="jalousie-archiv" id="aeltereArchivDetails" style="display: none;">
+          <summary id="aeltereArchivSummary">Ältere erledigte Aufgaben (0)</summary>
+          <div class="jalousie-archiv-inhalt" id="aeltereArchivListe"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- REITER 2: EISENHOWER-MATRIX (IMMER VOLLSTÄNDIG OFFEN)   -->
+    <!-- ======================================================= -->
+    <section class="tab-section" id="tab-matrix">
+
+      <div class="panel">
+        <div class="panel-header" style="margin-bottom: 0;">
+          <div>
+            <h2 class="panel-title">Eisenhower-Matrix (Gesamtübersicht)</h2>
+            <p class="panel-sub" style="margin: 4px 0 0 0;">
+              Hier sind immer alle offenen Aufgaben sichtbar. Tippe auf eine Aufgabe, um sie einzuplanen oder zu bearbeiten.
+            </p>
+          </div>
+          <button type="button" class="btn-primary" data-action="open-new-modal">+ Neue Aufgabe</button>
+        </div>
+      </div>
+
+      <!-- Unsortierter Eingang (nur sichtbar, wenn Aufgaben darin liegen) -->
+      <div class="panel eingang-panel" id="eingangPanel" style="display: none;">
+        <div class="panel-header">
+          <h2 class="panel-title">Eingang (noch nicht in die Matrix sortiert)</h2>
+        </div>
+        <div id="eingangListe"></div>
+      </div>
+
+      <!-- 4 Quadranten -->
+      <div class="matrix-grid">
+        <div class="quadrant q1">
+          <div class="quadrant-head">
+            <h2>1. Sofort erledigen</h2>
+            <span class="quadrant-count" id="countQ1">0</span>
+          </div>
+          <p class="quadrant-sub">Wichtig &amp; Dringend – Fristen, akute Themen</p>
+          <div id="listeQ1"></div>
+        </div>
+
+        <div class="quadrant q2">
+          <div class="quadrant-head">
+            <h2>2. Einplanen &amp; Dranbleiben</h2>
+            <span class="quadrant-count" id="countQ2">0</span>
+          </div>
+          <p class="quadrant-sub">Wichtig, nicht dringend – Projekte, Reparaturen, Ziele</p>
+          <div id="listeQ2"></div>
+        </div>
+
+        <div class="quadrant q3">
+          <div class="quadrant-head">
+            <h2>3. Kurz klären / Delegieren</h2>
+            <span class="quadrant-count" id="countQ3">0</span>
+          </div>
+          <p class="quadrant-sub">Dringend, weniger wichtig – Rückrufe, Orga-Kleinkram</p>
+          <div id="listeQ3"></div>
+        </div>
+
+        <div class="quadrant q4">
+          <div class="quadrant-head">
+            <h2>4. Parkplatz &amp; Pausenfüller</h2>
+            <span class="quadrant-count" id="countQ4">0</span>
+          </div>
+          <p class="quadrant-sub">Weder dringend noch akut wichtig – Ideen &amp; Nebenprojekte</p>
+          <div id="listeQ4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- REITER 3: SPONTANE LÜCKE NUTZEN (ZEIT- & ORTSFILTER)    -->
+    <!-- ======================================================= -->
+    <section class="tab-section" id="tab-luecke">
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Spontane Lücke nutzen</h2>
+            <p class="panel-sub" style="margin: 4px 0 0 0;">
+              Wähle deine freie Zeit und deinen Ort – deine Eisenhower-Matrix bleibt davon komplett unberührt.
+            </p>
+          </div>
+          <button type="button" class="btn-small" data-action="reset-filters">Zurücksetzen</button>
+        </div>
+
+        <div class="filter-reihe">
+          <span class="opt-label">Freie Zeit:</span>
+          <button type="button" class="btn-small btn-toggle" data-action="set-filter-time" data-fzeit="15">15 Min</button>
+          <button type="button" class="btn-small btn-toggle" data-action="set-filter-time" data-fzeit="30">30 Min</button>
+          <button type="button" class="btn-small btn-toggle aktiv-blau" data-action="set-filter-time" data-fzeit="45">45 Min</button>
+          <button type="button" class="btn-small btn-toggle" data-action="set-filter-time" data-fzeit="60">1 Std</button>
+          <button type="button" class="btn-small btn-toggle" data-action="set-filter-time" data-fzeit="120">2 Std</button>
+          <button type="button" class="btn-small btn-toggle" data-action="set-filter-time" data-fzeit="0">Alle Zeiten</button>
+        </div>
+
+        <div class="filter-reihe">
+          <span class="opt-label">Wo bin ich:</span>
+          <button type="button" class="btn-small btn-toggle aktiv" data-action="set-filter-ort" data-fort="alle">Überall</button>
+          <button type="button" class="btn-small btn-toggle" data-action="set-filter-ort" data-fort="unterwegs">💻 Unterwegs / Schule</button>
+          <button type="button" class="btn-small btn-toggle" data-action="set-filter-ort" data-fort="zuhause">🏠 Zuhause</button>
+
+          <span class="opt-label" style="margin-left: 6px;">Bereich:</span>
+          <select id="filterKategorie" aria-label="Bereich filtern" style="min-height: 40px; padding: 6px 10px; font-size: 0.92rem;"></select>
+        </div>
+      </div>
+
+      <div class="luecken-grid">
+        <div class="luecken-spalte">
+          <h3 id="lueckenTitelNormal">Komplett erledigen (bis 45 Min)</h3>
+          <div id="lueckenListeNormal"></div>
+        </div>
+        <div class="luecken-spalte">
+          <h3>🔄 Laufende Projekte &amp; Pausenfüller</h3>
+          <p class="panel-sub">Projekte ohne festes Ende – bleiben nach dem Abhaken erhalten.</p>
+          <div id="lueckenListeLoop"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- REITER 4: EINSTELLUNGEN (KOMPLETT ALS JALOUSIEN)        -->
+    <!-- ======================================================= -->
+    <section class="tab-section" id="tab-settings">
+
+      <div class="accordion-controls">
+        <strong style="font-size: 0.98rem;">Einstellungen, Backups &amp; Rechtliches</strong>
+        <div class="btn-gruppe">
+          <button type="button" class="btn-small" data-action="accordion-open-all">▼ Alle aufklappen</button>
+          <button type="button" class="btn-small" data-action="accordion-close-all">▲ Alle schließen</button>
+        </div>
+      </div>
+
+      <div class="jalousie-liste" id="settingsAccordionList">
+
+        <!-- JALOUSIE 1: WOCHEN-ZEITBUDGET -->
+        <details class="jalousie" id="acc-budget">
+          <summary>
+            <div>
+              Wochen-Zeitbudget
+              <span class="jalousie-sub">Wie viele Stunden hast du je Wochentag realistisch für Aufgaben?</span>
+            </div>
+          </summary>
+          <div class="jalousie-inhalt">
+            <p class="panel-sub">Die Stunden gelten automatisch für jedes passende Datum in der 7-Tage-Leiste.</p>
+            <div id="budgetEingaben"></div>
+            <div style="margin-top: 14px;">
+              <button type="button" class="btn-success" data-action="save-budget">Budget speichern</button>
+            </div>
+          </div>
+        </details>
+
+        <!-- JALOUSIE 2: DARSTELLUNG & BEREICHE -->
+        <details class="jalousie" id="acc-design">
+          <summary>
+            <div>
+              Darstellung (Hell / Dunkel) &amp; Bereiche
+              <span class="jalousie-sub">Farbmodus wechseln und eigene Kategorien verwalten</span>
+            </div>
+          </summary>
+          <div class="jalousie-inhalt">
+            <h3 style="margin: 0 0 8px 0; font-size: 1rem;">Farbmodus</h3>
+            <div class="btn-gruppe" style="margin-bottom: 16px;">
+              <button type="button" id="setLightBtn" data-action="set-theme" data-theme="light">☀️ Hell-Modus</button>
+              <button type="button" id="setDarkBtn" data-action="set-theme" data-theme="dark">🌙 Dunkel-Modus</button>
+            </div>
+
+            <h3 style="margin: 0 0 6px 0; font-size: 1rem;">Eigene Bereiche (Kategorien)</h3>
+            <div class="kat-liste" id="katListe"></div>
+            <div class="quick-add-bar">
+              <input type="text" id="neueKat" class="quick-add-input" placeholder="Neuer Bereich (z. B. Schule)..." autocomplete="off">
+              <button type="button" class="btn-primary" data-action="add-category">+ Hinzufügen</button>
+            </div>
+          </div>
+        </details>
+
+        <!-- JALOUSIE 3: OFFENE AUFGABEN (CSV EXPORT & IMPORT) -->
+        <details class="jalousie" id="acc-csv-open">
+          <summary>
+            <div>
+              Offene Aufgaben (CSV Export &amp; Import)
+              <span class="jalousie-sub">Aktive Aufgaben als Excel-/LibreOffice-CSV inkl. Duplikatsprüfung</span>
+            </div>
+          </summary>
+          <div class="jalousie-inhalt">
+            <div class="info-box">
+              <strong>Was steckt in dieser CSV?</strong> Ausschließlich deine <strong>offenen Aufgaben</strong> aus Tageszettel und Eisenhower-Matrix (Titel, Priorität, Dauer, Datum, Ort, Bereich, Status, Notiz). Beim anhängenden Import werden identische Einträge automatisch übersprungen.
+            </div>
+
+            <div class="csv-modus-zeile">
+              <span>Beim CSV-Import:</span>
+              <label><input type="radio" name="csvModus" value="add" checked> Anhängen (Duplikate überspringen)</label>
+              <label><input type="radio" name="csvModus" value="replace"> Bestehende ersetzen (2-Stufen-Abfrage)</label>
+            </div>
+
+            <div class="btn-gruppe">
+              <button type="button" class="btn-primary" data-action="export-csv-open">Offene Aufgaben als CSV herunterladen</button>
+              <button type="button" data-action="trigger-csv-import">CSV importieren</button>
+              <input type="file" id="csvImportDatei" accept=".csv,.txt" style="display: none;">
+            </div>
+          </div>
+        </details>
+
+        <!-- JALOUSIE 4: ERLEDIGTE AUFGABEN (BELEG-CSV & ARCHIV) -->
+        <details class="jalousie" id="acc-archiv">
+          <summary>
+            <div>
+              Erledigte Aufgaben (Beleg-CSV &amp; Archiv)
+              <span class="jalousie-sub" id="archivJalousieSub">Zeitraum wählen, als Nachweis exportieren oder gezielt bereinigen</span>
+            </div>
+          </summary>
+          <div class="jalousie-inhalt">
+            <div class="info-box">
+              <strong>Was steckt in dieser CSV?</strong> Alle abgehakten Aufgaben und verbuchten Projekt-Schritte im gewählten Zeitraum (Datum, Uhrzeit, Titel, Art, Dauer, Bereich, Notiz) – ideal als Beleg oder zum Kopieren.
+            </div>
+
+            <div style="font-weight: 800; margin-bottom: 8px;">1. Zeitraum auswählen:</div>
+            <div class="btn-gruppe">
+              <button type="button" class="btn-small btn-toggle aktiv-blau" data-action="set-archiv-modus" data-amodus="heute">Heute</button>
+              <button type="button" class="btn-small btn-toggle" data-action="set-archiv-modus" data-amodus="monat_aktuell">Aktueller Monat (bis heute)</button>
+              <button type="button" class="btn-small btn-toggle" data-action="set-archiv-modus" data-amodus="monat_letzter">Letzter Monat</button>
+              <button type="button" class="btn-small btn-toggle" data-action="set-archiv-modus" data-amodus="gesamt">Gesamter Zeitraum</button>
+            </div>
+
+            <div class="archiv-auswahl-grid">
+              <div>
+                <label for="archivTagSelect" style="display: block; font-weight: 800; margin-bottom: 4px;">Einzelner Tag aus dem Archiv:</label>
+                <select id="archivTagSelect" style="width: 100%;"></select>
+              </div>
+              <div>
+                <label for="archivMonatSelect" style="display: block; font-weight: 800; margin-bottom: 4px;">Bestimmter Monat aus dem Archiv:</label>
+                <select id="archivMonatSelect" style="width: 100%;"></select>
+              </div>
+            </div>
+
+            <div class="archiv-status-box" id="archivStatusBox">
+              Auswahl: Heute – 0 erledigte Einträge
+            </div>
+            <div class="archiv-warnung-box" id="archivExportHinweis" style="display: none;"></div>
+
+            <div class="btn-gruppe">
+              <button type="button" class="btn-primary" id="btnArchivCsv" data-action="export-csv-archiv">Auswahl als CSV herunterladen</button>
+              <button type="button" id="btnArchivCopy" data-action="copy-archiv-text">Als Text kopieren</button>
+              <button type="button" class="btn-danger" id="btnArchivLoeschen" data-action="ask-delete-archiv">Nur diese Auswahl löschen</button>
+            </div>
+          </div>
+        </details>
+
+        <!-- JALOUSIE 5: BACKUP (JSON), VORLAGEN (SAFE-JOIN), DEMO & LÖSCHEN -->
+        <details class="jalousie" id="acc-backup">
+          <summary>
+            <div>
+              Komplett-Backup (JSON), Vorlagen &amp; Daten löschen
+              <span class="jalousie-sub">Vollsicherung, anonymer Vorlagen-Export (Safe-Join), Demo-Modus &amp; Reset</span>
+            </div>
+          </summary>
+          <div class="jalousie-inhalt">
+            <h3 style="margin: 0 0 6px 0; font-size: 1rem;">Vollständige Sicherung (.json)</h3>
+            <div class="info-box">
+              Sichert den kompletten Stand der App: alle offenen Aufgaben, das gesamte Erledigt-Archiv, Export-Vermerke, Wochen-Zeitbudget, Bereiche und Hell-/Dunkel-Modus.
+            </div>
+            <div class="btn-gruppe">
+              <button type="button" class="btn-primary" data-action="export-json">Komplett-Backup (JSON) speichern</button>
+              <button type="button" data-action="trigger-json-import">JSON-Backup laden</button>
+              <input type="file" id="jsonImportDatei" accept=".json" style="display: none;">
+            </div>
+
+            <div class="trennung-oben">
+              <h3 style="margin: 0 0 6px 0; font-size: 1rem;">Anonymer Vorlagen-Export &amp; Safe-Join (0 % Personendaten)</h3>
+              <div class="info-box">
+                Exportiert ausschließlich deine <strong>Bereiche (Kategorien) und dein Wochen-Zeitbudget</strong> – garantiert ohne Aufgaben, Notizen oder Archivdaten. Beim Safe-Join-Import werden fehlende Bereiche sicher ergänzt, ohne bestehende Daten zu überschreiben.
+              </div>
+              <div class="btn-gruppe">
+                <button type="button" data-action="export-template">Vorlagen anonym exportieren (.json)</button>
+                <button type="button" data-action="trigger-template-import">Vorlagen per Safe-Join ergänzen</button>
+                <input type="file" id="templateImportDatei" accept=".json" style="display: none;">
+              </div>
+            </div>
+
+            <div class="trennung-oben">
+              <h3 style="margin: 0 0 6px 0; font-size: 1rem;">Demo-Modus (rückstandslos entfernbar)</h3>
+              <p class="panel-sub">Fügt markierte Beispiel-Aufgaben zum Ausprobieren hinzu. Echte eigene Aufgaben bleiben beim Entfernen der Demo-Daten vollständig unberührt.</p>
+              <div class="btn-gruppe">
+                <button type="button" id="btnDemoLoad" data-action="load-demo">Demo-Aufgaben zum Testen laden</button>
+                <button type="button" class="btn-danger" id="btnDemoRemove" data-action="ask-remove-demo" style="display: none;">Nur Demo-Daten entfernen</button>
+              </div>
+            </div>
+
+            <div class="trennung-oben">
+              <h3 style="margin: 0 0 8px 0; font-size: 1rem; color: var(--danger);">Gefahrenbereich (2-Stufen-Sicherheitsabfrage)</h3>
+              <div class="btn-gruppe">
+                <button type="button" class="btn-danger" data-action="ask-delete-open">Alle offenen Aufgaben löschen</button>
+                <button type="button" class="btn-danger-solid" data-action="ask-delete-all">Alle lokalen Daten löschen</button>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- JALOUSIE 6: KURZANLEITUNG & LEGENDE -->
+        <details class="jalousie" id="acc-anleitung">
+          <summary>
+            <div>
+              Kurzanleitung &amp; Legende
+              <span class="jalousie-sub">Erklärung der Symbole, Eisenhower-Quadranten &amp; Funktionen</span>
+            </div>
+          </summary>
+          <div class="jalousie-inhalt">
+            <ul class="legende-liste">
+              <li><strong>🐸 Frosch:</strong> Deine eine wichtige, aber unangenehme Aufgabe, die du sonst gern vor dir herschiebst. Sie steht automatisch ganz oben, damit du sie zuerst erledigst.</li>
+              <li><strong>🔄 Laufendes Projekt:</strong> Aufgaben ohne festes Ende (z. B. eigene Software weiterentwickeln). Beim Abhaken (✓) verschwindet die Aufgabe nicht, sondern verbucht nur <em>„Heute dran gearbeitet“</em> im Archiv. Taucht unter <em>Lücke nutzen</em> als Pausenfüller auf.</li>
+              <li><strong>Große Aufgabe in Einzelschritte zerlegen:</strong> Für Aufgaben <em>mit festem Ende</em>, die zu groß für einen Tag sind. Über das Bearbeiten-Fenster entstehen daraus einzelne, abhakbare Aufgaben.</li>
+              <li><strong>Die 4 Eisenhower-Quadranten:</strong> 1 = Sofort erledigen (Wichtig &amp; Dringend), 2 = Einplanen (Wichtig, nicht dringend), 3 = Kurz klären (Dringend, wenig wichtig), 4 = Parkplatz &amp; Ideen (Weder noch).</li>
+              <li><strong>Ungeplante einplanen:</strong> Verteilt wichtige/dringende Aufgaben aus der Matrix, die noch kein Datum haben, automatisch auf freie Zeitfenster der nächsten 7 Tage.</li>
+              <li><strong>Sofort-Rückgängig &amp; Korrigieren:</strong> Nach dem Speichern oder Abhaken erscheint unten kurz eine Leiste, mit der du die letzte Aktion direkt rückgängig machen oder sofort bearbeiten kannst.</li>
+            </ul>
+          </div>
+        </details>
+
+        <!-- JALOUSIE 7: IMPRESSUM, UNTERSTÜTZUNG & MIT-LIZENZ -->
+        <details class="jalousie" id="acc-impressum">
+          <summary>
+            <div>
+              Impressum (§ 5 DDG), Unterstützung &amp; Lizenz
+              <span class="jalousie-sub">Angaben zum Verantwortlichen, freiwillige Unterstützung &amp; Open-Source-Lizenz (MIT)</span>
+            </div>
+          </summary>
+          <div class="jalousie-inhalt legal-content" id="legalImpressumContainer"></div>
+        </details>
+
+        <!-- JALOUSIE 8: DATENSCHUTZERKLÄRUNG (DSGVO) -->
+        <details class="jalousie" id="acc-datenschutz">
+          <summary>
+            <div>
+              Datenschutzerklärung (DSGVO – 100 % Lokal)
+              <span class="jalousie-sub">Offline-Datenhaltung, Datenminimierung, Rechte &amp; GitHub-Pages-Hinweis</span>
+            </div>
+          </summary>
+          <div class="jalousie-inhalt legal-content" id="legalDatenschutzContainer"></div>
+        </details>
+
+      </div>
+    </section>
+
+    <!-- FOOTER MIT SPRUNGMARKEN -->
+    <footer class="app-footer">
+      <div>100 % Lokal &amp; Werbefrei • Entwicklung: Konzept23 • <span id="footerVersion">v1.0.1</span></div>
+      <div class="footer-links">
+        <button type="button" class="footer-link-btn" data-action="jump-legal" data-target="acc-impressum">Impressum</button>
+        <button type="button" class="footer-link-btn" data-action="jump-legal" data-target="acc-datenschutz">Datenschutz</button>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: AUFGABE ANLEGEN / BEARBEITEN & ZERLEGEN          -->
+  <!-- ========================================================= -->
+  <div class="modal-overlay" id="editModal" role="dialog" aria-modal="true" aria-labelledby="modalTitel">
+    <div class="modal-box" id="editModalBox">
+      <h2 id="modalTitel">Aufgabe bearbeiten</h2>
+      <input type="hidden" id="editId">
+
+      <div class="meta-readonly" id="editErstelltHinweis" style="display: none;"></div>
+
+      <div class="form-feld">
+        <div class="label-mit-aktion">
+          <label for="editTitel">Titel der Aufgabe</label>
+          <button type="button" class="btn-small btn-mic" data-action="dictate" data-target="editTitel">🎤 Einsprechen</button>
+        </div>
+        <input type="text" id="editTitel" placeholder="Was soll erledigt werden?" autocomplete="off">
+      </div>
+
+      <div class="form-feld">
+        <label>Eisenhower &amp; Markierungen</label>
+        <div class="btn-gruppe">
+          <button type="button" class="btn-small btn-toggle" id="editWichtig" data-action="toggle-edit-btn" data-btn="editWichtig">Wichtig</button>
+          <button type="button" class="btn-small btn-toggle" id="editDringend" data-action="toggle-edit-btn" data-btn="editDringend">Dringend</button>
+          <button type="button" class="btn-small btn-toggle" id="editFrosch" data-action="toggle-edit-btn" data-btn="editFrosch">🐸 Frosch</button>
+          <button type="button" class="btn-small btn-toggle" id="editDauerlaeufer" data-action="toggle-edit-btn" data-btn="editDauerlaeufer">🔄 Laufendes Projekt</button>
+        </div>
+        <div class="feld-hinweis" id="projektHinweis" style="display: none;">
+          <strong>🔄 Laufendes Projekt aktiv:</strong> Bleibt nach dem Abhaken erhalten (verbucht nur „Heute dran gearbeitet“) und erscheint unter „Lücke nutzen“ als Pausenfüller.
+        </div>
+      </div>
+
+      <div class="form-feld form-grid-2">
+        <div>
+          <label for="editDauer" id="labelEditDauer">Geschätzte Dauer</label>
+          <select id="editDauer">
+            <option value="15">15 Minuten</option>
+            <option value="30">30 Minuten</option>
+            <option value="45">45 Minuten</option>
+            <option value="60">1 Stunde</option>
+            <option value="120">2 Stunden</option>
+            <option value="180">3 Stunden</option>
+            <option value="240">4 Stunden</option>
+            <option value="300">5 Stunden</option>
+          </select>
+        </div>
+        <div>
+          <label for="editDatum">Eingeplant für Datum</label>
+          <input type="date" id="editDatum">
+          <div class="btn-gruppe" style="margin-top: 6px;">
+            <button type="button" class="btn-small" data-action="set-modal-date" data-offset="0">Heute</button>
+            <button type="button" class="btn-small" data-action="set-modal-date" data-offset="1">Morgen</button>
+            <button type="button" class="btn-small" data-action="set-modal-date" data-offset="-1">Kein Tag</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-feld form-grid-3">
+        <div>
+          <label for="editOrt">Ort</label>
+          <select id="editOrt">
+            <option value="ueberall">Überall</option>
+            <option value="unterwegs">💻 Unterwegs / Schule</option>
+            <option value="zuhause">🏠 Zuhause</option>
+          </select>
+        </div>
+        <div>
+          <label for="editKategorie">Bereich</label>
+          <select id="editKategorie"></select>
+        </div>
+        <div>
+          <label for="editStatus">Fortschritt</label>
+          <select id="editStatus">
+            <option value="offen">Offen</option>
+            <option value="begonnen">Begonnen</option>
+            <option value="fast_fertig">Fast fertig</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-feld">
+        <div class="label-mit-aktion">
+          <label for="editNotiz">Stand-Notiz (Wo habe ich zuletzt aufgehört?)</label>
+          <button type="button" class="btn-small btn-mic" data-action="dictate" data-target="editNotiz">🎤 Einsprechen</button>
+        </div>
+        <textarea id="editNotiz" rows="2" placeholder="z. B. Ersatzteil-Nummer rausgesucht, als Nächstes bestellen..."></textarea>
+      </div>
+
+      <!-- Einzelschritte-Zerleger (nur für normale, endliche Aufgaben – bei laufenden Projekten ausgeblendet) -->
+      <div class="etappen-box" id="etappenBox">
+        <strong style="display: block; margin-bottom: 6px;">Große Aufgabe in Einzelschritte zerlegen</strong>
+        <div style="font-size: 0.9rem; margin-bottom: 8px;">
+          Schreibe jeden Schritt in eine eigene Zeile – daraus werden einzelne, abhakbare Aufgaben erstellt:
+        </div>
+        <textarea id="etappenText" rows="3" placeholder="Beispiel:&#10;Fehler suchen und prüfen&#10;Ersatzteil bestellen&#10;Ersatzteil einbauen"></textarea>
+        <div class="btn-gruppe" style="margin-top: 8px;">
+          <label for="etappenDauer" style="margin: 0; font-weight: 800;">Dauer je Schritt:</label>
+          <select id="etappenDauer" style="width: auto; min-height: 40px; padding: 6px 10px;">
+            <option value="15">15 Min</option>
+            <option value="30">30 Min</option>
+            <option value="45" selected>45 Min</option>
+            <option value="60">1 Std</option>
+            <option value="120">2 Std</option>
+          </select>
+          <button type="button" class="btn-small btn-primary" data-action="split-task">In Einzelschritte zerlegen</button>
+        </div>
+      </div>
+
+      <div class="modal-fuss">
+        <button type="button" class="btn-danger" id="btnModalLoeschen" data-action="ask-delete-task">Löschen</button>
+        <div class="btn-gruppe">
+          <button type="button" data-action="close-edit-modal">Abbrechen</button>
+          <button type="button" class="btn-success" data-action="save-edit-modal">Speichern</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: ZWEISTUFIGE SICHERHEITSABFRAGE (SEITENWECHSEL)   -->
+  <!-- ========================================================= -->
+  <div class="modal-overlay hoeher" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitel">
+    <div class="modal-box confirm-box" id="confirmBox">
+      <div class="confirm-step-badge" id="confirmStepBadge">Stufe 1 von 2</div>
+      <h2 id="confirmTitel">1. Sicherheitsabfrage: Bitte bestätigen</h2>
+      <div class="confirm-text" id="confirmText">Bitte bestätige diesen Schritt.</div>
+      <div class="confirm-actions" id="confirmActions"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: HINWEIS-DIALOG (ERSATZ FÜR NATIVES ALERT)        -->
+  <!-- ========================================================= -->
+  <div class="modal-overlay hoeher" id="noticeModal" role="dialog" aria-modal="true" aria-labelledby="noticeTitel">
+    <div class="modal-box notice-box">
+      <h2 id="noticeTitel">Hinweis</h2>
+      <div class="notice-text selectable-text" id="noticeText"></div>
+      <div class="confirm-actions" style="justify-content: flex-end;">
+        <button type="button" class="btn-primary" id="noticeOkBtn" data-action="close-notice-modal">Verstanden</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST-MELDUNG MIT SOFORT-UNDO & KORREKTUR -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-text" id="toastText"></span>
+    <div class="toast-actions" id="toastActions"></div>
+  </div>
+<!-- ========================================================= -->
+<!-- ENDE BLOCK 2/4                                            -->
+<!-- ========================================================= -->
+<!-- ========================================================= -->
+<!-- START BLOCK 3/4: JAVASCRIPT TEIL 1 – DATEN, BACKUP & UX   -->
+<!-- ========================================================= -->
+  <script>
+    (() => {
+      "use strict";
+
+      // =========================================================================
+      // 1. ZENTRALE KONFIGURATIONSKONSTANTEN & DATUMS-HELFER
+      // =========================================================================
+      const APP_VERSION = "v1.0.1";
+      const STORAGE_KEY = "eisenhower_tagesplaner_v4";
+      const GITHUB_URL = "https://github.com/Konzept23/tagesplaner";
+      const KOFI_URL = "https://ko-fi.com/konzept23";
+
+      const WOCHENTAGE = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+      const TAGE_VOLL = {
+        Mo: "Montag", Di: "Dienstag", Mi: "Mittwoch",
+        Do: "Donnerstag", Fr: "Freitag", Sa: "Samstag", So: "Sonntag"
+      };
+      const MONATE_VOLL = [
+        "Januar", "Februar", "März", "April", "Mai", "Juni",
+        "Juli", "August", "September", "Oktober", "November", "Dezember"
+      ];
+      const JS_TAG_ZU_KEY = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+      const DEFAULT_KATEGORIEN = ["Privat", "Arbeit", "Projekt", "Besorgungen"];
+      const DEFAULT_BUDGET = { Mo: 90, Di: 90, Mi: 90, Do: 90, Fr: 150, Sa: 300, So: 300 };
+
+      function toLocalIso(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      }
+
+      function parseIso(iso) {
+        const teile = String(iso || "").split("-").map(Number);
+        if (teile.length !== 3 || teile.some(isNaN)) return new Date();
+        return new Date(teile[0], teile[1] - 1, teile[2]);
+      }
+
+      function addDays(iso, tage) {
+        const d = parseIso(iso);
+        d.setDate(d.getDate() + tage);
+        return toLocalIso(d);
+      }
+
+      function wochentagKeyFuerIso(iso) {
+        return JS_TAG_ZU_KEY[parseIso(iso).getDay()];
+      }
+
+      function formatDatumKurz(iso) {
+        if (!iso) return "";
+        const d = parseIso(iso);
+        return String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + ".";
+      }
+
+      function formatDatumMitJahr(iso) {
+        if (!iso) return "";
+        const d = parseIso(iso);
+        const tag = String(d.getDate()).padStart(2, "0");
+        const mon = String(d.getMonth() + 1).padStart(2, "0");
+        return wochentagKeyFuerIso(iso) + ", " + tag + "." + mon + "." + d.getFullYear();
+      }
+
+      function formatDatumMitTag(iso) {
+        if (!iso) return "";
+        if (iso === heuteIso) return "Heute (" + wochentagKeyFuerIso(iso) + " " + formatDatumKurz(iso) + ")";
+        if (iso === addDays(heuteIso, 1)) return "Morgen (" + wochentagKeyFuerIso(iso) + " " + formatDatumKurz(iso) + ")";
+        return TAGE_VOLL[wochentagKeyFuerIso(iso)] + ", " + formatDatumKurz(iso);
+      }
+
+      function formatTagKurzName(iso) {
+        if (iso === heuteIso) return "Heute";
+        if (iso === addDays(heuteIso, 1)) return "Morgen";
+        return TAGE_VOLL[wochentagKeyFuerIso(iso)];
+      }
+
+      function formatMonatName(ym) {
+        if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || "";
+        const teile = ym.split("-").map(Number);
+        return MONATE_VOLL[teile[1] - 1] + " " + teile[0];
+      }
+
+      function vorherigerMonatKey(iso) {
+        const d = parseIso(iso);
+        d.setDate(1);
+        d.setMonth(d.getMonth() - 1);
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+      }
+
+      function formatZeitstempel(ts) {
+        if (!ts) return "";
+        const d = new Date(ts);
+        if (isNaN(d.getTime())) return "";
+        return d.toLocaleDateString("de-DE", {
+          day: "2-digit", month: "2-digit", year: "numeric"
+        }) + ", " + d.toLocaleTimeString("de-DE", {
+          hour: "2-digit", minute: "2-digit"
+        }) + " Uhr";
+      }
+
+      function escapeHTML(text) {
+        return String(text == null ? "" : text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      // =========================================================================
+      // 2. LAUFZEIT-ZUSTAND, STATE-MIGRATION & LOKALE SPEICHERUNG
+      // =========================================================================
+      let heuteIso = toLocalIso(new Date());
+      let aktivesDatum = heuteIso;
+      let aktiverTab = "heute";
+
+      // Filter wirken ausschließlich im Reiter "Lücke nutzen"
+      let filterZeit = 45;
+      let filterOrt = "alle";
+      let filterKategorie = "alle";
+
+      // Archiv-Auswahl in den Einstellungen
+      let archivModus = "heute"; // heute | monat_aktuell | monat_letzter | gesamt | tag | monat
+      let archivGewaehlterTag = "";
+      let archivGewaehlterMonat = "";
+
+      // Toast-, Undo-, Sprach- & 2-Stufen-Modal-Zustand
+      let toastTimer = null;
+      let undoSnapshot = null;
+      let activeSpeechRec = null;
+      let activeMicBtn = null;
+      let confirmConfig = null;
+      let confirmStep = 1;
+
+      function erstelleLeereDaten() {
+        return {
+          version: APP_VERSION,
+          migratedV100: true,
+          theme: "light",
+          kategorien: [...DEFAULT_KATEGORIEN],
+          budget: Object.assign({}, DEFAULT_BUDGET),
+          aufgaben: [],
+          archiv: [],
+          exportedDays: []
+        };
+      }
+
+      function bereinigeAufgabe(raw, fallbackZeit) {
+        if (!raw || typeof raw !== "object") return null;
+        const titel = String(raw.titel || "").trim();
+        if (!titel) return null;
+        const dauerZahl = Number(raw.dauer);
+        const ort = ["ueberall", "unterwegs", "zuhause"].includes(raw.ort) ? raw.ort : "ueberall";
+        const status = ["offen", "begonnen", "fast_fertig"].includes(raw.status) ? raw.status : "offen";
+        const datum = typeof raw.geplantesDatum === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.geplantesDatum)
+          ? raw.geplantesDatum
+          : "";
+        const frosch = Boolean(raw.frosch);
+        const erstellt = Number(raw.erstelltAm) || Number(raw.letzteBearbeitung) || fallbackZeit;
+
+        return {
+          id: String(raw.id || ("id_" + fallbackZeit + "_" + Math.floor(Math.random() * 10000))),
+          titel: titel,
+          wichtig: Boolean(raw.wichtig) || frosch,
+          dringend: Boolean(raw.dringend),
+          unsortiert: Boolean(raw.unsortiert),
+          frosch: frosch,
+          dauerlaeufer: Boolean(raw.dauerlaeufer),
+          dauer: isNaN(dauerZahl) || dauerZahl < 5 ? 30 : Math.min(600, Math.round(dauerZahl)),
+          ort: ort,
+          kategorie: String(raw.kategorie || DEFAULT_KATEGORIEN[0]).trim() || DEFAULT_KATEGORIEN[0],
+          status: status,
+          notiz: String(raw.notiz || "").trim(),
+          geplantesDatum: datum,
+          erstelltAm: erstellt,
+          letzteBearbeitung: Number(raw.letzteBearbeitung) || erstellt,
+          isDemo: Boolean(raw.isDemo)
+        };
+      }
+
+      function bereinigeArchivEintrag(raw, index, fallbackZeit) {
+        if (!raw || typeof raw !== "object") return null;
+        const titel = String(raw.titel || "").trim();
+        if (!titel) return null;
+        const datum = typeof raw.datum === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.datum)
+          ? raw.datum
+          : heuteIso;
+        const dauerZahl = Number(raw.dauer);
+        return {
+          id: String(raw.id || ("arc_" + fallbackZeit + "_" + index)),
+          datum: datum,
+          zeit: String(raw.zeit || ""),
+          titel: titel,
+          art: String(raw.art || (raw.istLaufend ? "Projekt-Schritt" : "Erledigt")),
+          istLaufend: Boolean(raw.istLaufend),
+          dauer: isNaN(dauerZahl) || dauerZahl < 0 ? 30 : Math.round(dauerZahl),
+          kategorie: String(raw.kategorie || DEFAULT_KATEGORIEN[0]),
+          notiz: String(raw.notiz || ""),
+          erstelltAm: Number(raw.erstelltAm) || fallbackZeit,
+          aufgabeId: String(raw.aufgabeId || ""),
+          altesDatum: String(raw.altesDatum || ""),
+          alteBearbeitung: Number(raw.alteBearbeitung) || 0,
+          aufgabeSnapshot: raw.aufgabeSnapshot ? bereinigeAufgabe(raw.aufgabeSnapshot, fallbackZeit) : null,
+          isDemo: Boolean(raw.isDemo)
+        };
+      }
+
+      function sanitizeAndMergeState(raw) {
+        const basis = erstelleLeereDaten();
+        if (!raw || typeof raw !== "object") return basis;
+
+        const jetzt = Date.now();
+        basis.theme = raw.theme === "dark" ? "dark" : "light";
+
+        if (Array.isArray(raw.kategorien)) {
+          const sauber = [];
+          raw.kategorien.forEach(k => {
+            const name = String(k || "").trim();
+            if (name && !sauber.includes(name)) sauber.push(name);
+          });
+          if (sauber.length > 0) basis.kategorien = sauber;
+        }
+
+        if (raw.budget && typeof raw.budget === "object") {
+          WOCHENTAGE.forEach(tag => {
+            const wert = Number(raw.budget[tag]);
+            if (!isNaN(wert) && wert >= 30 && wert <= 840) {
+              basis.budget[tag] = Math.round(wert);
+            }
+          });
+        }
+
+        if (Array.isArray(raw.aufgaben)) {
+          basis.aufgaben = raw.aufgaben
+            .map((a, idx) => bereinigeAufgabe(a, jetzt - idx * 1000))
+            .filter(Boolean);
+        }
+
+        if (Array.isArray(raw.archiv)) {
+          basis.archiv = raw.archiv
+            .map((e, idx) => bereinigeArchivEintrag(e, idx, jetzt - idx * 1000))
+            .filter(Boolean);
+        } else if (Array.isArray(raw.heuteGeschafft)) {
+          // Abwärtskompatible Migration aus sehr frühen v0.3-Backups
+          const d = typeof raw.heuteDatum === "string" ? raw.heuteDatum : heuteIso;
+          basis.archiv = raw.heuteGeschafft.map((g, idx) => bereinigeArchivEintrag({
+            id: "mig_" + jetzt + "_" + idx,
+            datum: d,
+            zeit: g.zeit || "",
+            titel: g.titel || "",
+            art: g.istEtappe ? "Projekt-Schritt" : "Erledigt",
+            istLaufend: Boolean(g.istEtappe),
+            dauer: (g.aufgabeSnapshot && g.aufgabeSnapshot.dauer) ? g.aufgabeSnapshot.dauer : 30,
+            kategorie: (g.aufgabeSnapshot && g.aufgabeSnapshot.kategorie) ? g.aufgabeSnapshot.kategorie : basis.kategorien[0],
+            notiz: (g.aufgabeSnapshot && g.aufgabeSnapshot.notiz) ? g.aufgabeSnapshot.notiz : "",
+            aufgabeId: g.aufgabeId || "",
+            aufgabeSnapshot: g.aufgabeSnapshot || null
+          }, idx, jetzt)).filter(Boolean);
+        }
+
+        if (Array.isArray(raw.exportedDays)) {
+          basis.exportedDays = Array.from(new Set(
+            raw.exportedDays.filter(d => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d))
+          ));
+        }
+
+        // Einmaliges Migrations-Flag für zukünftige Updates erhalten
+        basis.migratedV100 = true;
+        basis.version = APP_VERSION;
+        return basis;
+      }
+
+      function ladeDaten() {
+        try {
+          const roh = localStorage.getItem(STORAGE_KEY);
+          if (!roh) return erstelleLeereDaten();
+          return sanitizeAndMergeState(JSON.parse(roh));
+        } catch (e) {
+          return erstelleLeereDaten();
+        }
+      }
+
+      let daten = ladeDaten();
+
+      function speichereDaten() {
+        try {
+          daten.version = APP_VERSION;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(daten));
+        } catch (e) {
+          showNoticeModal(
+            "Speicher voll oder blockiert",
+            "Die Änderungen konnten nicht im Browser-Speicher gesichert werden. Bitte lege sicherheitshalber ein JSON-Backup an."
+          );
+        }
+      }
+
+      function applyDarkMode() {
+        const isDark = daten.theme === "dark";
+        document.body.classList.toggle("dark-theme", isDark);
+        const meta = document.getElementById("metaThemeColor");
+        if (meta) meta.setAttribute("content", isDark ? "#121820" : "#2c4c6b");
+        const themeBtn = document.getElementById("themeBtn");
+        if (themeBtn) themeBtn.textContent = isDark ? "☀️ Hell" : "🌙 Dunkel";
+        const lightBtn = document.getElementById("setLightBtn");
+        const darkBtn = document.getElementById("setDarkBtn");
+        if (lightBtn && darkBtn) {
+          lightBtn.classList.toggle("btn-primary", !isDark);
+          darkBtn.classList.toggle("btn-primary", isDark);
+        }
+      }
+
+      function setTheme(theme, ohneSpeichern) {
+        daten.theme = theme === "dark" ? "dark" : "light";
+        applyDarkMode();
+        if (!ohneSpeichern) speichereDaten();
+      }
+
+      // =========================================================================
+      // 3. MOBILE-SICHERE HELFER (DOWNLOAD, FILE-READER, CLIPBOARD, SPRACHE)
+      // =========================================================================
+      function triggerFileDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        link.style.display = "none";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => {
+          URL.revokeObjectURL(url);
+        }, 1000);
+      }
+
+      function readFileWithFallback(file, onSuccess) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          onSuccess(String(reader.result || ""));
+        };
+        reader.onerror = () => {
+          showNoticeModal(
+            "Datei konnte nicht gelesen werden",
+            "Der Browser oder das Betriebssystem hat den Zugriff auf diese Datei blockiert (häufig bei sehr langen Dateinamen, Sonderzeichen oder direktem Öffnen aus Cloud-Ordnern unter Android).\n\nTipp: Kopiere die Datei lokal in den Ordner „Downloads“ mit kurzem Dateinamen und versuche es erneut."
+          );
+        };
+        try {
+          reader.readAsText(file, "UTF-8");
+        } catch (err) {
+          showNoticeModal("Fehler beim Öffnen", "Die gewählte Datei konnte nicht eingelesen werden.");
+        }
+      }
+
+      function copyTextToClipboard(text, erfolgsMeldung) {
+        const fallbackCopy = () => {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "-9999px";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          let ok = false;
+          try {
+            ok = document.execCommand("copy");
+          } catch (e) {
+            ok = false;
+          }
+          document.body.removeChild(ta);
+          if (ok) {
+            zeigeToast(erfolgsMeldung || "In die Zwischenablage kopiert.");
+          } else {
+            showNoticeModal("Manuelles Kopieren", text);
+          }
+        };
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function" && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(() => {
+            zeigeToast(erfolgsMeldung || "In die Zwischenablage kopiert.");
+          }).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      }
+
+      function stoppeSpracheingabe() {
+        if (activeSpeechRec) {
+          try { activeSpeechRec.stop(); } catch (e) {}
+          activeSpeechRec = null;
+        }
+        if (activeMicBtn) {
+          activeMicBtn.classList.remove("aktiv-aufnahme");
+          activeMicBtn = null;
+        }
+      }
+
+      function starteSpracheingabe(targetId, btnEl) {
+        const feld = document.getElementById(targetId);
+        if (!feld) return;
+
+        if (activeSpeechRec && activeMicBtn === btnEl) {
+          stoppeSpracheingabe();
+          return;
+        }
+        stoppeSpracheingabe();
+
+        const SpeechAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechAPI) {
+          showNoticeModal(
+            "Spracheingabe im Browser nicht verfügbar",
+            "Dein aktueller Browser oder der Offline-Modus stellt die Web-Spracherkennung nicht bereit.\n\nTipp: Tippe direkt in das Eingabefeld und nutze das Mikrofon-Symbol deiner Smartphone-Tastatur – das funktioniert zuverlässig auch lokal."
+          );
+          return;
+        }
+
+        try {
+          const rec = new SpeechAPI();
+          rec.lang = "de-DE";
+          rec.interimResults = false;
+          rec.maxAlternatives = 1;
+
+          activeSpeechRec = rec;
+          activeMicBtn = btnEl;
+          if (btnEl) btnEl.classList.add("aktiv-aufnahme");
+          zeigeToast("🎤 Sprich jetzt – Aufnahme läuft...");
+
+          rec.onresult = (ev) => {
+            const transkript = ev.results && ev.results[0] && ev.results[0][0]
+              ? String(ev.results[0][0].transcript || "").trim()
+              : "";
+            if (transkript) {
+              const alt = feld.value.trim();
+              feld.value = alt ? (alt + " " + transkript) : transkript;
+              feld.focus();
+              zeigeToast("Text übernommen.");
+            }
+          };
+
+          rec.onerror = () => {
+            stoppeSpracheingabe();
+            showNoticeModal(
+              "Spracheingabe abgebrochen",
+              "Die direkte Browser-Spracherkennung konnte nicht gestartet werden (z. B. offline oder fehlende Mikrofon-Freigabe).\n\nTipp: Nutze einfach das Mikrofon-Symbol deiner Handy-Tastatur direkt im Textfeld."
+            );
+          };
+
+          rec.onend = () => {
+            stoppeSpracheingabe();
+          };
+
+          rec.start();
+        } catch (err) {
+          stoppeSpracheingabe();
+          showNoticeModal(
+            "Spracheingabe nicht verfügbar",
+            "Bitte nutze das Mikrofon-Symbol deiner Smartphone-Tastatur direkt im Eingabefeld."
+          );
+        }
+      }
+
+      // =========================================================================
+      // 4. EIGENE MODALS (HINWEIS & 2-STUFEN-SICHERHEIT) + UNDO-TOAST
+      // =========================================================================
+      function showNoticeModal(titel, text) {
+        document.getElementById("noticeTitel").textContent = titel || "Hinweis";
+        document.getElementById("noticeText").textContent = text || "";
+        document.getElementById("noticeModal").classList.add("offen");
+        setTimeout(() => {
+          const btn = document.getElementById("noticeOkBtn");
+          if (btn) btn.focus();
+        }, 30);
+      }
+
+      function closeNoticeModal() {
+        document.getElementById("noticeModal").classList.remove("offen");
+      }
+
+      function ermittleKurzVerb(label) {
+        const s = String(label || "").toLowerCase();
+        if (s.includes("verschieb")) return "Verschieben";
+        if (s.includes("ersetz") || s.includes("überschreib") || s.includes("backup")) return "Ersetzen";
+        if (s.includes("speicher")) return "Speichern";
+        return "Löschen";
+      }
+
+      function renderConfirmStep() {
+        if (!confirmConfig) return;
+        const box = document.getElementById("confirmBox");
+        const badge = document.getElementById("confirmStepBadge");
+        const titelEl = document.getElementById("confirmTitel");
+        const textEl = document.getElementById("confirmText");
+        const actionsEl = document.getElementById("confirmActions");
+        const kurzVerb = ermittleKurzVerb(confirmConfig.actionLabel);
+
+        if (confirmStep === 1) {
+          box.classList.remove("stufe-2");
+          badge.textContent = "Stufe 1 von 2";
+          titelEl.textContent = confirmConfig.title1 || "1. Sicherheitsabfrage: Bitte bestätigen";
+          textEl.textContent = confirmConfig.text1 || "";
+          // Stufe 1: Links = Abbrechen | Rechts = Weiter (Löschen / Kurz-Verb)
+          actionsEl.innerHTML =
+            '<button type="button" class="btn-neutral" id="confirmSafeBtn" data-action="confirm-cancel">Abbrechen</button>' +
+            '<button type="button" class="btn-danger-solid" data-action="confirm-next">Weiter (' + escapeHTML(kurzVerb) + ")</button>";
+        } else {
+          box.classList.add("stufe-2");
+          badge.textContent = "Stufe 2 von 2 – Schalter vertauscht";
+          titelEl.textContent = confirmConfig.title2 || "2. Letzte Bestätigung (Schutz vor Fehlklicks)";
+          textEl.textContent = confirmConfig.text2 || confirmConfig.text1 || "";
+          // Stufe 2: Links = Ja, Löschen! (Rot) | Rechts = Nein, Abbrechen (Grün/Sicher)
+          actionsEl.innerHTML =
+            '<button type="button" class="btn-danger-solid" data-action="confirm-execute">Ja, ' + escapeHTML(kurzVerb) + "!</button>" +
+            '<button type="button" class="btn-confirm-safe" id="confirmSafeBtn" data-action="confirm-cancel">Nein, Abbrechen</button>';
+        }
+
+        setTimeout(() => {
+          const safeBtn = document.getElementById("confirmSafeBtn");
+          if (safeBtn) safeBtn.focus();
+        }, 30);
+      }
+
+      function promptDoubleConfirmation(options) {
+        confirmConfig = options;
+        confirmStep = 1;
+        renderConfirmStep();
+        document.getElementById("confirmModal").classList.add("offen");
+      }
+
+      function advanceConfirmModal() {
+        if (!confirmConfig) return;
+        confirmStep = 2;
+        renderConfirmStep();
+      }
+
+      function executeConfirmModal() {
+        const aktion = confirmConfig && confirmConfig.onConfirm;
+        closeConfirmModal();
+        if (typeof aktion === "function") aktion();
+      }
+
+      function closeConfirmModal() {
+        document.getElementById("confirmModal").classList.remove("offen");
+        confirmConfig = null;
+        confirmStep = 1;
+      }
+
+      function erstelleUndoSnapshot() {
+        return JSON.stringify(daten);
+      }
+
+      function zeigeToast(text, options) {
+        const opts = options || {};
+        const box = document.getElementById("toast");
+        const textEl = document.getElementById("toastText");
+        const actionsEl = document.getElementById("toastActions");
+
+        textEl.textContent = text;
+        let btns = "";
+        if (opts.undoData) {
+          undoSnapshot = opts.undoData;
+          btns += '<button type="button" class="toast-btn" data-action="toast-undo">↶ Rückgängig</button>';
+        } else {
+          undoSnapshot = null;
+        }
+        if (opts.editTaskId) {
+          btns += '<button type="button" class="toast-btn" data-action="toast-edit" data-id="' + escapeHTML(opts.editTaskId) + '">✏️ Korrigieren</button>';
+        }
+        actionsEl.innerHTML = btns;
+
+        box.classList.add("sichtbar");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          box.classList.remove("sichtbar");
+          undoSnapshot = null;
+        }, opts.undoData || opts.editTaskId ? 5200 : 3800);
+      }
+
+      function fuehreUndoAus() {
+        if (!undoSnapshot) return;
+        try {
+          daten = sanitizeAndMergeState(JSON.parse(undoSnapshot));
+          undoSnapshot = null;
+          speichereDaten();
+          applyDarkMode();
+          allesZeichnen();
+          zeigeToast("Letzte Aktion wurde rückgängig gemacht.");
+        } catch (e) {
+          undoSnapshot = null;
+        }
+      }
+
+      // =========================================================================
+      // 5. ERLEDIGT-ARCHIV (EXPORT-WARNUNG, BELEG-CSV, KOPIEREN & LÖSCHEN)
+      // =========================================================================
+      function holeArchivAuswahl() {
+        const alle = daten.archiv || [];
+        const aktuellerMonat = heuteIso.slice(0, 7);
+        const letzterMonat = vorherigerMonatKey(heuteIso);
+
+        if (archivModus === "heute") {
+          return {
+            label: "Heute (" + formatDatumMitJahr(heuteIso) + ")",
+            dateiSuffix: heuteIso,
+            eintraege: alle.filter(e => e.datum === heuteIso)
+          };
+        }
+        if (archivModus === "monat_aktuell") {
+          return {
+            label: formatMonatName(aktuellerMonat) + " (bis heute)",
+            dateiSuffix: aktuellerMonat,
+            eintraege: alle.filter(e => e.datum && e.datum.startsWith(aktuellerMonat) && e.datum <= heuteIso)
+          };
+        }
+        if (archivModus === "monat_letzter") {
+          return {
+            label: formatMonatName(letzterMonat),
+            dateiSuffix: letzterMonat,
+            eintraege: alle.filter(e => e.datum && e.datum.startsWith(letzterMonat))
+          };
+        }
+        if (archivModus === "tag" && archivGewaehlterTag) {
+          return {
+            label: formatDatumMitJahr(archivGewaehlterTag),
+            dateiSuffix: archivGewaehlterTag,
+            eintraege: alle.filter(e => e.datum === archivGewaehlterTag)
+          };
+        }
+        if (archivModus === "monat" && archivGewaehlterMonat) {
+          return {
+            label: formatMonatName(archivGewaehlterMonat),
+            dateiSuffix: archivGewaehlterMonat,
+            eintraege: alle.filter(e => e.datum && e.datum.startsWith(archivGewaehlterMonat))
+          };
+        }
+        return {
+          label: "Gesamter Zeitraum",
+          dateiSuffix: "gesamt",
+          eintraege: [...alle]
+        };
+      }
+
+      function markiereTageAlsExportiert(eintraege) {
+        const set = new Set(daten.exportedDays || []);
+        eintraege.forEach(e => {
+          if (e.datum) set.add(e.datum);
+        });
+        daten.exportedDays = Array.from(set).sort();
+        speichereDaten();
+      }
+
+      function pruefeExportStatus(eintraege) {
+        const tage = Array.from(new Set(eintraege.map(e => e.datum).filter(Boolean)));
+        const exportiert = new Set(daten.exportedDays || []);
+        const ungesichert = tage.filter(t => !exportiert.has(t));
+        return {
+          tageGesamt: tage.length,
+          ungesicherteTage: ungesichert,
+          alleGesichert: tage.length > 0 && ungesichert.length === 0
+        };
+      }
+
+      function archivCsvExportieren() {
+        const auswahl = holeArchivAuswahl();
+        if (auswahl.eintraege.length === 0) {
+          zeigeToast("In der gewählten Zeitspanne gibt es keine erledigten Einträge.");
+          return;
+        }
+
+        const sortiert = [...auswahl.eintraege].sort((a, b) => {
+          const cmp = (a.datum || "").localeCompare(b.datum || "");
+          if (cmp !== 0) return cmp;
+          return (a.zeit || "").localeCompare(b.zeit || "");
+        });
+
+        const kopf = ["Datum", "Uhrzeit", "Titel", "Art", "DauerMin", "Bereich", "Notiz"];
+        const zeilen = [kopf.join(";")];
+
+        sortiert.forEach(e => {
+          const spalten = [
+            e.datum || "",
+            e.zeit || "",
+            e.titel || "",
+            e.art || (e.istLaufend ? "Projekt-Schritt" : "Erledigt"),
+            e.dauer || 0,
+            e.kategorie || "",
+            e.notiz || ""
+          ];
+          zeilen.push(spalten.map(csvEscape).join(";"));
+        });
+
+        const blob = new Blob(["\uFEFF" + zeilen.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        triggerFileDownload(blob, "erledigt-" + auswahl.dateiSuffix + ".csv");
+        markiereTageAlsExportiert(sortiert);
+        zeichneArchivSteuerung();
+        zeigeToast(sortiert.length + " erledigte(n) Eintrag/Einträge als Beleg-CSV exportiert.");
+      }
+
+      function archivAlsTextKopieren() {
+        const auswahl = holeArchivAuswahl();
+        if (auswahl.eintraege.length === 0) {
+          zeigeToast("Keine Einträge zum Kopieren vorhanden.");
+          return;
+        }
+        const sortiert = [...auswahl.eintraege].sort((a, b) => {
+          const cmp = (a.datum || "").localeCompare(b.datum || "");
+          if (cmp !== 0) return cmp;
+          return (a.zeit || "").localeCompare(b.zeit || "");
+        });
+        const zeilen = [
+          "Erledigt-Nachweis (" + auswahl.label + ")",
+          "----------------------------------------"
+        ];
+        sortiert.forEach(e => {
+          const zeit = e.zeit ? (" " + e.zeit + " Uhr") : "";
+          const art = e.istLaufend ? "Projekt-Schritt" : formatMinuten(e.dauer);
+          zeilen.push("- [" + e.datum + zeit + "] " + e.titel + " (" + art + ", " + (e.kategorie || "Privat") + ")" + (e.notiz ? " – " + e.notiz : ""));
+        });
+        copyTextToClipboard(zeilen.join("\n"), "Archiv-Auswahl als Text kopiert.");
+      }
+
+      function frageArchivAuswahlLoeschen() {
+        const auswahl = holeArchivAuswahl();
+        const anzahl = auswahl.eintraege.length;
+        if (anzahl === 0) {
+          zeigeToast("In dieser Auswahl gibt es nichts zu löschen.");
+          return;
+        }
+
+        const status = pruefeExportStatus(auswahl.eintraege);
+        const exportHinweis = status.alleGesichert
+          ? "Hinweis: Alle Tage in dieser Auswahl wurden bereits als CSV gesichert."
+          : "ACHTUNG – UNGESICHERTE DATEN: Für " + status.ungesicherteTage.length + " Tag(e) in dieser Auswahl wurde noch kein CSV-Export erstellt!";
+
+        const zielIds = new Set(auswahl.eintraege.map(e => e.id));
+        promptDoubleConfirmation({
+          actionLabel: "Archiv-Auswahl löschen",
+          finalLabel: "diese " + anzahl + " Einträge löschen",
+          text1: "Es sollen ausschließlich die " + anzahl + " erledigten Einträge aus „" + auswahl.label + "“ gelöscht werden.\n\n" + exportHinweis,
+          text2: "Letzte Prüfung: Die " + anzahl + " Archiv-Einträge aus „" + auswahl.label + "“ werden unwiderruflich entfernt. Offene Aufgaben bleiben erhalten.",
+          onConfirm: () => {
+            const snap = erstelleUndoSnapshot();
+            daten.archiv = daten.archiv.filter(e => !zielIds.has(e.id));
+            if (archivModus === "tag" || archivModus === "monat") {
+              archivModus = "heute";
+              archivGewaehlterTag = "";
+              archivGewaehlterMonat = "";
+            }
+            speichereDaten();
+            allesZeichnen();
+            zeigeToast(anzahl + " Archiv-Eintrag/Einträge gelöscht.", { undoData: snap });
+          }
+        });
+      }
+
+      // =========================================================================
+      // 6. CSV (OFFENE AUFGABEN), JSON-BACKUP, SAFE-JOIN-VORLAGEN & DEMO-MODUS
+      // =========================================================================
+      function csvEscape(wert) {
+        const s = String(wert == null ? "" : wert);
+        if (s.includes(";") || s.includes('"') || s.includes("\n") || s.includes("\r")) {
+          return '"' + s.replace(/"/g, '""') + '"';
+        }
+        return s;
+      }
+
+      function parseCsvZeilen(text, trenner) {
+        const zeilen = [];
+        let aktuell = [];
+        let feld = "";
+        let inQuotes = false;
+
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const next = text[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              feld += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              feld += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === trenner) {
+              aktuell.push(feld);
+              feld = "";
+            } else if (ch === "\r" && next === "\n") {
+              aktuell.push(feld);
+              zeilen.push(aktuell);
+              aktuell = [];
+              feld = "";
+              i++;
+            } else if (ch === "\n" || ch === "\r") {
+              aktuell.push(feld);
+              zeilen.push(aktuell);
+              aktuell = [];
+              feld = "";
+            } else {
+              feld += ch;
+            }
+          }
+        }
+        if (feld.length > 0 || aktuell.length > 0) {
+          aktuell.push(feld);
+          zeilen.push(aktuell);
+        }
+        return zeilen;
+      }
+
+      function parseBool(v) {
+        const s = String(v || "").trim().toLowerCase();
+        return s === "ja" || s === "true" || s === "1" || s === "x" || s === "yes";
+      }
+
+      function parseCsvDatum(v) {
+        const s = String(v || "").trim();
+        if (!s) return "";
+        const up = s.toUpperCase();
+        if (up === "HEUTE") return heuteIso;
+        if (up === "MORGEN") return addDays(heuteIso, 1);
+        if (up === "GESTERN") return addDays(heuteIso, -1);
+        const rel = up.match(/^HEUTE([+-]\d+)$/);
+        if (rel) return addDays(heuteIso, Number(rel[1]));
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+        const de = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+        if (de) return de[3] + "-" + de[2].padStart(2, "0") + "-" + de[1].padStart(2, "0");
+        return "";
+      }
+
+      function csvExportieren() {
+        const kopf = ["Titel", "Wichtig", "Dringend", "Frosch", "Dauerlaeufer", "DauerMin", "Datum", "Ort", "Bereich", "Status", "Notiz", "Unsortiert"];
+        const zeilen = [kopf.join(";")];
+
+        daten.aufgaben.forEach(a => {
+          const spalten = [
+            a.titel,
+            a.wichtig ? "ja" : "nein",
+            a.dringend ? "ja" : "nein",
+            a.frosch ? "ja" : "nein",
+            a.dauerlaeufer ? "ja" : "nein",
+            a.dauer || 30,
+            a.geplantesDatum || "",
+            a.ort || "ueberall",
+            a.kategorie || "Privat",
+            a.status || "offen",
+            a.notiz || "",
+            a.unsortiert ? "ja" : "nein"
+          ];
+          zeilen.push(spalten.map(csvEscape).join(";"));
+        });
+
+        const blob = new Blob(["\uFEFF" + zeilen.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        triggerFileDownload(blob, "offene-aufgaben-" + heuteIso + ".csv");
+        zeigeToast(daten.aufgaben.length + " offene Aufgabe(n) als CSV heruntergeladen.");
+      }
+
+      function erstelleAufgabenSignatur(a) {
+        return [
+          String(a.titel || "").trim().toLowerCase(),
+          String(a.geplantesDatum || ""),
+          String(a.kategorie || "").trim().toLowerCase(),
+          String(a.dauer || 30)
+        ].join("|");
+      }
+
+      function csvImportieren(event) {
+        const datei = event.target.files && event.target.files[0];
+        event.target.value = "";
+        if (!datei) return;
+
+        readFileWithFallback(datei, (rohText) => {
+          try {
+            const inhalt = rohText.replace(/^\uFEFF/, "");
+            const ersteZeile = inhalt.split(/\r?\n/)[0] || "";
+            const trenner = (ersteZeile.match(/;/g) || []).length >= (ersteZeile.match(/,/g) || []).length ? ";" : ",";
+            const zeilen = parseCsvZeilen(inhalt, trenner).filter(z => z.some(c => c.trim() !== ""));
+
+            if (zeilen.length < 2) {
+              showNoticeModal("Leere CSV-Datei", "Die ausgewählte CSV-Datei enthält keine Aufgabenzeilen.");
+              return;
+            }
+
+            const header = zeilen[0].map(h => h.trim().toLowerCase());
+            const idx = name => header.findIndex(h => h === name);
+            if (idx("titel") === -1) {
+              showNoticeModal("Spalte fehlt", "Die Pflichtspalte „Titel“ wurde in der ersten Zeile der CSV-Datei nicht gefunden.");
+              return;
+            }
+
+            const get = (row, name, fallback) => {
+              const pos = idx(name);
+              return pos >= 0 && row[pos] !== undefined ? row[pos].trim() : fallback;
+            };
+
+            const importierte = [];
+            const neueKats = [];
+            const basisZeit = Date.now();
+
+            for (let r = 1; r < zeilen.length; r++) {
+              const row = zeilen[r];
+              const titel = get(row, "titel", "");
+              if (!titel) continue;
+
+              const kat = get(row, "bereich", daten.kategorien[0] || "Privat") || "Privat";
+              if (!daten.kategorien.includes(kat) && !neueKats.includes(kat)) neueKats.push(kat);
+
+              const ortRoh = get(row, "ort", "ueberall").toLowerCase();
+              const ort = (ortRoh === "unterwegs" || ortRoh === "schule") ? "unterwegs"
+                : (ortRoh === "zuhause" ? "zuhause" : "ueberall");
+
+              const statusRoh = get(row, "status", "offen").toLowerCase();
+              const status = ["offen", "begonnen", "fast_fertig"].includes(statusRoh) ? statusRoh : "offen";
+
+              const dauerZahl = parseInt(get(row, "dauermin", "30"), 10);
+              const frosch = parseBool(get(row, "frosch", "nein"));
+
+              importierte.push({
+                id: "csv_" + basisZeit + "_" + r + "_" + Math.floor(Math.random() * 999),
+                titel: titel,
+                wichtig: parseBool(get(row, "wichtig", "nein")) || frosch,
+                dringend: parseBool(get(row, "dringend", "nein")),
+                frosch: frosch,
+                dauerlaeufer: parseBool(get(row, "dauerlaeufer", "nein")),
+                dauer: isNaN(dauerZahl) || dauerZahl < 5 ? 30 : dauerZahl,
+                geplantesDatum: parseCsvDatum(get(row, "datum", "")),
+                ort: ort,
+                kategorie: kat,
+                status: status,
+                notiz: get(row, "notiz", ""),
+                unsortiert: parseBool(get(row, "unsortiert", "nein")),
+                erstelltAm: basisZeit - r * 1000,
+                letzteBearbeitung: basisZeit - r * 1000,
+                isDemo: false
+              });
+            }
+
+            if (importierte.length === 0) {
+              showNoticeModal("Keine gültigen Aufgaben", "In der CSV-Datei wurden keine importierbaren Aufgaben gefunden.");
+              return;
+            }
+
+            const modusEl = document.querySelector('input[name="csvModus"]:checked');
+            const modus = modusEl ? modusEl.value : "add";
+
+            const anwenden = (ersetzen) => {
+              const snap = erstelleUndoSnapshot();
+              neueKats.forEach(k => { if (!daten.kategorien.includes(k)) daten.kategorien.push(k); });
+
+              if (ersetzen) {
+                daten.aufgaben = importierte;
+                speichereDaten();
+                allesZeichnen();
+                showNoticeModal("CSV-Import abgeschlossen", importierte.length + " Aufgabe(n) haben die bestehende Liste ersetzt.");
+                zeigeToast("CSV ersetzt.", { undoData: snap });
+              } else {
+                const vorhanden = new Set(daten.aufgaben.map(erstelleAufgabenSignatur));
+                let neuGezaehlt = 0;
+                let duplikate = 0;
+                importierte.forEach(item => {
+                  const sig = erstelleAufgabenSignatur(item);
+                  if (vorhanden.has(sig)) {
+                    duplikate++;
+                  } else {
+                    vorhanden.add(sig);
+                    daten.aufgaben.push(item);
+                    neuGezaehlt++;
+                  }
+                });
+                speichereDaten();
+                allesZeichnen();
+                showNoticeModal(
+                  "CSV-Import abgeschlossen",
+                  neuGezaehlt + " neue Aufgabe(n) hinzugefügt.\n" + duplikate + " identische(s) Duplikat(e) übersprungen."
+                );
+                if (neuGezaehlt > 0) zeigeToast(neuGezaehlt + " Aufgabe(n) ergänzt.", { undoData: snap });
+              }
+            };
+
+            if (modus === "replace" && daten.aufgaben.length > 0) {
+              promptDoubleConfirmation({
+                actionLabel: "Aufgaben ersetzen",
+                finalLabel: "bestehende Aufgaben ersetzen",
+                text1: "Beim Import werden deine aktuell " + daten.aufgaben.length + " offenen Aufgaben durch " + importierte.length + " Aufgaben aus der CSV ersetzt. Dein Erledigt-Archiv bleibt erhalten.",
+                text2: "Letzte Bestätigung: Alle bisherigen offenen Aufgaben werden überschrieben.",
+                onConfirm: () => anwenden(true)
+              });
+            } else {
+              anwenden(modus === "replace");
+            }
+          } catch (err) {
+            showNoticeModal("CSV-Fehler", "Die Datei konnte nicht als gültige CSV-Tabelle verarbeitet werden.");
+          }
+        });
+      }
+
+      function jsonExportieren() {
+        const blob = new Blob([JSON.stringify(daten, null, 2)], { type: "application/json;charset=utf-8;" });
+        triggerFileDownload(blob, "tagesplaner-komplett-" + heuteIso + ".json");
+        zeigeToast("Komplett-Backup (JSON) gespeichert.");
+      }
+
+      function jsonImportieren(event) {
+        const datei = event.target.files && event.target.files[0];
+        event.target.value = "";
+        if (!datei) return;
+
+        readFileWithFallback(datei, (rohText) => {
+          try {
+            const parsed = JSON.parse(rohText);
+            if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.aufgaben)) {
+              if (parsed && parsed.exportType === "template_only") {
+                showNoticeModal("Vorlagen-Datei erkannt", "Diese Datei ist ein anonymer Vorlagen-Export. Bitte lade sie über „Vorlagen per Safe-Join ergänzen“.");
+                return;
+              }
+              throw new Error("Ungültiges Backup-Format");
+            }
+            const migriert = sanitizeAndMergeState(parsed);
+
+            promptDoubleConfirmation({
+              actionLabel: "Backup laden",
+              finalLabel: "aktuellen Stand überschreiben",
+              text1: "Das JSON-Backup enthält " + migriert.aufgaben.length + " offene Aufgaben und " + migriert.archiv.length + " Archiv-Einträge. Dein aktueller Stand in diesem Browser wird vollständig ersetzt.",
+              text2: "Letzte Bestätigung: Alle aktuell im Browser gespeicherten Aufgaben und Archive werden durch das Backup ersetzt.",
+              onConfirm: () => {
+                daten = migriert;
+                speichereDaten();
+                applyDarkMode();
+                allesZeichnen();
+                showNoticeModal(
+                  "Backup erfolgreich geladen",
+                  "Wiederhergestellt:\n• " + daten.aufgaben.length + " offene Aufgabe(n)\n• " + daten.archiv.length + " Archiv-Eintrag/Einträge\n• " + daten.kategorien.length + " Bereich(e)"
+                );
+              }
+            });
+          } catch (err) {
+            showNoticeModal("Ungültige Datei", "Die ausgewählte Datei ist kein gültiges Komplett-Backup (.json) dieser App.");
+          }
+        });
+      }
+
+      function vorlagenExportieren() {
+        const vorlage = {
+          exportType: "template_only",
+          app: "Tageszettel & Eisenhower-Planer",
+          version: APP_VERSION,
+          exportedAt: heuteIso,
+          kategorien: [...daten.kategorien],
+          budget: Object.assign({}, daten.budget)
+        };
+        const blob = new Blob([JSON.stringify(vorlage, null, 2)], { type: "application/json;charset=utf-8;" });
+        triggerFileDownload(blob, "tagesplaner-vorlagen-anonym-" + heuteIso + ".json");
+        zeigeToast("Anonyme Vorlagen (0 % Personendaten) exportiert.");
+      }
+
+      function vorlagenSafeJoinImport(event) {
+        const datei = event.target.files && event.target.files[0];
+        event.target.value = "";
+        if (!datei) return;
+
+        readFileWithFallback(datei, (rohText) => {
+          try {
+            const parsed = JSON.parse(rohText);
+            if (!parsed || typeof parsed !== "object" || (!Array.isArray(parsed.kategorien) && !parsed.budget)) {
+              throw new Error("Keine gültige Vorlage");
+            }
+            const snap = erstelleUndoSnapshot();
+            let neueKats = 0;
+            if (Array.isArray(parsed.kategorien)) {
+              parsed.kategorien.forEach(k => {
+                const name = String(k || "").trim();
+                if (name && !daten.kategorien.includes(name)) {
+                  daten.kategorien.push(name);
+                  neueKats++;
+                }
+              });
+            }
+            let budgetHinweis = "Wochen-Zeitbudget blieb unverändert erhalten.";
+            if (parsed.budget && typeof parsed.budget === "object" && daten.aufgaben.length === 0 && daten.archiv.length === 0) {
+              WOCHENTAGE.forEach(tag => {
+                const wert = Number(parsed.budget[tag]);
+                if (!isNaN(wert) && wert >= 30 && wert <= 840) daten.budget[tag] = Math.round(wert);
+              });
+              budgetHinweis = "Wochen-Zeitbudget aus der Vorlage wurde übernommen (App war leer).";
+            }
+            speichereDaten();
+            allesZeichnen();
+            showNoticeModal(
+              "Safe-Join erfolgreich",
+              neueKats + " neue(r) Bereich(e) wurden sicher ergänzt.\nBestehende Aufgaben, Notizen und Archive wurden nicht verändert.\n\n" + budgetHinweis
+            );
+            if (neueKats > 0) zeigeToast("Vorlagen per Safe-Join ergänzt.", { undoData: snap });
+          } catch (err) {
+            showNoticeModal("Import fehlgeschlagen", "Die Datei enthält keine gültigen Vorlagen-Daten (.json).");
+          }
+        });
+      }
+
+      function ladeDemoDaten() {
+        const hatDemo = daten.aufgaben.some(a => a.isDemo) || daten.archiv.some(e => e.isDemo);
+        if (hatDemo) {
+          showNoticeModal("Demo-Daten bereits aktiv", "Es sind bereits markierte Demo-Aufgaben geladen. Du kannst sie jederzeit rückstandslos wieder entfernen.");
+          return;
+        }
+        const jetzt = Date.now();
+        const beispiele = [
+          {
+            id: "demo_" + jetzt + "_1",
+            titel: "Steuerbelege sortieren (Beispiel-Frosch)",
+            wichtig: true, dringend: true, unsortiert: false, frosch: true, dauerlaeufer: false,
+            dauer: 45, ort: "zuhause", kategorie: daten.kategorien[0] || "Privat",
+            status: "offen", notiz: "Ordner liegt bereit – direkt als Erstes abhaken.",
+            geplantesDatum: heuteIso, erstelltAm: jetzt, letzteBearbeitung: jetzt, isDemo: true
+          },
+          {
+            id: "demo_" + jetzt + "_2",
+            titel: "Werkstatt / Schreibtisch aufräumen (Beispiel)",
+            wichtig: true, dringend: false, unsortiert: false, frosch: false, dauerlaeufer: false,
+            dauer: 30, ort: "zuhause", kategorie: daten.kategorien[0] || "Privat",
+            status: "begonnen", notiz: "Gut geeignet für eine 30-Minuten-Lücke.",
+            geplantesDatum: addDays(heuteIso, 1), erstelltAm: jetzt - 1000, letzteBearbeitung: jetzt - 1000, isDemo: true
+          },
+          {
+            id: "demo_" + jetzt + "_3",
+            titel: "Eigenes Langzeit-Projekt weiterdenken (Beispiel)",
+            wichtig: true, dringend: false, unsortiert: false, frosch: false, dauerlaeufer: true,
+            dauer: 30, ort: "unterwegs", kategorie: daten.kategorien[2] || daten.kategorien[0] || "Projekt",
+            status: "offen", notiz: "Bleibt beim Abhaken erhalten und taucht unter Lücke nutzen auf.",
+            geplantesDatum: "", erstelltAm: jetzt - 2000, letzteBearbeitung: jetzt - 2000, isDemo: true
+          },
+          {
+            id: "demo_" + jetzt + "_4",
+            titel: "Kurze Rückfrage per E-Mail klären (Beispiel)",
+            wichtig: false, dringend: true, unsortiert: false, frosch: false, dauerlaeufer: false,
+            dauer: 15, ort: "ueberall", kategorie: daten.kategorien[1] || daten.kategorien[0] || "Arbeit",
+            status: "offen", notiz: "",
+            geplantesDatum: "", erstelltAm: jetzt - 3000, letzteBearbeitung: jetzt - 3000, isDemo: true
+          }
+        ];
+
+        daten.aufgaben = daten.aufgaben.concat(beispiele);
+        speichereDaten();
+        allesZeichnen();
+        zeigeToast("4 markierte Demo-Aufgaben wurden geladen.");
+      }
+
+      function frageDemoEntfernen() {
+        const anzahlAufg = daten.aufgaben.filter(a => a.isDemo).length;
+        const anzahlArc = daten.archiv.filter(e => e.isDemo).length;
+        if (anzahlAufg === 0 && anzahlArc === 0) {
+          zeigeToast("Es sind keine Demo-Daten vorhanden.");
+          return;
+        }
+        promptDoubleConfirmation({
+          actionLabel: "Demo-Daten entfernen",
+          finalLabel: "nur Demo-Daten entfernen",
+          text1: "Es werden ausschließlich die " + (anzahlAufg + anzahlArc) + " als DEMO markierten Einträge entfernt. Alle eigenen Aufgaben und Daten bleiben vollständig unberührt.",
+          text2: "Letzte Bestätigung: Alle Demo-Einträge rückstandslos löschen?",
+          onConfirm: () => {
+            daten.aufgaben = daten.aufgaben.filter(a => !a.isDemo);
+            daten.archiv = daten.archiv.filter(e => !e.isDemo);
+            speichereDaten();
+            allesZeichnen();
+            zeigeToast("Alle Demo-Daten wurden rückstandslos entfernt.");
+          }
+        });
+      }
+
+      function frageAlleOffenenLoeschen() {
+        if (daten.aufgaben.length === 0) {
+          zeigeToast("Es sind aktuell keine offenen Aufgaben vorhanden.");
+          return;
+        }
+        promptDoubleConfirmation({
+          actionLabel: "alle offenen Aufgaben löschen",
+          finalLabel: "alle offenen Aufgaben löschen",
+          text1: "Es werden alle " + daten.aufgaben.length + " offenen Aufgaben endgültig gelöscht. Dein Erledigt-Archiv, Zeitbudget und deine Bereiche bleiben erhalten.",
+          text2: "Letzte Bestätigung: Sollen wirklich sämtliche offenen Aufgaben gelöscht werden?",
+          onConfirm: () => {
+            const snap = erstelleUndoSnapshot();
+            daten.aufgaben = [];
+            speichereDaten();
+            allesZeichnen();
+            zeigeToast("Alle offenen Aufgaben gelöscht.", { undoData: snap });
+          }
+        });
+      }
+
+      function frageAlleDatenLoeschen() {
+        promptDoubleConfirmation({
+          actionLabel: "alle lokalen Daten löschen",
+          finalLabel: "ALLE lokalen Daten löschen",
+          text1: "ACHTUNG: Hiermit werden sämtliche Aufgaben (" + daten.aufgaben.length + "), alle Archiv-Einträge (" + daten.archiv.length + "), eigene Bereiche und dein Zeitbudget auf den leeren Werkszustand zurückgesetzt.",
+          text2: "Letzte Bestätigung: Alle lokalen Daten dieser App unwiderruflich löschen?",
+          onConfirm: () => {
+            daten = erstelleLeereDaten();
+            localStorage.removeItem(STORAGE_KEY);
+            aktivesDatum = heuteIso;
+            applyDarkMode();
+            allesZeichnen();
+            showNoticeModal("Alle lokalen Daten gelöscht", "Die Anwendung wurde vollständig auf den leeren Ausgangszustand zurückgesetzt.");
+          }
+        });
+      }
+<!-- ========================================================= -->
+<!-- ENDE BLOCK 3/4                                            -->
+<!-- ========================================================= -->
+<!-- ========================================================= -->
+<!-- START BLOCK 4/4: JAVASCRIPT TEIL 2 – LOGIK, UI & RECHT    -->
+<!-- ========================================================= -->
+      // =========================================================================
+      // 7. KERNLOGIK: AUFGABEN, TAGESZETTEL, MATRIX & LÜCKE-FILTER
+      // =========================================================================
+      function formatMinuten(min) {
+        min = Number(min) || 0;
+        if (min < 60) return min + " Min";
+        const std = Math.floor(min / 60);
+        const rest = min % 60;
+        if (rest === 0) return std + " Std";
+        return std + " Std " + rest + " Min";
+      }
+
+      function ortLabel(ort) {
+        if (ort === "unterwegs") return "💻 Unterwegs / Schule";
+        if (ort === "zuhause") return "🏠 Zuhause";
+        return "Überall";
+      }
+
+      function statusLabel(st) {
+        if (st === "begonnen") return "Begonnen";
+        if (st === "fast_fertig") return "Fast fertig";
+        return "Offen";
+      }
+
+      function budgetFuerDatum(iso) {
+        const key = wochentagKeyFuerIso(iso);
+        return Number(daten.budget[key]) || 90;
+      }
+
+      function verplanteMinutenFuerDatum(iso) {
+        return daten.aufgaben
+          .filter(a => a.geplantesDatum === iso)
+          .reduce((sum, a) => sum + Number(a.dauer || 0), 0);
+      }
+
+      function holeRollierendeTage() {
+        const tage = [];
+        for (let i = 0; i < 7; i++) {
+          const iso = addDays(heuteIso, i);
+          tage.push({
+            iso: iso,
+            key: wochentagKeyFuerIso(iso),
+            kurzDatum: formatDatumKurz(iso),
+            istHeute: i === 0,
+            istMorgen: i === 1
+          });
+        }
+        return tage;
+      }
+
+      function sortiereAufgaben(liste) {
+        return [...liste].sort((a, b) => {
+          if (a.frosch !== b.frosch) return a.frosch ? -1 : 1;
+          const prioA = (a.wichtig ? 2 : 0) + (a.dringend ? 1 : 0);
+          const prioB = (b.wichtig ? 2 : 0) + (b.dringend ? 1 : 0);
+          if (prioA !== prioB) return prioB - prioA;
+          return (a.dauer || 0) - (b.dauer || 0);
+        });
+      }
+
+      function holeUngeplanteKandidaten() {
+        return sortiereAufgaben(
+          daten.aufgaben.filter(a => !a.unsortiert && !a.dauerlaeufer && !a.geplantesDatum && (a.wichtig || a.dringend || a.frosch))
+        );
+      }
+
+      function wechsleTab(tabName) {
+        aktiverTab = tabName;
+        ["heute", "matrix", "luecke", "settings"].forEach(name => {
+          const sec = document.getElementById("tab-" + name);
+          const nav = document.getElementById("nav-" + name);
+          if (sec) sec.classList.toggle("aktiv", name === tabName);
+          if (nav) nav.classList.toggle("aktiv", name === tabName);
+        });
+        allesZeichnen();
+      }
+
+      function quickAdd(aufAktivenTag) {
+        const input = document.getElementById("quickTitel");
+        const titel = input.value.trim();
+        if (!titel) {
+          zeigeToast("Bitte zuerst einen kurzen Text eingeben.");
+          input.focus();
+          return;
+        }
+
+        const snap = erstelleUndoSnapshot();
+        const jetzt = Date.now();
+        const neueId = "id_" + jetzt + "_" + Math.floor(Math.random() * 1000);
+        daten.aufgaben.push({
+          id: neueId,
+          titel: titel,
+          wichtig: aufAktivenTag,
+          dringend: false,
+          unsortiert: !aufAktivenTag,
+          frosch: false,
+          dauerlaeufer: false,
+          dauer: 30,
+          ort: "ueberall",
+          kategorie: daten.kategorien[0] || "Privat",
+          status: "offen",
+          notiz: "",
+          geplantesDatum: aufAktivenTag ? aktivesDatum : "",
+          erstelltAm: jetzt,
+          letzteBearbeitung: jetzt,
+          isDemo: false
+        });
+
+        input.value = "";
+        speichereDaten();
+        allesZeichnen();
+        zeigeToast(
+          aufAktivenTag
+            ? "Für " + formatTagKurzName(aktivesDatum) + " eingetragen."
+            : "Im Matrix-Eingang zum späteren Sortieren abgelegt.",
+          { undoData: snap, editTaskId: neueId }
+        );
+      }
+
+      function waehleDatum(iso) {
+        if (!iso) return;
+        aktivesDatum = iso;
+        allesZeichnen();
+      }
+
+      function aufHeuteHolen(id) {
+        const a = daten.aufgaben.find(x => x.id === id);
+        if (!a) return;
+        const snap = erstelleUndoSnapshot();
+        a.geplantesDatum = heuteIso;
+        a.unsortiert = false;
+        a.letzteBearbeitung = Date.now();
+        speichereDaten();
+        allesZeichnen();
+        zeigeToast("Auf Heute geholt.", { undoData: snap, editTaskId: a.id });
+      }
+
+      function ueberfaelligeAufHeute() {
+        const treffer = daten.aufgaben.filter(a => a.geplantesDatum && a.geplantesDatum < heuteIso);
+        if (treffer.length === 0) return;
+        const snap = erstelleUndoSnapshot();
+        const jetzt = Date.now();
+        treffer.forEach(a => {
+          a.geplantesDatum = heuteIso;
+          a.letzteBearbeitung = jetzt;
+        });
+        speichereDaten();
+        allesZeichnen();
+        zeigeToast(treffer.length + " Aufgabe(n) auf Heute geholt.", { undoData: snap });
+      }
+
+      function frageRestAufMorgen() {
+        const treffer = daten.aufgaben.filter(a => a.geplantesDatum === aktivesDatum);
+        if (treffer.length === 0) {
+          zeigeToast("An diesem Tag sind keine offenen Aufgaben zum Verschieben.");
+          return;
+        }
+        const naechsterTag = addDays(aktivesDatum, 1);
+        promptDoubleConfirmation({
+          actionLabel: "Aufgaben verschieben",
+          finalLabel: "alle " + treffer.length + " verschieben",
+          text1: "Sollen alle " + treffer.length + " offenen Aufgaben von " + formatDatumMitTag(aktivesDatum) + " auf " + formatDatumMitTag(naechsterTag) + " verschoben werden? (Einzelne Aufgaben kannst du auch direkt durch Antippen umplanen.)",
+          text2: "Letzte Bestätigung: Alle " + treffer.length + " offenen Aufgaben auf " + formatDatumMitTag(naechsterTag) + " umlegen?",
+          onConfirm: () => {
+            const snap = erstelleUndoSnapshot();
+            const jetzt = Date.now();
+            treffer.forEach(a => {
+              a.geplantesDatum = naechsterTag;
+              a.letzteBearbeitung = jetzt;
+            });
+            speichereDaten();
+            allesZeichnen();
+            zeigeToast(treffer.length + " Aufgabe(n) verschoben.", { undoData: snap });
+          }
+        });
+      }
+
+      function wocheAutomatischFuellen() {
+        const kandidaten = holeUngeplanteKandidaten();
+        if (kandidaten.length === 0) {
+          zeigeToast("Keine ungeplanten wichtigen/dringenden Aufgaben in der Matrix vorhanden.");
+          return;
+        }
+
+        const snap = erstelleUndoSnapshot();
+        const tage = holeRollierendeTage();
+        let verteilt = 0;
+        let zuGross = 0;
+
+        kandidaten.forEach(a => {
+          let platziert = false;
+          for (const tag of tage) {
+            const belegt = verplanteMinutenFuerDatum(tag.iso);
+            const budget = budgetFuerDatum(tag.iso);
+            if (belegt + Number(a.dauer || 0) <= budget) {
+              a.geplantesDatum = tag.iso;
+              a.letzteBearbeitung = Date.now();
+              platziert = true;
+              verteilt++;
+              break;
+            }
+          }
+          if (!platziert) zuGross++;
+        });
+
+        speichereDaten();
+        allesZeichnen();
+
+        if (zuGross > 0) {
+          zeigeToast(verteilt + " verteilt, " + zuGross + " zu groß fürs Tagesbudget.", { undoData: snap });
+        } else {
+          zeigeToast(verteilt + " Aufgabe(n) in die nächsten 7 Tage verteilt.", { undoData: snap });
+        }
+      }
+
+      function erledigenOderEtappe(id) {
+        const idx = daten.aufgaben.findIndex(x => x.id === id);
+        if (idx === -1) return;
+        const snap = erstelleUndoSnapshot();
+        const a = daten.aufgaben[idx];
+        const jetzt = Date.now();
+        const uhrzeit = new Date(jetzt).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+        const archivId = "arc_" + jetzt + "_" + Math.floor(Math.random() * 1000);
+
+        if (a.dauerlaeufer) {
+          const altesDatum = a.geplantesDatum;
+          const alteBearbeitung = a.letzteBearbeitung;
+          a.letzteBearbeitung = jetzt;
+          if (a.geplantesDatum === aktivesDatum) a.geplantesDatum = "";
+          daten.archiv.unshift({
+            id: archivId,
+            datum: heuteIso,
+            zeit: uhrzeit,
+            titel: a.titel,
+            art: "Projekt-Schritt",
+            istLaufend: true,
+            dauer: Number(a.dauer || 30),
+            kategorie: a.kategorie || "Privat",
+            notiz: a.notiz || "",
+            erstelltAm: jetzt,
+            aufgabeId: a.id,
+            altesDatum: altesDatum,
+            alteBearbeitung: alteBearbeitung,
+            aufgabeSnapshot: null,
+            isDemo: Boolean(a.isDemo)
+          });
+          speichereDaten();
+          allesZeichnen();
+          zeigeToast("„Heute dran gearbeitet“ verbucht – Projekt bleibt erhalten.", { undoData: snap, editTaskId: a.id });
+        } else {
+          daten.archiv.unshift({
+            id: archivId,
+            datum: heuteIso,
+            zeit: uhrzeit,
+            titel: a.titel,
+            art: "Erledigt",
+            istLaufend: false,
+            dauer: Number(a.dauer || 30),
+            kategorie: a.kategorie || "Privat",
+            notiz: a.notiz || "",
+            erstelltAm: a.erstelltAm || jetzt,
+            aufgabeId: "",
+            altesDatum: "",
+            alteBearbeitung: 0,
+            aufgabeSnapshot: JSON.parse(JSON.stringify(a)),
+            isDemo: Boolean(a.isDemo)
+          });
+          daten.aufgaben.splice(idx, 1);
+          speichereDaten();
+          allesZeichnen();
+          zeigeToast("Erledigt und im Archiv gespeichert!", { undoData: snap });
+        }
+      }
+
+      function erledigteZurueckholen(archivId) {
+        const index = daten.archiv.findIndex(e => e.id === archivId);
+        if (index === -1) return;
+        const snap = erstelleUndoSnapshot();
+        const eintrag = daten.archiv[index];
+        let zielEditId = "";
+
+        if (eintrag.istLaufend) {
+          const ziel = daten.aufgaben.find(x => x.id === eintrag.aufgabeId);
+          if (ziel) {
+            if (eintrag.altesDatum) ziel.geplantesDatum = eintrag.altesDatum;
+            if (eintrag.alteBearbeitung) ziel.letzteBearbeitung = eintrag.alteBearbeitung;
+            zielEditId = ziel.id;
+          }
+          daten.archiv.splice(index, 1);
+          speichereDaten();
+          allesZeichnen();
+          zeigeToast("Projekt-Eintrag aus dem Archiv zurückgenommen.", { undoData: snap, editTaskId: zielEditId });
+        } else if (eintrag.aufgabeSnapshot) {
+          const kopie = JSON.parse(JSON.stringify(eintrag.aufgabeSnapshot));
+          const existiert = daten.aufgaben.some(x => x.id === kopie.id);
+          if (!existiert) daten.aufgaben.push(kopie);
+          zielEditId = kopie.id;
+          daten.archiv.splice(index, 1);
+          speichereDaten();
+          allesZeichnen();
+          zeigeToast("Aufgabe wieder zurückgeholt.", { undoData: snap, editTaskId: zielEditId });
+        }
+      }
+
+      function einsortieren(id, wichtig, dringend) {
+        const a = daten.aufgaben.find(x => x.id === id);
+        if (!a) return;
+        const snap = erstelleUndoSnapshot();
+        a.wichtig = wichtig;
+        a.dringend = dringend;
+        a.unsortiert = false;
+        a.letzteBearbeitung = Date.now();
+        speichereDaten();
+        allesZeichnen();
+        zeigeToast("In die Eisenhower-Matrix einsortiert.", { undoData: snap, editTaskId: a.id });
+      }
+
+      // --- FILTER IM REITER "LÜCKE NUTZEN" ---
+      function aktualisiereFilterButtons() {
+        document.querySelectorAll("[data-fzeit]").forEach(btn => {
+          btn.classList.toggle("aktiv-blau", Number(btn.dataset.fzeit) === filterZeit);
+        });
+        document.querySelectorAll("[data-fort]").forEach(btn => {
+          btn.classList.toggle("aktiv", btn.dataset.fort === filterOrt);
+        });
+        const katSelect = document.getElementById("filterKategorie");
+        if (katSelect) katSelect.value = filterKategorie;
+      }
+
+      function setFilterZeit(min) {
+        filterZeit = min;
+        aktualisiereFilterButtons();
+        allesZeichnen();
+      }
+
+      function setFilterOrt(ort) {
+        filterOrt = ort;
+        aktualisiereFilterButtons();
+        allesZeichnen();
+      }
+
+      function setFilterKat(kat) {
+        filterKategorie = kat;
+        allesZeichnen();
+      }
+
+      function filterZuruecksetzen() {
+        filterZeit = 0;
+        filterOrt = "alle";
+        filterKategorie = "alle";
+        aktualisiereFilterButtons();
+        allesZeichnen();
+      }
+
+      function passtInLuecke(a, pruefeZeit) {
+        if (filterOrt !== "alle" && a.ort !== "ueberall" && a.ort !== filterOrt) return false;
+        if (filterKategorie !== "alle" && a.kategorie !== filterKategorie) return false;
+        if (pruefeZeit && filterZeit > 0 && Number(a.dauer || 0) > filterZeit) return false;
+        return true;
+      }
+
+      // =========================================================================
+      // 8. MODAL: AUFGABE ANLEGEN, BEARBEITEN, ZERLEGEN & EINSTELLUNGEN
+      // =========================================================================
+      function fuelleKategorieSelects() {
+        const filterEl = document.getElementById("filterKategorie");
+        if (filterEl) {
+          filterEl.innerHTML = '<option value="alle">Alle Bereiche</option>' +
+            daten.kategorien.map(k => '<option value="' + escapeHTML(k) + '">' + escapeHTML(k) + "</option>").join("");
+          filterEl.value = daten.kategorien.includes(filterKategorie) ? filterKategorie : "alle";
+        }
+
+        const editEl = document.getElementById("editKategorie");
+        if (editEl) {
+          const altWert = editEl.value;
+          editEl.innerHTML = daten.kategorien.map(k => '<option value="' + escapeHTML(k) + '">' + escapeHTML(k) + "</option>").join("");
+          if (daten.kategorien.includes(altWert)) editEl.value = altWert;
+        }
+      }
+
+      function aktualisiereModalProjektAnsicht() {
+        const istProjekt = document.getElementById("editDauerlaeufer").classList.contains("aktiv-lila");
+        const istBestehend = Boolean(document.getElementById("editId").value);
+        document.getElementById("projektHinweis").style.display = istProjekt ? "block" : "none";
+        document.getElementById("labelEditDauer").textContent = istProjekt
+          ? "Typische Arbeitszeit je Durchgang (bleibt flexibel)"
+          : "Geschätzte Dauer";
+        document.getElementById("etappenBox").style.display = (istBestehend && !istProjekt) ? "block" : "none";
+      }
+
+      function oeffneNeuModal() {
+        fuelleKategorieSelects();
+        document.getElementById("modalTitel").textContent = "Neue Aufgabe anlegen";
+        document.getElementById("editId").value = "";
+        document.getElementById("editErstelltHinweis").style.display = "none";
+        document.getElementById("editTitel").value = "";
+        document.getElementById("editWichtig").classList.toggle("aktiv", true);
+        document.getElementById("editDringend").classList.toggle("aktiv", false);
+        document.getElementById("editFrosch").classList.toggle("aktiv-gruen", false);
+        document.getElementById("editDauerlaeufer").classList.toggle("aktiv-lila", false);
+        document.getElementById("editDauer").value = "30";
+        document.getElementById("editDatum").value = aktiverTab === "heute" ? aktivesDatum : "";
+        document.getElementById("editOrt").value = "ueberall";
+        document.getElementById("editKategorie").value = daten.kategorien[0] || "Privat";
+        document.getElementById("editStatus").value = "offen";
+        document.getElementById("editNotiz").value = "";
+        document.getElementById("etappenText").value = "";
+        document.getElementById("btnModalLoeschen").style.visibility = "hidden";
+        aktualisiereModalProjektAnsicht();
+        document.getElementById("editModal").classList.add("offen");
+        setTimeout(() => document.getElementById("editTitel").focus(), 40);
+      }
+
+      function oeffneEditModal(id) {
+        const a = daten.aufgaben.find(x => x.id === id);
+        if (!a) return;
+        fuelleKategorieSelects();
+        document.getElementById("modalTitel").textContent = "Aufgabe bearbeiten & einplanen";
+        document.getElementById("editId").value = a.id;
+
+        const metaEl = document.getElementById("editErstelltHinweis");
+        if (a.erstelltAm) {
+          metaEl.textContent = "Original erstellt am: " + formatZeitstempel(a.erstelltAm) + " (gesperrter Original-Zeitstempel)";
+          metaEl.style.display = "block";
+        } else {
+          metaEl.style.display = "none";
+        }
+
+        document.getElementById("editTitel").value = a.titel;
+        document.getElementById("editWichtig").classList.toggle("aktiv", Boolean(a.wichtig));
+        document.getElementById("editDringend").classList.toggle("aktiv", Boolean(a.dringend));
+        document.getElementById("editFrosch").classList.toggle("aktiv-gruen", Boolean(a.frosch));
+        document.getElementById("editDauerlaeufer").classList.toggle("aktiv-lila", Boolean(a.dauerlaeufer));
+        document.getElementById("editDauer").value = String(a.dauer || 30);
+        document.getElementById("editDatum").value = a.geplantesDatum || "";
+        document.getElementById("editOrt").value = a.ort || "ueberall";
+        if (a.kategorie && !daten.kategorien.includes(a.kategorie)) {
+          document.getElementById("editKategorie").innerHTML +=
+            '<option value="' + escapeHTML(a.kategorie) + '">' + escapeHTML(a.kategorie) + "</option>";
+        }
+        document.getElementById("editKategorie").value = a.kategorie || daten.kategorien[0];
+        document.getElementById("editStatus").value = a.status || "offen";
+        document.getElementById("editNotiz").value = a.notiz || "";
+        document.getElementById("etappenText").value = "";
+        document.getElementById("btnModalLoeschen").style.visibility = "visible";
+        aktualisiereModalProjektAnsicht();
+        document.getElementById("editModal").classList.add("offen");
+      }
+
+      function toggleEditBtn(btnId) {
+        const el = document.getElementById(btnId);
+        if (!el) return;
+        if (btnId === "editFrosch") {
+          el.classList.toggle("aktiv-gruen");
+          if (el.classList.contains("aktiv-gruen")) {
+            document.getElementById("editWichtig").classList.add("aktiv");
+          }
+        } else if (btnId === "editDauerlaeufer") {
+          el.classList.toggle("aktiv-lila");
+        } else {
+          el.classList.toggle("aktiv");
+        }
+        aktualisiereModalProjektAnsicht();
+      }
+
+      function setModalDatum(offset) {
+        const feld = document.getElementById("editDatum");
+        feld.value = offset < 0 ? "" : addDays(heuteIso, offset);
+      }
+
+      function schliesseEditModal() {
+        stoppeSpracheingabe();
+        const box = document.getElementById("editModalBox");
+        if (box) box.classList.remove("keyboard-open");
+        document.getElementById("editModal").classList.remove("offen");
+      }
+
+      function speichereEditModal() {
+        const titel = document.getElementById("editTitel").value.trim();
+        if (!titel) {
+          zeigeToast("Bitte einen Titel für die Aufgabe eingeben.");
+          document.getElementById("editTitel").focus();
+          return;
+        }
+
+        const istProjekt = document.getElementById("editDauerlaeufer").classList.contains("aktiv-lila");
+        const etappenEingabe = document.getElementById("etappenText").value.trim();
+        if (!istProjekt && document.getElementById("editId").value && etappenEingabe.length > 0) {
+          promptDoubleConfirmation({
+            actionLabel: "trotzdem normal speichern",
+            finalLabel: "normal speichern (Schritte verwerfen)",
+            text1: "Im Feld „In Einzelschritte zerlegen“ steht noch Text, der noch nicht zerlegt wurde. Wenn du normal speicherst, gehen diese eingegebenen Zeilen verloren.",
+            text2: "Letzte Bestätigung: Normal speichern und die nicht zerlegten Textzeilen verwerfen?",
+            onConfirm: () => fuehreModalSpeichernAus()
+          });
+          return;
+        }
+
+        fuehreModalSpeichernAus();
+      }
+
+      function fuehreModalSpeichernAus() {
+        const snap = erstelleUndoSnapshot();
+        const id = document.getElementById("editId").value;
+        const jetzt = Date.now();
+        const felder = {
+          titel: document.getElementById("editTitel").value.trim(),
+          wichtig: document.getElementById("editWichtig").classList.contains("aktiv"),
+          dringend: document.getElementById("editDringend").classList.contains("aktiv"),
+          frosch: document.getElementById("editFrosch").classList.contains("aktiv-gruen"),
+          dauerlaeufer: document.getElementById("editDauerlaeufer").classList.contains("aktiv-lila"),
+          dauer: Number(document.getElementById("editDauer").value),
+          geplantesDatum: document.getElementById("editDatum").value || "",
+          ort: document.getElementById("editOrt").value,
+          kategorie: document.getElementById("editKategorie").value,
+          status: document.getElementById("editStatus").value,
+          notiz: document.getElementById("editNotiz").value.trim(),
+          unsortiert: false,
+          letzteBearbeitung: jetzt
+        };
+
+        let gespeicherteId = id;
+        if (id) {
+          const a = daten.aufgaben.find(x => x.id === id);
+          if (a) {
+            // Original-Zeitstempel (a.erstelltAm) bleibt unverändert erhalten
+            Object.assign(a, felder);
+          }
+        } else {
+          gespeicherteId = "id_" + jetzt + "_" + Math.floor(Math.random() * 1000);
+          daten.aufgaben.push(Object.assign({
+            id: gespeicherteId,
+            erstelltAm: jetzt,
+            isDemo: false
+          }, felder));
+        }
+
+        speichereDaten();
+        schliesseEditModal();
+        allesZeichnen();
+        zeigeToast(
+          id ? "Änderungen gespeichert." : "Neue Aufgabe gespeichert.",
+          { undoData: snap, editTaskId: gespeicherteId }
+        );
+      }
+
+      function frageAufgabeLoeschen() {
+        const id = document.getElementById("editId").value;
+        const a = daten.aufgaben.find(x => x.id === id);
+        if (!a) return;
+        promptDoubleConfirmation({
+          actionLabel: "Aufgabe löschen",
+          finalLabel: "diese Aufgabe löschen",
+          text1: "Soll die Aufgabe „" + a.titel + "“ endgültig gelöscht werden?",
+          text2: "Letzte Bestätigung: Die Aufgabe „" + a.titel + "“ wird dauerhaft entfernt.",
+          onConfirm: () => {
+            const snap = erstelleUndoSnapshot();
+            daten.aufgaben = daten.aufgaben.filter(x => x.id !== id);
+            speichereDaten();
+            schliesseEditModal();
+            allesZeichnen();
+            zeigeToast("Aufgabe gelöscht.", { undoData: snap });
+          }
+        });
+      }
+
+      function inEinzelschritteZerlegen() {
+        const id = document.getElementById("editId").value;
+        const a = daten.aufgaben.find(x => x.id === id);
+        if (!a) return;
+
+        const zeilen = document.getElementById("etappenText").value
+          .split("\n")
+          .map(z => z.trim())
+          .filter(z => z.length > 0);
+
+        if (zeilen.length === 0) {
+          zeigeToast("Bitte mindestens einen Schritt in das Textfeld schreiben.");
+          return;
+        }
+
+        const snap = erstelleUndoSnapshot();
+        const schrittDauer = Number(document.getElementById("etappenDauer").value);
+        const basisTitel = document.getElementById("editTitel").value.trim() || a.titel;
+        const jetzt = Date.now();
+
+        zeilen.forEach((schritt, i) => {
+          daten.aufgaben.push({
+            id: "sch_" + jetzt + "_" + i + "_" + Math.floor(Math.random() * 999),
+            titel: basisTitel + " – Schritt " + (i + 1) + ": " + schritt,
+            wichtig: document.getElementById("editWichtig").classList.contains("aktiv"),
+            dringend: document.getElementById("editDringend").classList.contains("aktiv"),
+            unsortiert: false,
+            frosch: false,
+            dauerlaeufer: false,
+            dauer: schrittDauer,
+            ort: document.getElementById("editOrt").value,
+            kategorie: document.getElementById("editKategorie").value,
+            status: "offen",
+            notiz: "",
+            geplantesDatum: "",
+            erstelltAm: jetzt + i,
+            letzteBearbeitung: jetzt + i,
+            isDemo: Boolean(a.isDemo)
+          });
+        });
+
+        daten.aufgaben = daten.aufgaben.filter(x => x.id !== id);
+        speichereDaten();
+        schliesseEditModal();
+        allesZeichnen();
+        zeigeToast("In " + zeilen.length + " einzelne Aufgaben zerlegt.", { undoData: snap });
+      }
+
+      function speichereBudget() {
+        WOCHENTAGE.forEach(tag => {
+          const feld = document.getElementById("bud_" + tag);
+          const val = feld ? parseFloat(feld.value) : 1.5;
+          daten.budget[tag] = isNaN(val) || val < 0.5 ? 60 : Math.min(840, Math.round(val * 60));
+        });
+        speichereDaten();
+        allesZeichnen();
+        zeigeToast("Wochen-Zeitbudget gespeichert.");
+      }
+
+      function kategorieHinzufuegen() {
+        const input = document.getElementById("neueKat");
+        const name = input.value.trim();
+        if (!name) return;
+        if (daten.kategorien.includes(name)) {
+          zeigeToast("Diesen Bereich gibt es bereits.");
+          return;
+        }
+        const snap = erstelleUndoSnapshot();
+        daten.kategorien.push(name);
+        input.value = "";
+        speichereDaten();
+        allesZeichnen();
+        zeigeToast("Bereich „" + name + "“ hinzugefügt.", { undoData: snap });
+      }
+
+      function frageKategorieLoeschen(name) {
+        if (daten.kategorien.length <= 1) return;
+        promptDoubleConfirmation({
+          actionLabel: "Bereich entfernen",
+          finalLabel: "Bereich entfernen",
+          text1: "Soll der Bereich „" + name + "“ aus der Auswahlliste entfernt werden? Bestehende Aufgaben mit diesem Bereich bleiben erhalten.",
+          text2: "Letzte Bestätigung: Den Bereich „" + name + "“ aus den Einstellungen entfernen?",
+          onConfirm: () => {
+            const snap = erstelleUndoSnapshot();
+            daten.kategorien = daten.kategorien.filter(k => k !== name);
+            speichereDaten();
+            allesZeichnen();
+            zeigeToast("Bereich entfernt.", { undoData: snap });
+          }
+        });
+      }
+
+      function setArchivModus(modus) {
+        archivModus = modus;
+        if (modus !== "tag") archivGewaehlterTag = "";
+        if (modus !== "monat") archivGewaehlterMonat = "";
+        zeichneArchivSteuerung();
+      }
+
+      function waehleArchivTag(datumIso) {
+        if (!datumIso) {
+          setArchivModus("heute");
+          return;
+        }
+        archivModus = "tag";
+        archivGewaehlterTag = datumIso;
+        archivGewaehlterMonat = "";
+        zeichneArchivSteuerung();
+      }
+
+      function waehleArchivMonat(ym) {
+        if (!ym) {
+          setArchivModus("heute");
+          return;
+        }
+        archivModus = "monat";
+        archivGewaehlterMonat = ym;
+        archivGewaehlterTag = "";
+        zeichneArchivSteuerung();
+      }
+
+      // =========================================================================
+      // 9. RENDERING: KARTEN, ANSICHTEN, ARCHIV & RECHTSTEXTE (renderLegalContent)
+      // =========================================================================
+      function baueKarte(a, kontext) {
+        const klassen = ["task-card"];
+        if (a.frosch) klassen.push("ist-frosch");
+        if (a.dauerlaeufer) klassen.push("ist-dauerlaeufer");
+
+        const dauerBadge = a.dauerlaeufer
+          ? '<span class="badge badge-loop">🔄 Laufendes Projekt</span>'
+          : '<span class="badge">⏱ ' + escapeHTML(formatMinuten(a.dauer)) + "</span>";
+
+        const zeigeDatum = a.geplantesDatum && kontext !== "heute";
+        const datumBadge = zeigeDatum
+          ? '<span class="badge badge-datum">📅 ' + escapeHTML(formatDatumMitTag(a.geplantesDatum)) + "</span>"
+          : "";
+
+        const ortBadge = a.ort && a.ort !== "ueberall"
+          ? '<span class="badge">' + escapeHTML(ortLabel(a.ort)) + "</span>"
+          : "";
+
+        const demoBadge = a.isDemo ? '<span class="badge badge-demo">DEMO</span>' : "";
+
+        let zusatzButtons = "";
+        if (kontext === "eingang") {
+          zusatzButtons =
+            '<div class="task-quick-actions">' +
+              '<button type="button" class="btn-small btn-primary" data-action="sort-task" data-id="' + escapeHTML(a.id) + '" data-wichtig="1" data-dringend="1">→ 1. Sofort</button>' +
+              '<button type="button" class="btn-small" data-action="sort-task" data-id="' + escapeHTML(a.id) + '" data-wichtig="1" data-dringend="0">→ 2. Einplanen</button>' +
+              '<button type="button" class="btn-small" data-action="sort-task" data-id="' + escapeHTML(a.id) + '" data-wichtig="0" data-dringend="1">→ 3. Kurz klären</button>' +
+              '<button type="button" class="btn-small" data-action="sort-task" data-id="' + escapeHTML(a.id) + '" data-wichtig="0" data-dringend="0">→ 4. Parkplatz</button>' +
+            "</div>";
+        } else if (kontext === "ueberfaellig") {
+          zusatzButtons =
+            '<div class="task-quick-actions">' +
+              '<button type="button" class="btn-small btn-primary" data-action="bring-today" data-id="' + escapeHTML(a.id) + '">Auf Heute holen</button>' +
+            "</div>";
+        }
+
+        const checkTitle = a.dauerlaeufer ? "„Heute dran gearbeitet“ verbuchen" : "Als erledigt abhaken";
+
+        return (
+          '<article class="' + klassen.join(" ") + '">' +
+            '<button type="button" class="task-check-btn" title="' + escapeHTML(checkTitle) + '" aria-label="' + escapeHTML(checkTitle) + '" data-action="complete-task" data-id="' + escapeHTML(a.id) + '">✓</button>' +
+            '<div class="task-body" data-action="edit-task" data-id="' + escapeHTML(a.id) + '" title="Tippen zum Bearbeiten oder Einplanen">' +
+              '<h3 class="task-title">' + (a.frosch ? "🐸 " : "") + (a.dauerlaeufer ? "🔄 " : "") + escapeHTML(a.titel) + "</h3>" +
+              '<div class="task-meta">' +
+                (a.frosch ? '<span class="badge badge-frosch">Frosch</span>' : "") +
+                demoBadge +
+                dauerBadge +
+                datumBadge +
+                ortBadge +
+                '<span class="badge">' + escapeHTML(a.kategorie) + "</span>" +
+                (a.status && a.status !== "offen" ? '<span class="badge">' + escapeHTML(statusLabel(a.status)) + "</span>" : "") +
+              "</div>" +
+              (a.notiz ? '<div class="task-note-preview">' + escapeHTML(a.notiz) + "</div>" : "") +
+              zusatzButtons +
+            "</div>" +
+          "</article>"
+        );
+      }
+
+      function baueArchivZeile(e) {
+        const info = e.istLaufend ? "🔄 Projekt-Schritt" : formatMinuten(e.dauer);
+        const kannZurueck = Boolean(e.istLaufend || e.aufgabeSnapshot);
+        return (
+          '<div class="geschafft-item">' +
+            '<span>✓ ' + escapeHTML(e.titel) + (e.istLaufend ? " <em>(daran gearbeitet)</em>" : "") + (e.isDemo ? ' <span class="badge badge-demo">DEMO</span>' : "") + "</span>" +
+            '<div class="geschafft-rechts">' +
+              "<span>" + escapeHTML(info) + (e.zeit ? " · " + escapeHTML(e.zeit) + " Uhr" : "") + "</span>" +
+              (kannZurueck ? '<button type="button" class="btn-small" data-action="restore-archiv" data-id="' + escapeHTML(e.id) + '">↶ Zurückholen</button>' : "") +
+            "</div>" +
+          "</div>"
+        );
+      }
+
+      function zeichneArchivSteuerung() {
+        const alle = daten.archiv || [];
+
+        const subEl = document.getElementById("archivJalousieSub");
+        if (subEl) {
+          subEl.textContent = alle.length > 0
+            ? "Aktuell " + alle.length + (alle.length === 1 ? " Eintrag" : " Einträge") + " im Archiv – Zeitraum wählen, exportieren oder bereinigen"
+            : "Zeitraum wählen, als Nachweis exportieren oder gezielt bereinigen";
+        }
+
+        document.querySelectorAll("[data-amodus]").forEach(btn => {
+          btn.classList.toggle("aktiv-blau", btn.dataset.amodus === archivModus);
+        });
+
+        const tagZaehler = {};
+        const monatZaehler = {};
+        alle.forEach(e => {
+          if (!e.datum) return;
+          tagZaehler[e.datum] = (tagZaehler[e.datum] || 0) + 1;
+          const ym = e.datum.slice(0, 7);
+          monatZaehler[ym] = (monatZaehler[ym] || 0) + 1;
+        });
+
+        const tageSortiert = Object.keys(tagZaehler).sort((a, b) => b.localeCompare(a));
+        const monateSortiert = Object.keys(monatZaehler).sort((a, b) => b.localeCompare(a));
+
+        const tagSelect = document.getElementById("archivTagSelect");
+        if (tagSelect) {
+          tagSelect.innerHTML = '<option value="">— Einzelnen Tag wählen —</option>' +
+            tageSortiert.map(d => {
+              const n = tagZaehler[d];
+              return '<option value="' + escapeHTML(d) + '">' + escapeHTML(formatDatumMitJahr(d)) + " (" + n + (n === 1 ? " Eintrag)" : " Einträge)") + "</option>";
+            }).join("");
+          tagSelect.value = (archivModus === "tag" && tagZaehler[archivGewaehlterTag]) ? archivGewaehlterTag : "";
+        }
+
+        const monatSelect = document.getElementById("archivMonatSelect");
+        if (monatSelect) {
+          monatSelect.innerHTML = '<option value="">— Bestimmten Monat wählen —</option>' +
+            monateSortiert.map(ym => {
+              const n = monatZaehler[ym];
+              return '<option value="' + escapeHTML(ym) + '">' + escapeHTML(formatMonatName(ym)) + " (" + n + (n === 1 ? " Eintrag)" : " Einträge)") + "</option>";
+            }).join("");
+          monatSelect.value = (archivModus === "monat" && monatZaehler[archivGewaehlterMonat]) ? archivGewaehlterMonat : "";
+        }
+
+        const auswahl = holeArchivAuswahl();
+        const anzahl = auswahl.eintraege.length;
+        const statusEl = document.getElementById("archivStatusBox");
+        if (statusEl) {
+          statusEl.textContent = "Auswahl: " + auswahl.label + " – " + anzahl + (anzahl === 1 ? " erledigter Eintrag" : " erledigte Einträge");
+        }
+
+        const warnEl = document.getElementById("archivExportHinweis");
+        if (warnEl) {
+          if (anzahl === 0) {
+            warnEl.style.display = "none";
+          } else {
+            const st = pruefeExportStatus(auswahl.eintraege);
+            warnEl.style.display = "block";
+            warnEl.textContent = st.alleGesichert
+              ? "✓ Export-Status: Alle " + st.tageGesamt + " Tag(e) dieser Auswahl wurden bereits als CSV gesichert."
+              : "⚠ Ungesicherte Tage: Für " + st.ungesicherteTage.length + " von " + st.tageGesamt + " Tag(en) in dieser Auswahl wurde noch kein CSV-Export erstellt.";
+          }
+        }
+
+        const btnCsv = document.getElementById("btnArchivCsv");
+        const btnCopy = document.getElementById("btnArchivCopy");
+        const btnDel = document.getElementById("btnArchivLoeschen");
+        if (btnCsv) btnCsv.disabled = anzahl === 0;
+        if (btnCopy) btnCopy.disabled = anzahl === 0;
+        if (btnDel) btnDel.disabled = anzahl === 0;
+      }
+
+      function zeichneEinstellungen() {
+        const budEl = document.getElementById("budgetEingaben");
+        if (budEl) {
+          budEl.innerHTML = WOCHENTAGE.map(tag => {
+            const std = ((daten.budget[tag] || 90) / 60).toFixed(1).replace(".0", "");
+            return (
+              '<div class="budget-zeile">' +
+                '<label for="bud_' + tag + '">' + TAGE_VOLL[tag] + "</label>" +
+                '<div><input type="number" id="bud_' + tag + '" min="0.5" max="14" step="0.5" value="' + std + '"> <strong>Std</strong></div>' +
+              "</div>"
+            );
+          }).join("");
+        }
+
+        const katEl = document.getElementById("katListe");
+        if (katEl) {
+          katEl.innerHTML = daten.kategorien.map(k =>
+            '<span class="kat-chip">' +
+              escapeHTML(k) +
+              (daten.kategorien.length > 1
+                ? ' <button type="button" class="btn-small btn-danger" style="min-height: 30px; padding: 2px 8px;" data-action="delete-category" data-kat="' + escapeHTML(k) + '" aria-label="Bereich entfernen">×</button>'
+                : "") +
+            "</span>"
+          ).join("");
+        }
+
+        const hatDemo = daten.aufgaben.some(a => a.isDemo) || daten.archiv.some(e => e.isDemo);
+        const btnDemoRemove = document.getElementById("btnDemoRemove");
+        if (btnDemoRemove) btnDemoRemove.style.display = hatDemo ? "inline-block" : "none";
+
+        zeichneArchivSteuerung();
+      }
+
+      function renderLegalContent() {
+        const impressumContainer = document.getElementById("legalImpressumContainer");
+        const datenschutzContainer = document.getElementById("legalDatenschutzContainer");
+
+        const mitText = [
+          "MIT License",
+          "",
+          "Copyright (c) 2026 Heiko Limbeck / Konzept23",
+          "",
+          "Permission is hereby granted, free of charge, to any person obtaining a copy",
+          "of this software and associated documentation files (the \"Software\"), to deal",
+          "in the Software without restriction, including without limitation the rights",
+          "to use, copy, modify, merge, publish, distribute, sublicense, and/or sell",
+          "copies of the Software, and to permit persons to whom the Software is",
+          "furnished to do so, subject to the following conditions:",
+          "",
+          "The above copyright notice and this permission notice shall be included in all",
+          "copies or substantial portions of the Software.",
+          "",
+          "THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR",
+          "IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,",
+          "FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE",
+          "AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER",
+          "LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,",
+          "OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE",
+          "SOFTWARE."
+        ].join("\n");
+
+        if (impressumContainer) {
+          impressumContainer.innerHTML =
+            "<h3>Angaben gemäß § 5 DDG</h3>" +
+            "<p><strong>Tageszettel &amp; Eisenhower-Planer (" + escapeHTML(APP_VERSION) + ")</strong><br>" +
+            "Reizarme, 100 % lokale Offline-WebApp zur persönlichen Tages-, Wochen- und Prioritätenplanung nach dem Eisenhower-Prinzip.</p>" +
+            "<p><strong>Verantwortlich &amp; Entwicklung:</strong><br>" +
+            "Heiko Limbeck (Projekt: Konzept23)<br>" +
+            "Lindenstraße 61<br>" +
+            "53945 Blankenheim, Deutschland<br>" +
+            'Web: <a href="https://www.konzept23.de" target="_blank" rel="noopener noreferrer">https://www.konzept23.de</a> • ' +
+            'E-Mail: <a href="mailto:info@konzept23.de">info@konzept23.de</a></p>' +
+            "<h3>Haftungsausschluss</h3>" +
+            "<p>Diese Anwendung dient der persönlichen Selbstorganisation und wird unentgeltlich „wie besehen“ bereitgestellt. Für die rechtzeitige Erledigung von Terminen, Fristen sowie für die regelmäßige lokale Datensicherung (JSON-/CSV-Backup) ist ausschließlich die nutzende Person selbst verantwortlich. Eine Haftung für Datenverlust im Browser-Speicher (z. B. durch Löschen von Browserdaten oder Gerätedefekt) ist ausgeschlossen.</p>" +
+            '<div class="kofi-box">' +
+              "<h3>☕ Projekt freiwillig unterstützen</h3>" +
+              "<p>Diese WebApp bleibt dauerhaft kostenlos, werbefrei, ohne Tracking und Open Source. Wenn dir das Werkzeug im Alltag hilft, freue ich mich über eine freiwillige Unterstützung für Entwicklung und Pflege.</p>" +
+              '<a class="kofi-btn" href="' + escapeHTML(KOFI_URL) + '" target="_blank" rel="noopener noreferrer">☕ Einen Kaffee ausgeben (Ko-fi)</a>' +
+            "</div>" +
+            "<h3>Open-Source-Lizenz (MIT License)</h3>" +
+            "<p>Diese Software steht unter der MIT-Lizenz und darf kostenlos genutzt, weitergegeben und angepasst werden, sofern der Urhebervermerk (<strong>Heiko Limbeck / Konzept23</strong>) und der Lizenztext erhalten bleiben. Hinweis: Wer eine eigene oder modifizierte Fassung öffentlich bereitstellt, muss im Impressum die eigenen Anbieterangaben eintragen.</p>" +
+            '<p>Quellcode &amp; Repository: <a href="' + escapeHTML(GITHUB_URL) + '" target="_blank" rel="noopener noreferrer">' + escapeHTML(GITHUB_URL) + "</a></p>" +
+            '<details class="license-details">' +
+              "<summary>Vollständigen englischen MIT-Lizenztext anzeigen</summary>" +
+              '<pre class="license-text">' + escapeHTML(mitText) + "</pre>" +
+            "</details>";
+        }
+
+        if (datenschutzContainer) {
+          datenschutzContainer.innerHTML =
+            "<h3>1. 100 % lokale Offline-Datenhaltung (Zero-Server)</h3>" +
+            "<p>Alle eingegebenen Aufgaben, Notizen, Kategorien, Zeitbudgets und Archiv-Einträge werden ausschließlich lokal im Speicher deines eigenen Browsers (<code>localStorage</code>) abgelegt. Es gibt keine Benutzerkonten, keine Cookies, kein Tracking, keine Werbung, keine externen Webfonts und keine CDNs. Die App sendet keinerlei Nutzungs- oder Inhaltsdaten an eigene oder fremde Server.</p>" +
+            "<h3>2. Datenminimierung (Art. 5, 25 DSGVO)</h3>" +
+            "<p>Für die Nutzung ist keine Registrierung erforderlich. Bitte gib im Sinne der Datensparsamkeit keine unnötigen sensiblen oder personenbezogenen Daten Dritter in Aufgaben- oder Notizfelder ein.</p>" +
+            "<h3>3. Betroffenenrechte, Export &amp; zweistufiges Löschkonzept (Art. 17 DSGVO)</h3>" +
+            "<p>Da deine Daten ausschließlich auf deinem eigenen Endgerät liegen, behältst du jederzeit die vollständige Kontrolle: Du kannst alle Inhalte jederzeit einsehen, als JSON- oder CSV-Datei exportieren oder über die zweistufige Sicherheitsabfrage gezielt (einzelne Aufgaben, gewählte Archiv-Zeiträume) bzw. vollständig („Alle lokalen Daten löschen“) entfernen.</p>" +
+            "<h3>4. Hinweis zur Bereitstellung über GitHub Pages</h3>" +
+            "<p>Wird diese WebApp online über GitHub Pages aufgerufen, verarbeitet der Hoster (GitHub Inc.) beim Ausliefern der HTML-Datei technisch bedingt Server-Logdaten (z. B. IP-Adresse, Zeitpunkt, Browser-Kennung). Deine eigentlichen Aufgaben- und Planungsdaten verlassen dabei niemals dein Gerät. Bei lokaler Nutzung der gespeicherten HTML-Datei (<code>file://</code>) oder als lokale Offline-App findet keinerlei Serverkontakt statt.</p>" +
+            "<h3>5. Externe Links</h3>" +
+            "<p>Die App enthält ausschließlich deutlich gekennzeichnete externe Links (GitHub, konzept23.de, Ko-fi). Eine Verbindung zu diesen externen Anbietern entsteht erst, wenn du aktiv auf einen entsprechenden Link klickst.</p>" +
+            "<h3>6. Verantwortlicher</h3>" +
+            "<p>Heiko Limbeck (Konzept23), Lindenstraße 61, 53945 Blankenheim, Deutschland – E-Mail: <a href=\"mailto:info@konzept23.de\">info@konzept23.de</a></p>";
+        }
+      }
+
+      function allesZeichnen() {
+        const versionTag = document.getElementById("versionTag");
+        if (versionTag) versionTag.textContent = APP_VERSION;
+        const footerVer = document.getElementById("footerVersion");
+        if (footerVer) footerVer.textContent = APP_VERSION;
+
+        const datumStr = parseIso(heuteIso).toLocaleDateString("de-DE", {
+          weekday: "long", day: "2-digit", month: "long", year: "numeric"
+        });
+        document.getElementById("datumAnzeige").textContent = "Heute ist " + datumStr;
+
+        const heuteAnzahl = daten.aufgaben.filter(a => a.geplantesDatum === heuteIso).length;
+        document.getElementById("badgeHeute").textContent = heuteAnzahl;
+        document.getElementById("badgeMatrix").textContent = daten.aufgaben.length;
+
+        document.getElementById("btnQuickAktiverTag").textContent = "+ Für " + formatTagKurzName(aktivesDatum);
+        const ungeplanteAnzahl = holeUngeplanteKandidaten().length;
+        document.getElementById("btnUngeplante").textContent = "Ungeplante einplanen (" + ungeplanteAnzahl + ")";
+
+        fuelleKategorieSelects();
+        aktualisiereFilterButtons();
+
+        // --- REITER 1: TAGESZETTEL & ROLLIERENDE 7-TAGE-LEISTE ---
+        const ueberfaellige = sortiereAufgaben(
+          daten.aufgaben.filter(a => a.geplantesDatum && a.geplantesDatum < heuteIso)
+        );
+        const ueberPanel = document.getElementById("ueberfaelligPanel");
+        if (ueberfaellige.length > 0) {
+          ueberPanel.style.display = "block";
+          document.getElementById("ueberfaelligListe").innerHTML =
+            ueberfaellige.map(a => baueKarte(a, "ueberfaellig")).join("");
+        } else {
+          ueberPanel.style.display = "none";
+        }
+
+        const tage = holeRollierendeTage();
+        document.getElementById("wochenLeiste").innerHTML = tage.map(t => {
+          const belegt = verplanteMinutenFuerDatum(t.iso);
+          const budget = budgetFuerDatum(t.iso);
+          const prozent = Math.min(100, Math.round((belegt / budget) * 100));
+          const ueber = belegt > budget;
+          const voll = prozent >= 85 && !ueber;
+          const kopf = t.istHeute ? "Heute" : (t.istMorgen ? "Morgen" : t.key);
+
+          return (
+            '<button type="button" class="tag-kachel ' + (t.iso === aktivesDatum ? "gewaehlt " : "") + (ueber ? "ueberbucht" : "") + '" data-action="select-date" data-iso="' + escapeHTML(t.iso) + '">' +
+              '<span class="tag-wochentag">' + escapeHTML(kopf) + "</span>" +
+              '<span class="tag-datum">' + escapeHTML(t.key + " " + t.kurzDatum) + "</span>" +
+              '<span class="tag-werte">' + escapeHTML(formatMinuten(belegt) + " / " + formatMinuten(budget)) + "</span>" +
+              '<span class="tag-balken-huelle"><span class="tag-balken-fuellung ' + (ueber ? "ueber" : (voll ? "voll" : "")) + '" style="display:block;width:' + prozent + '%;"></span></span>' +
+            "</button>"
+          );
+        }).join("");
+
+        document.getElementById("tageszettelUeberschrift").textContent = "Tageszettel: " + formatDatumMitTag(aktivesDatum);
+        document.getElementById("btnZurueckHeute").style.display = aktivesDatum === heuteIso ? "none" : "inline-block";
+
+        const belegtAktiv = verplanteMinutenFuerDatum(aktivesDatum);
+        const budgetAktiv = budgetFuerDatum(aktivesDatum);
+        const restAktiv = budgetAktiv - belegtAktiv;
+        const prozentAktiv = Math.min(100, Math.round((belegtAktiv / budgetAktiv) * 100));
+
+        const budgetBox = document.getElementById("tagesBudgetBox");
+        const balken = document.getElementById("budgetBalkenFill");
+        const warnung = document.getElementById("budgetWarnung");
+
+        document.getElementById("budgetTextLinks").textContent =
+          "Verplant: " + formatMinuten(belegtAktiv) + " von " + formatMinuten(budgetAktiv);
+
+        if (restAktiv >= 0) {
+          document.getElementById("budgetTextRechts").textContent = "Noch frei: " + formatMinuten(restAktiv);
+          budgetBox.classList.remove("warnung");
+          balken.style.background = prozentAktiv >= 85 ? "var(--warn)" : "var(--ok)";
+          warnung.style.display = "none";
+        } else {
+          document.getElementById("budgetTextRechts").textContent = "Überbucht um " + formatMinuten(Math.abs(restAktiv));
+          budgetBox.classList.add("warnung");
+          balken.style.background = "var(--danger)";
+          warnung.style.display = "block";
+          warnung.textContent = "Zeitbudget überschritten: Tippe eine Aufgabe an, um sie umzuplanen oder in Einzelschritte zu zerlegen.";
+        }
+        balken.style.width = prozentAktiv + "%";
+
+        const tagesAufgaben = sortiereAufgaben(daten.aufgaben.filter(a => a.geplantesDatum === aktivesDatum));
+        document.getElementById("tagesListe").innerHTML = tagesAufgaben.length > 0
+          ? tagesAufgaben.map(a => baueKarte(a, "heute")).join("")
+          : '<div class="leer-hinweis">Für diesen Tag ist noch nichts eingeplant. Tippe oben schnell etwas ein, importiere ein Backup unter Einstellungen oder teste den Demo-Modus.</div>';
+
+        const heuteErledigt = daten.archiv.filter(e => e.datum === heuteIso);
+        const geschafftBox = document.getElementById("geschafftBereich");
+        if (heuteErledigt.length > 0) {
+          geschafftBox.style.display = "block";
+          document.getElementById("geschafftListe").innerHTML = heuteErledigt.map(baueArchivZeile).join("");
+        } else {
+          geschafftBox.style.display = "none";
+        }
+
+        const aeltere = daten.archiv.filter(e => e.datum && e.datum !== heuteIso);
+        const aeltereDetails = document.getElementById("aeltereArchivDetails");
+        if (aeltere.length > 0) {
+          aeltereDetails.style.display = "block";
+          document.getElementById("aeltereArchivSummary").textContent = "Ältere erledigte Aufgaben (" + aeltere.length + ")";
+          const gruppen = {};
+          aeltere.forEach(e => {
+            if (!gruppen[e.datum]) gruppen[e.datum] = [];
+            gruppen[e.datum].push(e);
+          });
+          const tageSortiert = Object.keys(gruppen).sort((a, b) => b.localeCompare(a));
+          document.getElementById("aeltereArchivListe").innerHTML = tageSortiert.map(tag =>
+            '<div class="archiv-tag-gruppe">' +
+              '<h4 class="archiv-tag-titel">' + escapeHTML(formatDatumMitJahr(tag)) + "</h4>" +
+              gruppen[tag].map(baueArchivZeile).join("") +
+            "</div>"
+          ).join("");
+        } else {
+          aeltereDetails.style.display = "none";
+        }
+
+        // --- REITER 2: EISENHOWER-MATRIX ---
+        const unsortierte = daten.aufgaben.filter(a => a.unsortiert);
+        const eingangPanel = document.getElementById("eingangPanel");
+        if (unsortierte.length > 0) {
+          eingangPanel.style.display = "block";
+          document.getElementById("eingangListe").innerHTML = unsortierte.map(a => baueKarte(a, "eingang")).join("");
+        } else {
+          eingangPanel.style.display = "none";
+        }
+
+        const sortierte = daten.aufgaben.filter(a => !a.unsortiert);
+        const q1 = sortiereAufgaben(sortierte.filter(a => a.wichtig && a.dringend));
+        const q2 = sortiereAufgaben(sortierte.filter(a => a.wichtig && !a.dringend));
+        const q3 = sortiereAufgaben(sortierte.filter(a => !a.wichtig && a.dringend));
+        const q4 = sortiereAufgaben(sortierte.filter(a => !a.wichtig && !a.dringend));
+
+        const leerQ = '<div class="leer-hinweis">Aktuell leer.</div>';
+        document.getElementById("countQ1").textContent = q1.length;
+        document.getElementById("countQ2").textContent = q2.length;
+        document.getElementById("countQ3").textContent = q3.length;
+        document.getElementById("countQ4").textContent = q4.length;
+        document.getElementById("listeQ1").innerHTML = q1.length ? q1.map(a => baueKarte(a, "matrix")).join("") : leerQ;
+        document.getElementById("listeQ2").innerHTML = q2.length ? q2.map(a => baueKarte(a, "matrix")).join("") : leerQ;
+        document.getElementById("listeQ3").innerHTML = q3.length ? q3.map(a => baueKarte(a, "matrix")).join("") : leerQ;
+        document.getElementById("listeQ4").innerHTML = q4.length ? q4.map(a => baueKarte(a, "matrix")).join("") : leerQ;
+
+        // --- REITER 3: SPONTANE LÜCKE NUTZEN ---
+        document.getElementById("lueckenTitelNormal").textContent = filterZeit > 0
+          ? "Komplett erledigen (bis " + formatMinuten(filterZeit) + ")"
+          : "Alle normalen Aufgaben (passend zum Ort)";
+
+        const passendeNormal = sortiereAufgaben(
+          daten.aufgaben.filter(a => !a.dauerlaeufer && passtInLuecke(a, true))
+        );
+        const passendeLoop = daten.aufgaben
+          .filter(a => a.dauerlaeufer && passtInLuecke(a, false))
+          .sort((a, b) => (a.letzteBearbeitung || 0) - (b.letzteBearbeitung || 0));
+
+        document.getElementById("lueckenListeNormal").innerHTML = passendeNormal.length > 0
+          ? passendeNormal.map(a => baueKarte(a, "luecke")).join("")
+          : '<div class="leer-hinweis">Keine normale Aufgabe passt in dieses Zeit- und Ortsfenster.</div>';
+
+        document.getElementById("lueckenListeLoop").innerHTML = passendeLoop.length > 0
+          ? passendeLoop.map(a => baueKarte(a, "luecke")).join("")
+          : '<div class="leer-hinweis">Keine laufenden Projekte für diesen Ort hinterlegt.</div>';
+
+        // --- REITER 4: EINSTELLUNGEN ---
+        if (aktiverTab === "settings") {
+          zeichneEinstellungen();
+        }
+      }
+
+      // =========================================================================
+      // 10. EVENT-DELEGATION, TASTATUR-SCROLL, TAGESWECHSEL & CROSS-TAB-SYNC
+      // =========================================================================
+      document.addEventListener("click", (event) => {
+        // Klick auf dunklen Modal-Hintergrund schließt das jeweilige Modal
+        if (event.target === document.getElementById("noticeModal")) {
+          closeNoticeModal();
+          return;
+        }
+        if (event.target === document.getElementById("confirmModal")) {
+          closeConfirmModal();
+          return;
+        }
+        if (event.target === document.getElementById("editModal")) {
+          schliesseEditModal();
+          return;
+        }
+
+        const el = event.target.closest("[data-action]");
+        if (!el) return;
+
+        const action = el.dataset.action;
+        switch (action) {
+          case "open-new-modal": oeffneNeuModal(); break;
+          case "toggle-theme": setTheme(daten.theme === "dark" ? "light" : "dark"); break;
+          case "set-theme": setTheme(el.dataset.theme); break;
+          case "switch-tab": wechsleTab(el.dataset.tab); break;
+          case "dictate": starteSpracheingabe(el.dataset.target, el); break;
+          case "quick-add": quickAdd(el.dataset.today === "1"); break;
+          case "move-overdue-today": ueberfaelligeAufHeute(); break;
+          case "select-today": waehleDatum(heuteIso); break;
+          case "select-date": waehleDatum(el.dataset.iso); break;
+          case "ask-move-rest-tomorrow": frageRestAufMorgen(); break;
+          case "auto-fill-week": wocheAutomatischFuellen(); break;
+          case "complete-task": erledigenOderEtappe(el.dataset.id); break;
+          case "edit-task": oeffneEditModal(el.dataset.id); break;
+          case "sort-task": einsortieren(el.dataset.id, el.dataset.wichtig === "1", el.dataset.dringend === "1"); break;
+          case "bring-today": aufHeuteHolen(el.dataset.id); break;
+          case "restore-archiv": erledigteZurueckholen(el.dataset.id); break;
+          case "reset-filters": filterZuruecksetzen(); break;
+          case "set-filter-time": setFilterZeit(Number(el.dataset.fzeit)); break;
+          case "set-filter-ort": setFilterOrt(el.dataset.fort); break;
+          case "accordion-open-all":
+            document.querySelectorAll("#settingsAccordionList details.jalousie").forEach(d => { d.open = true; });
+            break;
+          case "accordion-close-all":
+            document.querySelectorAll("#settingsAccordionList details.jalousie").forEach(d => { d.open = false; });
+            break;
+          case "save-budget": speichereBudget(); break;
+          case "add-category": kategorieHinzufuegen(); break;
+          case "delete-category": frageKategorieLoeschen(el.dataset.kat); break;
+          case "export-csv-open": csvExportieren(); break;
+          case "trigger-csv-import": document.getElementById("csvImportDatei").click(); break;
+          case "set-archiv-modus": setArchivModus(el.dataset.amodus); break;
+          case "export-csv-archiv": archivCsvExportieren(); break;
+          case "copy-archiv-text": archivAlsTextKopieren(); break;
+          case "ask-delete-archiv": frageArchivAuswahlLoeschen(); break;
+          case "export-json": jsonExportieren(); break;
+          case "trigger-json-import": document.getElementById("jsonImportDatei").click(); break;
+          case "export-template": vorlagenExportieren(); break;
+          case "trigger-template-import": document.getElementById("templateImportDatei").click(); break;
+          case "load-demo": ladeDemoDaten(); break;
+          case "ask-remove-demo": frageDemoEntfernen(); break;
+          case "ask-delete-open": frageAlleOffenenLoeschen(); break;
+          case "ask-delete-all": frageAlleDatenLoeschen(); break;
+          case "jump-legal": {
+            const targetId = el.dataset.target;
+            wechsleTab("settings");
+            const acc = document.getElementById(targetId);
+            if (acc) {
+              acc.open = true;
+              setTimeout(() => acc.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
+            }
+            break;
+          }
+          case "toggle-edit-btn": toggleEditBtn(el.dataset.btn); break;
+          case "set-modal-date": setModalDatum(Number(el.dataset.offset)); break;
+          case "split-task": inEinzelschritteZerlegen(); break;
+          case "ask-delete-task": frageAufgabeLoeschen(); break;
+          case "close-edit-modal": schliesseEditModal(); break;
+          case "save-edit-modal": speichereEditModal(); break;
+          case "confirm-cancel": closeConfirmModal(); break;
+          case "confirm-next": advanceConfirmModal(); break;
+          case "confirm-execute": executeConfirmModal(); break;
+          case "close-notice-modal": closeNoticeModal(); break;
+          case "toast-undo": fuehreUndoAus(); break;
+          case "toast-edit": oeffneEditModal(el.dataset.id); break;
+        }
+      });
+
+      // Change- & Keydown-Events zentral anbinden
+      document.getElementById("filterKategorie").addEventListener("change", (e) => setFilterKat(e.target.value));
+      document.getElementById("archivTagSelect").addEventListener("change", (e) => waehleArchivTag(e.target.value));
+      document.getElementById("archivMonatSelect").addEventListener("change", (e) => waehleArchivMonat(e.target.value));
+      document.getElementById("csvImportDatei").addEventListener("change", csvImportieren);
+      document.getElementById("jsonImportDatei").addEventListener("change", jsonImportieren);
+      document.getElementById("templateImportDatei").addEventListener("change", vorlagenSafeJoinImport);
+
+      document.getElementById("quickTitel").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          quickAdd(true);
+        }
+      });
+
+      document.getElementById("neueKat").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          kategorieHinzufuegen();
+        }
+      });
+
+      // Escape schließt oberstes offenes Modal
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        if (document.getElementById("noticeModal").classList.contains("offen")) {
+          closeNoticeModal();
+        } else if (document.getElementById("confirmModal").classList.contains("offen")) {
+          closeConfirmModal();
+        } else if (document.getElementById("editModal").classList.contains("offen")) {
+          schliesseEditModal();
+        }
+      });
+
+      // Smartphone-Tastatur-Helfer für Eingabefelder in Modals
+      document.addEventListener("focusin", (e) => {
+        const feld = e.target;
+        if (!feld || !feld.matches("input, textarea, select")) return;
+        const modalBox = feld.closest(".modal-box");
+        if (!modalBox) return;
+        modalBox.classList.add("keyboard-open");
+        setTimeout(() => {
+          try {
+            feld.scrollIntoView({ behavior: "smooth", block: "center" });
+          } catch (err) {}
+        }, 260);
+      });
+
+      document.addEventListener("focusout", (e) => {
+        const feld = e.target;
+        if (!feld || !feld.matches("input, textarea, select")) return;
+        const modalBox = feld.closest(".modal-box");
+        if (!modalBox) return;
+        setTimeout(() => {
+          if (!modalBox.contains(document.activeElement) || !document.activeElement.matches("input, textarea, select")) {
+            modalBox.classList.remove("keyboard-open");
+          }
+        }, 180);
+      });
+
+      // Tageswechsel-Refresh (z. B. wenn App über Nacht offen blieb)
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState !== "visible") return;
+        const aktuellesIso = toLocalIso(new Date());
+        if (aktuellesIso !== heuteIso) {
+          const warAufAltemHeute = aktivesDatum === heuteIso;
+          heuteIso = aktuellesIso;
+          if (warAufAltemHeute) aktivesDatum = heuteIso;
+          allesZeichnen();
+          zeigeToast("Neuer Tag erkannt – Tageszettel wurde aktualisiert.");
+        }
+      });
+
+      // Cross-Tab-Synchronisation bei mehreren offenen Tabs
+      window.addEventListener("storage", (e) => {
+        if (e.key !== STORAGE_KEY) return;
+        daten = ladeDaten();
+        applyDarkMode();
+        allesZeichnen();
+      });
+
+      // =========================================================================
+      // 11. INITIALISIERUNG
+      // =========================================================================
+      applyDarkMode();
+      renderLegalContent();
+      allesZeichnen();
+      // Offline-Service-Worker nur über HTTPS oder Localhost anmelden (bei file:// still überspringen)
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
+<!-- ========================================================= -->
+<!-- ENDE BLOCK 4/4                                            -->
+<!-- ========================================================= -->

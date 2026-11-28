@@ -1,0 +1,19 @@
+{
+  "name": "Tageszettel & Eisenhower-Planer",
+  "short_name": "Tageszettel",
+  "description": "100 % lokaler Offline-Tageszettel und Eisenhower-Planer",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f7",
+  "theme_color": "#2c4c6b",
+  "lang": "de",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
