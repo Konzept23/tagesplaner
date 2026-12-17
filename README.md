@@ -1,4 +1,4 @@
-# Tageszettel & Eisenhower-Planer
+# Tageszettel & Eisenhower-Planer (v1.1.0)
 
 Eine reizarme, **100 % lokale Offline-WebApp** (Single-File HTML/CSS/JS + Offline-PWA) für die tägliche Aufgaben-, Wochen- und Prioritätenplanung – ohne Server, ohne Konto, ohne Tracking und ohne externe Abhängigkeiten.
 
@@ -7,14 +7,25 @@ Eine reizarme, **100 % lokale Offline-WebApp** (Single-File HTML/CSS/JS + Offlin
 
 ---
 
+## Neuerungen in v1.1.0
+
+* **Matrix-Farben im gesamten Planer:** Aufgaben im Tageszettel, bei überfälligen Aufgaben und unter *Lücke & Suche* übernehmen automatisch die Farbe ihres Eisenhower-Quadranten (Q1 Rot, Q2 Blau, Q3 Gelb, Q4 Grau).
+* **Ruhig ausgegraute Erledigte:** Abgehakte Aufgaben werden dezent ausgegraut und lassen ihre ehemalige Matrix-Farbe nur noch zart am linken Rand durchscheinen.
+* **Lücke & Suche (🔍):** Neues Freitext-Suchfeld (inkl. Spracheingabe und Schnellzugriff oben in der Kopfzeile), Matrix-Vorauswahl (Q1–Q4 & Eingang), „Alles zeigen“-Button, automatischer Hinweis bei aktivem Zeitfilter sowie optionale Suche im Erledigt-Archiv.
+* **Wisch-Funktion (Swipe) im Tageszettel:** Karten nach rechts wischen verschiebt auf den nächsten Tag, nach links auf den vorherigen Tag – auf „Heute“ löst ein Linkswisch das Datum und legt die Aufgabe wieder offen in ihrer Matrix-Kategorie ab (inkl. Sofort-Rückgängig und dezenter Pfeil-Buttons am PC).
+
+*(Vollständiger Versionsverlauf siehe [`CHANGELOG.md`](CHANGELOG.md).)*
+
+---
+
 ## Funktionen im Überblick
 
-* **Tageszettel & rollierende 7-Tage-Leiste:** Tagesplanung mit individuellem Wochentags-Zeitbudget, Überbuchungswarnung, Überfällig-Sammler und automatischer Verteilung ungeplanter Aufgaben auf freie Zeitfenster.
-* **Eisenhower-Matrix (2×2):** Dauerhaft ungefilterte Gesamtübersicht aller offenen Aufgaben (*Sofort erledigen*, *Einplanen & Dranbleiben*, *Kurz klären / Delegieren*, *Parkplatz & Pausenfüller*) plus unsortiertem Eingang.
-* **Spontane Lücke nutzen:** Separater Zeit-, Orts- und Bereichsfilter (z. B. 15–120 Min., unterwegs/zuhause), ohne die Matrix zu verändern.
+* **Tageszettel & rollierende 7-Tage-Leiste:** Tagesplanung mit individuellem Wochentags-Zeitbudget, Überbuchungswarnung, Überfällig-Sammler, Wisch-Verschiebung zwischen Tagen und automatischer Verteilung ungeplanter Aufgaben auf freie Zeitfenster.
+* **Eisenhower-Matrix (2×2) & Farbcodierung:** Dauerhaft ungefilterte Gesamtübersicht aller offenen Aufgaben (*Sofort erledigen*, *Einplanen & Dranbleiben*, *Kurz klären / Delegieren*, *Parkplatz & Pausenfüller*) plus unsortiertem Eingang – mit durchgängigen Quadranten-Farben im Tageszettel und in der Suche.
+* **Lücke & Suche (🔍):** Separater Such-, Matrix-, Zeit-, Orts- und Bereichsfilter (z. B. Stichwortsuche, Q1–Q4, 15–120 Min., unterwegs/zuhause) inklusive optionaler Archiv-Suche, ohne die Matrix zu verändern.
 * **🐸 Frosch & 🔄 Laufende Projekte:** Wichtige unangenehme Aufgaben stehen als „Frosch“ automatisch oben; fortlaufende Projekte bleiben beim Abhaken erhalten und verbuchen nur den Arbeitsschritt im Archiv.
 * **Einzelschritte-Zerleger:** Große Aufgaben lassen sich direkt im Bearbeiten-Dialog zeilenweise in kleine, abhakbare Einzelschritte aufteilen.
-* **Archiv, CSV & JSON-Backups:** Dauerhaftes Erledigt-Archiv mit Zeitraum-Auswahl, Beleg-CSV-Export, Komplett-Backup (`.json`), anonymem Vorlagen-Export (Safe-Join) und rückstandslosem Demo-Modus.
+* **Archiv, CSV & JSON-Backups:** Dauerhaftes Erledigt-Archiv (ruhig ausgegraut mit Matrix-Randfarbe), Zeitraum-Auswahl, Beleg-CSV-Export, Komplett-Backup (`.json`), anonymer Vorlagen-Export (Safe-Join) und rückstandsloser Demo-Modus.
 * **Mobile- & Fehlbedienungsschutz:** Hell-/Dunkel-Modus, Toast mit Sofort-Rückgängig, optionale Spracheingabe sowie eine zweistufige Sicherheitsabfrage mit vertauschten Schaltern bei allen Lösch- und Überschreibaktionen.
 
 ---
@@ -29,6 +40,14 @@ Eine reizarme, **100 % lokale Offline-WebApp** (Single-File HTML/CSS/JS + Offlin
 ## Datenschutz
 
 Alle Aufgaben, Notizen, Einstellungen und Archive werden ausschließlich lokal im `localStorage` des eigenen Browsers gespeichert. Es werden keine Cookies gesetzt, keine externen Schriftarten oder Skripte nachgeladen und keinerlei Nutzungsdaten übertragen.
+
+---
+
+## ☕ Projekt freiwillig unterstützen
+
+Der **Tageszettel & Eisenhower-Planer** bleibt dauerhaft kostenlos, werbefrei und Open Source. Wenn dir die App im Alltag hilft, kannst du die Weiterentwicklung freiwillig mit einem virtuellen Kaffee unterstützen:
+
+👉 **[Einen Kaffee über Ko-fi ausgeben](https://ko-fi.com/heikolimbeck)**
 
 ---
 
