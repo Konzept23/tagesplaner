@@ -1,5 +1,5 @@
 <!-- ========================================================= -->
-<!-- START BLOCK 1/3: GRUNDGERÜST & DESIGN (v1.1.0)            -->
+<!-- START BLOCK 1/3: GRUNDGERÜST & DESIGN (v1.1.1)            -->
 <!-- ========================================================= -->
 <!DOCTYPE html>
 <html lang="de">
@@ -10,9 +10,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" href="icon-192.png?v=1.1.0">
-  <link rel="apple-touch-icon" href="icon-192.png?v=1.1.0">
-  <title>Tageszettel &amp; Eisenhower-Planer (v1.1.0)</title>
+  <link rel="icon" type="image/png" href="icon-192.png?v=1.1.1">
+  <link rel="apple-touch-icon" href="icon-192.png?v=1.1.1">
+  <title>Tageszettel &amp; Eisenhower-Planer (v1.1.1)</title>
   <style>
     /* --- FARBSCHEMA: LIGHT MODE (REIZARM & KONTRASTSTARK) --- */
     :root {
@@ -641,13 +641,17 @@
       background: var(--bg-card);
     }
 
-    /* Jalousie für ältere erledigte Tage im Tageszettel */
+    /* Jalousien für Heute geschafft & ältere erledigte Tage im Tageszettel */
     details.jalousie-archiv {
       margin-top: 14px;
       border: 2px solid var(--border-color);
       border-radius: var(--radius);
       background: var(--bg-soft);
       overflow: hidden;
+    }
+
+    details.jalousie-archiv + details.jalousie-archiv {
+      margin-top: 10px;
     }
 
     details.jalousie-archiv > summary {
@@ -665,6 +669,13 @@
 
     details.jalousie-archiv > summary::-webkit-details-marker {
       display: none;
+    }
+
+    @media (hover: hover) {
+      details.jalousie-archiv > summary:hover {
+        background: var(--primary-light);
+        color: var(--text-main);
+      }
     }
 
     details.jalousie-archiv > summary::after {
@@ -1477,12 +1488,6 @@
     }
 
     /* --- ERLEDIGTE AUFGABEN: AUSGEGRAUT MIT DURCHSCHEINENDER MATRIX-FARBE --- */
-    .geschafft-box {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 2px solid var(--border-color);
-    }
-
     .geschafft-titel {
       margin: 0 0 10px 0;
       font-size: 1.02rem;
@@ -1505,6 +1510,10 @@
       font-size: 0.93rem;
       font-weight: 600;
       color: var(--done-text);
+    }
+
+    .geschafft-item:last-child {
+      margin-bottom: 0;
     }
 
     .geschafft-item.done-q1 {
@@ -1916,7 +1925,7 @@
 <!-- ENDE BLOCK 1/3                                            -->
 <!-- ========================================================= -->
 <!-- ========================================================= -->
-<!-- START BLOCK 2/3: SICHTBARE OBERFLÄCHE (v1.1.0)            -->
+<!-- START BLOCK 2/3: SICHTBARE OBERFLÄCHE (v1.1.1)            -->
 <!-- ========================================================= -->
 <body>
   <div class="app-shell" id="appRoot">
@@ -1926,7 +1935,7 @@
       <div>
         <div class="title-row">
           <h1 class="app-title">Tageszettel &amp; Eisenhower-Planer</h1>
-          <span class="version-tag" id="versionTag">v1.1.0</span>
+          <span class="version-tag" id="versionTag">v1.1.1</span>
         </div>
         <div class="app-date" id="datumAnzeige">Lädt...</div>
       </div>
@@ -2020,11 +2029,11 @@
         <!-- Aufgaben des gewählten Tages -->
         <div id="tagesListe"></div>
 
-        <!-- Heute geschafft (ausgegraut mit durchscheinender Matrix-Farbe) -->
-        <div class="geschafft-box" id="geschafftBereich" style="display: none;">
-          <h3 class="geschafft-titel">Heute bereits geschafft</h3>
-          <div id="geschafftListe"></div>
-        </div>
+        <!-- Jalousie für Heute bereits geschafft (standardmäßig zugeklappt) -->
+        <details class="jalousie-archiv" id="geschafftBereich" style="display: none;">
+          <summary id="geschafftSummary">Heute bereits geschafft (0)</summary>
+          <div class="jalousie-archiv-inhalt" id="geschafftListe"></div>
+        </details>
 
         <!-- Jalousie für ältere erledigte Tage (standardmäßig zugeklappt) -->
         <details class="jalousie-archiv" id="aeltereArchivDetails" style="display: none;">
@@ -2109,10 +2118,13 @@
           <div>
             <h2 class="panel-title">Lücke nutzen &amp; Suche</h2>
             <p class="panel-sub" style="margin: 4px 0 0 0;">
-              Suche nach Stichworten oder filtere nach Matrix, Zeit, Ort und Bereich – deine Matrix-Übersicht bleibt unberührt.
+              Suche nach Stichworten oder filtere nach Termin, Matrix, Zeit, Ort und Bereich – deine Matrix-Übersicht bleibt unberührt.
             </p>
           </div>
-          <button type="button" class="btn-small btn-primary" data-action="reset-filters">Alles zeigen</button>
+          <div class="btn-gruppe">
+            <button type="button" class="btn-small" data-action="show-all-unscheduled" title="Zeigt sofort alle offenen Aufgaben ohne eingetragenes Datum (danach weiter filterbar)">Alle ohne Datum</button>
+            <button type="button" class="btn-small btn-primary" data-action="reset-filters">Alles zeigen</button>
+          </div>
         </div>
 
         <!-- Freitext-Suchfeld -->
@@ -2139,6 +2151,14 @@
         <div class="suche-zeit-hinweis" id="sucheZeitHinweis">
           <span id="sucheZeitHinweisText"></span>
           <button type="button" class="btn-small btn-primary" data-action="set-filter-time" data-fzeit="0">Alle Zeiten anzeigen</button>
+        </div>
+
+        <!-- Termin-Filter (alle / ohne Datum / mit Datum) -->
+        <div class="filter-reihe">
+          <span class="opt-label">Termin:</span>
+          <button type="button" class="btn-small btn-toggle aktiv" data-action="set-filter-termin" data-ftermin="alle">Alle</button>
+          <button type="button" class="btn-small btn-toggle" id="btnFilterOhneDatum" data-action="set-filter-termin" data-ftermin="ohne">Ohne Datum (0)</button>
+          <button type="button" class="btn-small btn-toggle" data-action="set-filter-termin" data-ftermin="mit">Mit Datum</button>
         </div>
 
         <!-- Matrix-Vorauswahl -->
@@ -2377,14 +2397,14 @@
           <summary>
             <div>
               Kurzanleitung &amp; Legende
-              <span class="jalousie-sub">Matrix-Farben, Wisch-Funktion, Suche &amp; Symbole erklärt</span>
+              <span class="jalousie-sub">Matrix-Farben, Wisch-Funktion, Suche, Ohne-Datum-Filter &amp; Symbole</span>
             </div>
           </summary>
           <div class="jalousie-inhalt">
             <ul class="legende-liste">
-              <li><strong>Matrix-Farben überall:</strong> Karten im Tageszettel und unter „Lücke &amp; Suche“ übernehmen automatisch die Farbe ihres Quadranten: <strong>Rot (Q1)</strong> = Sofort, <strong>Blau (Q2)</strong> = Einplanen, <strong>Gelb (Q3)</strong> = Kurz klären, <strong>Grau (Q4)</strong> = Parkplatz. Erledigte Einträge werden ruhig ausgegraut und lassen die Matrix-Farbe nur noch zart am Rand durchscheinen.</li>
+              <li><strong>Matrix-Farben überall:</strong> Karten im Tageszettel und unter „Lücke &amp; Suche“ übernehmen automatisch die Farbe ihres Quadranten: <strong>Rot (Q1)</strong> = Sofort, <strong>Blau (Q2)</strong> = Einplanen, <strong>Gelb (Q3)</strong> = Kurz klären, <strong>Grau (Q4)</strong> = Parkplatz. Erledigte Einträge sind platzsparend einklappbar, ruhig ausgegraut und lassen die Matrix-Farbe nur noch zart am Rand durchscheinen.</li>
               <li><strong>Wisch-Funktion im Tageszettel:</strong> Wische eine Karte <strong>nach rechts</strong>, um sie auf den nächsten Tag zu verschieben. Wische <strong>nach links</strong> für den vorherigen Tag – auf „Heute“ löst ein Linkswisch das Datum und legt die Aufgabe wieder offen in ihrer Matrix-Kategorie ab. Am PC erledigen die kleinen Pfeile (← / →) dasselbe.</li>
-              <li><strong>Lücke &amp; Suche (🔍):</strong> Über das Lupen-Symbol oben oder den Reiter „Lücke &amp; Suche“ kannst du gezielt nach Stichworten, Matrix-Quadranten, Zeit, Ort, Bereich und optional auch im Erledigt-Archiv suchen.</li>
+              <li><strong>Lücke &amp; Suche (🔍) inkl. „Ohne Datum“:</strong> Suche nach Stichworten oder filtere gezielt nach <strong>Termin (Alle / Ohne Datum / Mit Datum)</strong>, Matrix-Quadrant, Zeit, Ort, Bereich und optional im Erledigt-Archiv. Über <em>„Alle ohne Datum“</em> siehst du sofort alle noch nicht terminierten Aufgaben (z. B. Q4 oder unverteilte Q1–Q3) und kannst sie weiter nach Dauer oder Quadrant eingrenzen.</li>
               <li><strong>🐸 Frosch:</strong> Deine eine wichtige, aber unangenehme Aufgabe, die du sonst gern vor dir herschiebst. Sie steht automatisch ganz oben.</li>
               <li><strong>🔄 Laufendes Projekt:</strong> Aufgaben ohne festes Ende. Beim Abhaken (✓) bleibt die Aufgabe erhalten und verbucht nur <em>„Heute dran gearbeitet“</em> im Archiv.</li>
               <li><strong>Große Aufgabe in Einzelschritte zerlegen:</strong> Für Aufgaben <em>mit festem Ende</em>, die zu groß für einen Tag sind. Über das Bearbeiten-Fenster entstehen daraus einzelne, abhakbare Aufgaben.</li>
@@ -2420,7 +2440,7 @@
 
     <!-- FOOTER MIT SPRUNGMARKEN -->
     <footer class="app-footer">
-      <div>100 % Lokal &amp; Werbefrei • Entwicklung: Konzept23 • <span id="footerVersion">v1.1.0</span></div>
+      <div>100 % Lokal &amp; Werbefrei • Entwicklung: Konzept23 • <span id="footerVersion">v1.1.1</span></div>
       <div class="footer-links">
         <button type="button" class="footer-link-btn" data-action="jump-legal" data-target="acc-impressum">Impressum</button>
         <button type="button" class="footer-link-btn" data-action="jump-legal" data-target="acc-datenschutz">Datenschutz</button>
@@ -2580,7 +2600,7 @@
 <!-- ENDE BLOCK 2/3                                            -->
 <!-- ========================================================= -->
 <!-- ========================================================= -->
-<!-- START BLOCK 3/3: JAVASCRIPT – LOGIK, SUCHE & SWIPE (v1.1.0)-->
+<!-- START BLOCK 3/3: JAVASCRIPT – LOGIK, SUCHE & SWIPE (v1.1.1)-->
 <!-- ========================================================= -->
   <script>
     (() => {
@@ -2589,7 +2609,7 @@
       // =========================================================================
       // 1. ZENTRALE KONFIGURATIONSKONSTANTEN & DATUMS-HELFER
       // =========================================================================
-      const APP_VERSION = "v1.1.0";
+      const APP_VERSION = "v1.1.1";
       const STORAGE_KEY = "eisenhower_tagesplaner_v4";
       const GITHUB_URL = "https://github.com/Konzept23/tagesplaner";
       const KOFI_URL = "https://ko-fi.com/heikolimbeck";
@@ -2734,6 +2754,7 @@
       let aktiverTab = "heute";
 
       // Filter & Suche wirken ausschließlich im Reiter "Lücke & Suche"
+      let filterTermin = "alle"; // alle | ohne | mit
       let filterZeit = 45;
       let filterOrt = "alle";
       let filterKategorie = "alle";
@@ -3769,13 +3790,21 @@
             dauer: 15, ort: "ueberall", kategorie: daten.kategorien[1] || daten.kategorien[0] || "Arbeit",
             status: "offen", notiz: "",
             geplantesDatum: heuteIso, erstelltAm: jetzt - 3000, letzteBearbeitung: jetzt - 3000, isDemo: true
+          },
+          {
+            id: "demo_" + jetzt + "_5",
+            titel: "Alte Kabelkiste ausmisten (Beispiel ohne Datum)",
+            wichtig: false, dringend: false, unsortiert: false, frosch: false, dauerlaeufer: false,
+            dauer: 15, ort: "zuhause", kategorie: daten.kategorien[0] || "Privat",
+            status: "offen", notiz: "Parkplatz-Aufgabe ohne festes Datum – ideal für den Filter „Ohne Datum“.",
+            geplantesDatum: "", erstelltAm: jetzt - 4000, letzteBearbeitung: jetzt - 4000, isDemo: true
           }
         ];
 
         daten.aufgaben = daten.aufgaben.concat(beispiele);
         speichereDaten();
         allesZeichnen();
-        zeigeToast("4 markierte Demo-Aufgaben wurden geladen.");
+        zeigeToast("5 markierte Demo-Aufgaben wurden geladen.");
       }
 
       function frageDemoEntfernen() {
@@ -4203,6 +4232,21 @@
 
       // --- FILTER & SUCHE IM REITER "LÜCKE & SUCHE" ---
       function aktualisiereFilterButtons() {
+        const ohneDatumAnzahl = daten.aufgaben.filter(a => !a.geplantesDatum).length;
+        const btnOhneDatum = document.getElementById("btnFilterOhneDatum");
+        if (btnOhneDatum) {
+          btnOhneDatum.textContent = "Ohne Datum (" + ohneDatumAnzahl + ")";
+        }
+
+        document.querySelectorAll("[data-ftermin]").forEach(btn => {
+          const t = btn.dataset.ftermin;
+          if (t === "alle") {
+            btn.classList.toggle("aktiv", filterTermin === "alle");
+          } else {
+            btn.classList.toggle("aktiv-blau", filterTermin === t);
+          }
+        });
+
         document.querySelectorAll("[data-fzeit]").forEach(btn => {
           btn.classList.toggle("aktiv-blau", Number(btn.dataset.fzeit) === filterZeit);
         });
@@ -4230,6 +4274,12 @@
         if (chkArchiv) chkArchiv.checked = sucheMitArchiv;
       }
 
+      function setFilterTermin(terminKey) {
+        filterTermin = ["alle", "ohne", "mit"].includes(terminKey) ? terminKey : "alle";
+        aktualisiereFilterButtons();
+        zeichneLueckeUndSuche();
+      }
+
       function setFilterZeit(min) {
         filterZeit = min;
         aktualisiereFilterButtons();
@@ -4253,7 +4303,20 @@
         zeichneLueckeUndSuche();
       }
 
+      function zeigeAlleOhneDatum() {
+        filterTermin = "ohne";
+        filterZeit = 0;
+        filterOrt = "alle";
+        filterKategorie = "alle";
+        filterMatrix = "alle";
+        sucheText = "";
+        sucheMitArchiv = false;
+        aktualisiereFilterButtons();
+        zeichneLueckeUndSuche();
+      }
+
       function filterZuruecksetzen() {
+        filterTermin = "alle";
         filterZeit = 0;
         filterOrt = "alle";
         filterKategorie = "alle";
@@ -4287,6 +4350,8 @@
       }
 
       function passtInLuecke(a, pruefeZeit, suchWorte) {
+        if (filterTermin === "ohne" && a.geplantesDatum) return false;
+        if (filterTermin === "mit" && !a.geplantesDatum) return false;
         if (filterOrt !== "alle" && a.ort !== "ueberall" && a.ort !== filterOrt) return false;
         if (filterKategorie !== "alle" && a.kategorie !== filterKategorie) return false;
         if (filterMatrix !== "alle" && ermittleQuadrant(a) !== filterMatrix) return false;
@@ -4758,9 +4823,13 @@
 
         aktualisiereFilterButtons();
 
+        const terminPrefix = filterTermin === "ohne"
+          ? "Ohne Datum – "
+          : (filterTermin === "mit" ? "Mit Datum – " : "");
+
         document.getElementById("lueckenTitelNormal").textContent = filterZeit > 0
-          ? "Komplett erledigen (bis " + formatMinuten(filterZeit) + ")"
-          : "Alle passenden Aufgaben (alle Zeiten)";
+          ? terminPrefix + "Komplett erledigen (bis " + formatMinuten(filterZeit) + ")"
+          : terminPrefix + "Alle passenden Aufgaben (alle Zeiten)";
 
         const passendeNormal = sortiereAufgaben(
           daten.aufgaben.filter(a => !a.dauerlaeufer && passtInLuecke(a, true, suchWorte))
@@ -4769,7 +4838,7 @@
           .filter(a => a.dauerlaeufer && passtInLuecke(a, false, suchWorte))
           .sort((a, b) => (a.letzteBearbeitung || 0) - (b.letzteBearbeitung || 0));
 
-        // Smarter Zeitfilter-Schutz bei aktiver Wortsuche
+        // Smarter Zeitfilter-Schutz bei aktiver Wortsuche (berücksichtigt auch Termin- & Matrix-Filter)
         const zeitHinweisBox = document.getElementById("sucheZeitHinweis");
         const zeitHinweisText = document.getElementById("sucheZeitHinweisText");
         if (hatSuche && filterZeit > 0) {
@@ -4787,11 +4856,18 @@
           zeitHinweisBox.style.display = "none";
         }
 
+        let leerNormalText = "Keine normale Aufgabe passt in dieses Zeit- und Ortsfenster.";
+        if (hatSuche) {
+          leerNormalText = "Keine normale Aufgabe passt zu deiner Suche und den gewählten Filtern.";
+        } else if (filterTermin === "ohne") {
+          leerNormalText = "Keine nicht terminierte Aufgabe passt zu den gewählten Filtern.";
+        } else if (filterTermin === "mit") {
+          leerNormalText = "Keine terminierte Aufgabe passt zu den gewählten Filtern.";
+        }
+
         document.getElementById("lueckenListeNormal").innerHTML = passendeNormal.length > 0
           ? passendeNormal.map(a => baueKarte(a, "luecke")).join("")
-          : '<div class="leer-hinweis">' + (hatSuche
-              ? "Keine normale Aufgabe passt zu deiner Suche und den gewählten Filtern."
-              : "Keine normale Aufgabe passt in dieses Zeit- und Ortsfenster.") + "</div>";
+          : '<div class="leer-hinweis">' + leerNormalText + "</div>";
 
         document.getElementById("lueckenListeLoop").innerHTML = passendeLoop.length > 0
           ? passendeLoop.map(a => baueKarte(a, "luecke")).join("")
@@ -4799,7 +4875,7 @@
               ? "Kein laufendes Projekt passt zu deiner Suche."
               : "Keine laufenden Projekte für diese Auswahl hinterlegt.") + "</div>";
 
-        // Optional: Erledigt-Archiv mit durchsuchen
+        // Optional: Erledigt-Archiv mit durchsuchen (unabhängig vom Termin-Filter)
         const archivPanel = document.getElementById("sucheArchivPanel");
         const archivTitel = document.getElementById("sucheArchivTitel");
         const archivListe = document.getElementById("sucheArchivListe");
@@ -4827,9 +4903,12 @@
         const trefferInfo = document.getElementById("sucheTrefferInfo");
         if (trefferInfo) {
           const offenGesamt = passendeNormal.length + passendeLoop.length;
+          const terminZusatz = filterTermin === "ohne"
+            ? " (nur ohne Datum)"
+            : (filterTermin === "mit" ? " (nur mit Datum)" : "");
           trefferInfo.textContent = sucheMitArchiv
-            ? "Treffer: " + offenGesamt + " offen · " + archivTrefferAnzahl + " erledigt"
-            : "Angezeigt: " + offenGesamt + " offene Aufgabe(n)";
+            ? "Treffer: " + offenGesamt + " offen" + terminZusatz + " · " + archivTrefferAnzahl + " erledigt"
+            : "Angezeigt: " + offenGesamt + " offene Aufgabe(n)" + terminZusatz;
         }
       }
 
@@ -5107,13 +5186,19 @@
           ? tagesAufgaben.map(a => baueKarte(a, "heute")).join("")
           : '<div class="leer-hinweis">Für diesen Tag ist noch nichts eingeplant. Tippe oben schnell etwas ein, importiere ein Backup unter Einstellungen oder teste den Demo-Modus.</div>';
 
+        // Einklappbare Jalousie für Heute bereits geschafft (standardmäßig zu)
         const heuteErledigt = daten.archiv.filter(e => e.datum === heuteIso);
         const geschafftBox = document.getElementById("geschafftBereich");
         if (heuteErledigt.length > 0) {
           geschafftBox.style.display = "block";
+          const geschafftSummary = document.getElementById("geschafftSummary");
+          if (geschafftSummary) {
+            geschafftSummary.textContent = "Heute bereits geschafft (" + heuteErledigt.length + ")";
+          }
           document.getElementById("geschafftListe").innerHTML = heuteErledigt.map(e => baueArchivZeile(e, false)).join("");
         } else {
           geschafftBox.style.display = "none";
+          geschafftBox.open = false;
         }
 
         const aeltere = daten.archiv.filter(e => e.datum && e.datum !== heuteIso);
@@ -5135,6 +5220,7 @@
           ).join("");
         } else {
           aeltereDetails.style.display = "none";
+          aeltereDetails.open = false;
         }
 
         // --- REITER 2: EISENHOWER-MATRIX ---
@@ -5325,8 +5411,10 @@
           case "sort-task": einsortieren(el.dataset.id, el.dataset.wichtig === "1", el.dataset.dringend === "1"); break;
           case "bring-today": aufHeuteHolen(el.dataset.id); break;
           case "restore-archiv": erledigteZurueckholen(el.dataset.id); break;
+          case "show-all-unscheduled": zeigeAlleOhneDatum(); break;
           case "reset-filters": filterZuruecksetzen(); break;
           case "clear-search": sucheLeeren(); break;
+          case "set-filter-termin": setFilterTermin(el.dataset.ftermin); break;
           case "set-filter-matrix": setFilterMatrix(el.dataset.fmatrix); break;
           case "set-filter-time": setFilterZeit(Number(el.dataset.fzeit)); break;
           case "set-filter-ort": setFilterOrt(el.dataset.fort); break;

@@ -4,6 +4,21 @@ Alle wesentlichen Änderungen am **Tageszettel & Eisenhower-Planer** im Überbli
 
 ---
 
+## [v1.1.1] – 2026-12-18
+
+### Neu
+* **Termin-Filter unter „Lücke & Suche“:**
+  * Neue Filterzeile **„Termin:“** mit den Optionen `Alle`, `Ohne Datum (X)` (inklusive Live-Zähler) und `Mit Datum` – frei kombinierbar mit Matrix (`Q1`–`Q4` / `Eingang`), Zeit, Ort, Bereich und Stichwortsuche.
+  * Neuer Schnell-Button **„Alle ohne Datum“** direkt neben *„Alles zeigen“*, um mit einem Tipp alle noch nicht terminierten Aufgaben anzuzeigen und anschließend gezielt einzugrenzen.
+  * Überschrift und Trefferzeile kennzeichnen den aktiven Termin-Filter eindeutig (z. B. *„Ohne Datum – Komplett erledigen (bis 30 Min)“*).
+
+### Geändert
+* **Einklappbares „Heute bereits geschafft“:** Die Liste der heute abgehakten Aufgaben im Tageszettel ist nun – analog zu *„Ältere erledigte Aufgaben“* – als standardmäßig zugeklappte Jalousie (`<details>`) mit Zähler umgesetzt, damit der Tageszettel nach unten hin kurz und ruhig bleibt.
+* **Demo-Modus:** Um eine 5. Beispielaufgabe ohne Datum (Q4 Parkplatz) ergänzt, um den neuen *„Ohne Datum“*-Filter direkt testen zu können.
+* **Offline-Service-Worker (`sw.js`):** Cache-Version auf `v1.1.1` aktualisiert.
+
+---
+
 ## [v1.1.0] – 2026-12-17
 
 ### Neu

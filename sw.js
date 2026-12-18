@@ -1,5 +1,5 @@
 const APP_PREFIX = "tagesplaner-";
-const CACHE_NAME = APP_PREFIX + "v1.1.0";
+const CACHE_NAME = APP_PREFIX + "v1.1.1";
 const ASSETS = [
   "./",
   "./index.html",

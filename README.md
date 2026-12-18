@@ -1,4 +1,4 @@
-# Tageszettel & Eisenhower-Planer (v1.1.0)
+# Tageszettel & Eisenhower-Planer (v1.1.1)
 
 Eine reizarme, **100 % lokale Offline-WebApp** (Single-File HTML/CSS/JS + Offline-PWA) für die tägliche Aufgaben-, Wochen- und Prioritätenplanung – ohne Server, ohne Konto, ohne Tracking und ohne externe Abhängigkeiten.
 
@@ -7,12 +7,16 @@ Eine reizarme, **100 % lokale Offline-WebApp** (Single-File HTML/CSS/JS + Offlin
 
 ---
 
-## Neuerungen in v1.1.0
+## Neuerungen in v1.1.1
 
+* **Termin-Filter & „Alle ohne Datum“ unter *Lücke & Suche*:** Mit dem neuen Schnell-Button **„Alle ohne Datum“** und der Filterzeile **„Termin:“** (*Alle* / *Ohne Datum* / *Mit Datum*) lassen sich noch nicht terminierte Aufgaben (z. B. Q4-Parkplatz, Eingang oder unverteilte Q1–Q3-Aufgaben) sofort herausfiltern und anschließend weiter nach Dauer, Quadrant, Ort, Bereich oder Stichwort einschränken.
+* **Einklappbares „Heute bereits geschafft“:** Abgehakte Aufgaben des aktuellen Tages werden im Tageszettel jetzt platzsparend als standardmäßig zugeklappte Jalousie mit Stückzahl angezeigt (z. B. *„Heute bereits geschafft (4)“*), damit der Tageszettel nach unten hin kurz und übersichtlich bleibt.
+
+### Highlights aus v1.1.0
 * **Matrix-Farben im gesamten Planer:** Aufgaben im Tageszettel, bei überfälligen Aufgaben und unter *Lücke & Suche* übernehmen automatisch die Farbe ihres Eisenhower-Quadranten (Q1 Rot, Q2 Blau, Q3 Gelb, Q4 Grau).
-* **Ruhig ausgegraute Erledigte:** Abgehakte Aufgaben werden dezent ausgegraut und lassen ihre ehemalige Matrix-Farbe nur noch zart am linken Rand durchscheinen.
-* **Lücke & Suche (🔍):** Neues Freitext-Suchfeld (inkl. Spracheingabe und Schnellzugriff oben in der Kopfzeile), Matrix-Vorauswahl (Q1–Q4 & Eingang), „Alles zeigen“-Button, automatischer Hinweis bei aktivem Zeitfilter sowie optionale Suche im Erledigt-Archiv.
-* **Wisch-Funktion (Swipe) im Tageszettel:** Karten nach rechts wischen verschiebt auf den nächsten Tag, nach links auf den vorherigen Tag – auf „Heute“ löst ein Linkswisch das Datum und legt die Aufgabe wieder offen in ihrer Matrix-Kategorie ab (inkl. Sofort-Rückgängig und dezenter Pfeil-Buttons am PC).
+* **Ruhig ausgegraute Erledigte:** Abgehakte Einträge sind dezent ausgegraut und lassen ihre ehemalige Matrix-Farbe nur noch zart am linken Rand durchscheinen.
+* **Lücke & Suche (🔍):** Freitext-Suche (inkl. Spracheingabe und `🔍`-Schnellzugriff im Header), Matrix-Vorauswahl, automatischer Hinweis bei aktivem Zeitfilter sowie optionale Suche im Erledigt-Archiv.
+* **Wisch-Funktion (Swipe) im Tageszettel:** Nach rechts wischen verschiebt auf den nächsten Tag, nach links auf den vorherigen Tag – auf „Heute“ löst ein Linkswisch das Datum und legt die Aufgabe wieder offen in ihrer Matrix-Kategorie ab (inkl. Sofort-Rückgängig und Pfeil-Buttons am PC).
 
 *(Vollständiger Versionsverlauf siehe [`CHANGELOG.md`](CHANGELOG.md).)*
 
@@ -20,9 +24,9 @@ Eine reizarme, **100 % lokale Offline-WebApp** (Single-File HTML/CSS/JS + Offlin
 
 ## Funktionen im Überblick
 
-* **Tageszettel & rollierende 7-Tage-Leiste:** Tagesplanung mit individuellem Wochentags-Zeitbudget, Überbuchungswarnung, Überfällig-Sammler, Wisch-Verschiebung zwischen Tagen und automatischer Verteilung ungeplanter Aufgaben auf freie Zeitfenster.
+* **Tageszettel & rollierende 7-Tage-Leiste:** Tagesplanung mit individuellem Wochentags-Zeitbudget, Überbuchungswarnung, Überfällig-Sammler, Wisch-Verschiebung zwischen Tagen, einklappbarem *„Heute bereits geschafft“* und automatischer Verteilung ungeplanter Aufgaben auf freie Zeitfenster.
 * **Eisenhower-Matrix (2×2) & Farbcodierung:** Dauerhaft ungefilterte Gesamtübersicht aller offenen Aufgaben (*Sofort erledigen*, *Einplanen & Dranbleiben*, *Kurz klären / Delegieren*, *Parkplatz & Pausenfüller*) plus unsortiertem Eingang – mit durchgängigen Quadranten-Farben im Tageszettel und in der Suche.
-* **Lücke & Suche (🔍):** Separater Such-, Matrix-, Zeit-, Orts- und Bereichsfilter (z. B. Stichwortsuche, Q1–Q4, 15–120 Min., unterwegs/zuhause) inklusive optionaler Archiv-Suche, ohne die Matrix zu verändern.
+* **Lücke & Suche (🔍):** Separater Such-, Termin- (*Alle / Ohne Datum / Mit Datum*), Matrix-, Zeit-, Orts- und Bereichsfilter inklusive optionaler Archiv-Suche, ohne die Matrix zu verändern.
 * **🐸 Frosch & 🔄 Laufende Projekte:** Wichtige unangenehme Aufgaben stehen als „Frosch“ automatisch oben; fortlaufende Projekte bleiben beim Abhaken erhalten und verbuchen nur den Arbeitsschritt im Archiv.
 * **Einzelschritte-Zerleger:** Große Aufgaben lassen sich direkt im Bearbeiten-Dialog zeilenweise in kleine, abhakbare Einzelschritte aufteilen.
 * **Archiv, CSV & JSON-Backups:** Dauerhaftes Erledigt-Archiv (ruhig ausgegraut mit Matrix-Randfarbe), Zeitraum-Auswahl, Beleg-CSV-Export, Komplett-Backup (`.json`), anonymer Vorlagen-Export (Safe-Join) und rückstandsloser Demo-Modus.
