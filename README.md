@@ -6,7 +6,7 @@ Eine reizarme, **100 % lokale Offline-WebApp** (Single-File HTML/CSS/JS + Offlin
 https://konzept23.github.io/tagesplaner/
 
 📖 **Ausführliches Benutzerhandbuch (PDF, v1.1.1):**  
-[Benutzerhandbuch direkt als PDF öffnen](https://konzept23.github.io/tagesplaner/Benutzerhandbuch-Tageszettel-v1.1.1.pdf) · [In GitHub ansehen](Benutzerhandbuch-Tageszettel-v1.1.1.pdf)
+[Benutzerhandbuch direkt als PDF öffnen](https://konzept23.github.io/tagesplaner/Benutzerhandbuch-Tageszettel-&-Eisenhower-Planer-v1.1.1.pdf) · [In GitHub ansehen](Benutzerhandbuch-Tageszettel-&-Eisenhower-Planer-v1.1.1.pdf)
 
 ---
 
