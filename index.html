@@ -1,5 +1,5 @@
 <!-- ========================================================= -->
-<!-- START BLOCK 1/3: GRUNDGERÜST & DESIGN (v1.1.1)            -->
+<!-- START BLOCK 1/4: GRUNDGERÜST & DESIGN (v1.2.0)            -->
 <!-- ========================================================= -->
 <!DOCTYPE html>
 <html lang="de">
@@ -9,10 +9,10 @@
   <meta name="theme-color" id="metaThemeColor" content="#2c4c6b">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" href="icon-192.png?v=1.1.1">
-  <link rel="apple-touch-icon" href="icon-192.png?v=1.1.1">
-  <title>Tageszettel &amp; Eisenhower-Planer (v1.1.1)</title>
+  <link rel="manifest" href="manifest.json?v=1.2.0">
+  <link rel="icon" type="image/png" href="icon-192.png?v=1.2.0">
+  <link rel="apple-touch-icon" href="icon-192.png?v=1.2.0">
+  <title>Tageszettel &amp; Eisenhower-Planer (v1.2.0)</title>
   <style>
     /* --- FARBSCHEMA: LIGHT MODE (REIZARM & KONTRASTSTARK) --- */
     :root {
@@ -176,7 +176,8 @@
     .selectable-text,
     .legal-content,
     .license-text,
-    .task-note-preview {
+    .task-note-preview,
+    .sync-code-mono {
       user-select: text;
       -webkit-user-select: text;
     }
@@ -244,6 +245,45 @@
       min-width: 44px;
       padding: 8px 11px;
       font-size: 1.05rem;
+    }
+
+    /* Kompakter 1-Klick Sync-Button im Header (nur sichtbar, wenn Sync eingerichtet) */
+    .btn-sync-header {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--text-main);
+    }
+
+    .btn-sync-header.is-syncing .sync-spin-icon {
+      display: inline-block;
+      animation: syncSpin 0.9s linear infinite;
+    }
+
+    .sync-dirty-dot {
+      display: none;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--warn);
+      border: 1px solid var(--bg-card);
+      position: absolute;
+      top: 5px;
+      right: 5px;
+    }
+
+    .btn-sync-header.has-changes .sync-dirty-dot {
+      display: block;
+    }
+
+    @keyframes syncSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
 
     /* --- 4 HAUPT-REITER --- */
@@ -338,6 +378,12 @@
       background: var(--ok);
       color: #ffffff;
       border-color: var(--ok);
+    }
+
+    .btn-warn {
+      background: var(--warn-bg);
+      color: var(--text-main);
+      border-color: var(--warn);
     }
 
     .btn-danger {
@@ -447,10 +493,20 @@
         color: var(--primary-text);
       }
 
+      .btn-sync-header:hover:not(:disabled) {
+        background: var(--primary);
+        color: var(--primary-text);
+      }
+
       .btn-success:hover:not(:disabled) {
         background: var(--ok);
         color: #ffffff;
         filter: brightness(0.92);
+      }
+
+      .btn-warn:hover:not(:disabled) {
+        background: var(--warn);
+        color: #1e293b;
       }
 
       .btn-danger:hover:not(:disabled) {
@@ -504,6 +560,7 @@
     }
 
     input[type="text"],
+    input[type="password"],
     input[type="search"],
     input[type="number"],
     input[type="date"],
@@ -955,7 +1012,6 @@
       border-radius: var(--radius);
     }
 
-    /* Matrix-Farben im Tageszettel, Überfällig & Lücke/Suche */
     .task-card.task-q1 {
       background: var(--q1-bg);
       border-color: var(--q1-border);
@@ -986,19 +1042,16 @@
       border-left-width: 7px;
     }
 
-    /* Innerhalb der Matrix-Quadranten bleiben Karten ruhig abgesetzt auf weiß/dunkel */
     .quadrant .task-card {
       background: var(--bg-card);
       border-width: 2px;
       border-left-width: 6px;
     }
 
-    /* Frosch behält Matrix-Farbe & bekommt markanten grünen Rahmen-Akzent oben */
     .task-card.ist-frosch {
       box-shadow: inset 0 3px 0 0 var(--frog-border);
     }
 
-    /* Neutraler Abhak-Button (damit im Tageszettel die Matrix-Farbe dominiert, nicht Grün) */
     .task-check-btn {
       flex: 0 0 auto;
       min-width: 44px;
@@ -1040,7 +1093,6 @@
       margin-top: 6px;
     }
 
-    /* Dezente Tages-Pfeile für PC-Bedienung (auf reinen Touch-Handys ausgeblendet) */
     .task-day-arrows {
       flex: 0 0 auto;
       display: flex;
@@ -1299,7 +1351,7 @@
       margin-top: 12px;
     }
 
-    /* --- EINSTELLUNGEN, ARCHIV & RECHTLICHES --- */
+    /* --- EINSTELLUNGEN, ARCHIV, SYNC & RECHTLICHES --- */
     .budget-zeile {
       display: flex;
       justify-content: space-between;
@@ -1406,6 +1458,232 @@
 
     .legende-liste li {
       margin-bottom: 8px;
+    }
+
+    /* --- GERÄTE-SYNC (GITHUB-GIST), QR & ZEITMASCHINE (v1.2.0) --- */
+    .sync-status-card {
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-soft);
+      margin-bottom: 12px;
+    }
+
+    .sync-status-card.sync-aktiv {
+      border-color: var(--ok);
+      background: var(--ok-bg);
+    }
+
+    .sync-status-card.sync-warn {
+      border-color: var(--warn);
+      background: var(--warn-bg);
+    }
+
+    .sync-status-kopf {
+      font-size: 0.98rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .sync-status-meta {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+
+    .sync-pw-row {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .sync-pw-row input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .sync-checkbox-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-color);
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin: 10px 0 12px 0;
+      cursor: pointer;
+    }
+
+    .sync-checkbox-box input[type="checkbox"] {
+      margin-top: 3px;
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+    }
+
+    .sync-anki-box {
+      padding: 12px;
+      border-radius: 8px;
+      border: 2px solid var(--warn);
+      background: var(--warn-bg);
+      margin-top: 12px;
+    }
+
+    .sync-anki-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .sync-code-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-soft);
+      word-break: break-all;
+      margin: 8px 0;
+    }
+
+    .sync-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .sync-history-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-soft);
+    }
+
+    .sync-history-meta {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .sync-history-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    /* QR-Anzeige & Universeller Kamera-Scanner */
+    .qr-modal-box {
+      max-width: 480px;
+    }
+
+    .qr-svg-wrap {
+      background: #ffffff;
+      padding: 14px;
+      border-radius: 10px;
+      border: 2px solid #1e293b;
+      max-width: 280px;
+      margin: 10px auto 12px auto;
+    }
+
+    .qr-svg-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .qr-security-note {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 2px solid var(--ok);
+      background: var(--ok-bg);
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .qr-video-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto 12px auto;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0b111a;
+      border: 2px solid var(--primary);
+    }
+
+    .qr-video-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .qr-scan-guide {
+      position: absolute;
+      inset: 16%;
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      border-radius: 12px;
+      box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.32);
+      pointer-events: none;
+    }
+
+    .qr-status-bar {
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-color);
+      margin-bottom: 12px;
+    }
+
+    /* Massenlösch-Bremse & Konflikt-Modal */
+    .conflict-box {
+      max-width: 520px;
+      border: 3px solid var(--warn);
+    }
+
+    .conflict-box h2 {
+      margin: 0 0 10px 0;
+      font-size: 1.18rem;
+      color: var(--q3-head);
+    }
+
+    .conflict-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .conflict-stat-card {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 2px solid var(--border-color);
+      background: var(--bg-soft);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .conflict-btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 14px;
     }
 
     /* Rechtstexte, Ko-fi & MIT-Lizenz */
@@ -1766,6 +2044,7 @@
     }
 
     .form-feld input[type="text"],
+    .form-feld input[type="password"],
     .form-feld input[type="date"],
     .form-feld textarea,
     .form-feld select {
@@ -1892,7 +2171,9 @@
     @media (max-width: 680px) {
       .matrix-grid,
       .luecken-grid,
-      .archiv-auswahl-grid {
+      .archiv-auswahl-grid,
+      .sync-anki-grid,
+      .conflict-stats {
         grid-template-columns: 1fr;
       }
 
@@ -1922,10 +2203,10 @@
   </style>
 </head>
 <!-- ========================================================= -->
-<!-- ENDE BLOCK 1/3                                            -->
+<!-- ENDE BLOCK 1/4                                            -->
 <!-- ========================================================= -->
 <!-- ========================================================= -->
-<!-- START BLOCK 2/3: SICHTBARE OBERFLÄCHE (v1.1.1)            -->
+<!-- START BLOCK 2/4: SICHTBARE OBERFLÄCHE (v1.2.0)            -->
 <!-- ========================================================= -->
 <body>
   <div class="app-shell" id="appRoot">
@@ -1935,11 +2216,24 @@
       <div>
         <div class="title-row">
           <h1 class="app-title">Tageszettel &amp; Eisenhower-Planer</h1>
-          <span class="version-tag" id="versionTag">v1.1.1</span>
+          <span class="version-tag" id="versionTag">v1.2.0</span>
         </div>
         <div class="app-date" id="datumAnzeige">Lädt...</div>
       </div>
       <div class="topbar-right">
+        <button
+          type="button"
+          id="headerSyncBtn"
+          class="btn-sync-header"
+          data-action="sync-now"
+          style="display: none;"
+          title="Mit GitHub-Gist synchronisieren"
+          aria-label="Mit GitHub-Gist synchronisieren"
+        >
+          <span class="sync-spin-icon" aria-hidden="true">🔄</span>
+          <span>Sync</span>
+          <span class="sync-dirty-dot" aria-hidden="true"></span>
+        </button>
         <button type="button" class="btn-icon-search" data-action="open-search" title="Aufgaben suchen" aria-label="Aufgaben suchen">🔍</button>
         <button type="button" class="btn-primary" data-action="open-new-modal">+ Neue Aufgabe</button>
         <button type="button" id="themeBtn" data-action="toggle-theme" aria-label="Farbmodus wechseln">🌙 Dunkel</button>
@@ -2220,7 +2514,7 @@
     <section class="tab-section" id="tab-settings">
 
       <div class="accordion-controls">
-        <strong style="font-size: 0.98rem;">Einstellungen, Backups &amp; Rechtliches</strong>
+        <strong style="font-size: 0.98rem;">Einstellungen, Sync, Backups &amp; Rechtliches</strong>
         <div class="btn-gruppe">
           <button type="button" class="btn-small" data-action="accordion-open-all">▼ Alle aufklappen</button>
           <button type="button" class="btn-small" data-action="accordion-close-all">▲ Alle schließen</button>
@@ -2392,12 +2686,110 @@
           </div>
         </details>
 
-        <!-- JALOUSIE 6: KURZANLEITUNG & LEGENDE -->
+        <!-- JALOUSIE 6: GERÄTE-SYNCHRONISATION (GITHUB-GIST, OPTIONAL) -->
+        <details class="jalousie" id="acc-sync">
+          <summary>
+            <div>
+              Geräte-Synchronisation (GitHub-Gist, optional)
+              <span class="jalousie-sub" id="syncJalousieSub">Inaktiv – App arbeitet zu 100 % lokal offline ohne Netzwerkzugriff</span>
+            </div>
+          </summary>
+          <div class="jalousie-inhalt">
+            <div class="info-box">
+              <strong>Rein manuell &amp; verschlüsselt (Zero-Knowledge):</strong> Deine Aufgaben bleiben im Alltag lokal im Browser. Erst dein Klick auf <strong>„🔄 Sync“</strong> verschlüsselt den Stand lokal (AES-256-GCM) und gleicht ihn über einen privaten Gist auf <em>deinem eigenen</em> GitHub-Konto ab. Demo-Daten und Hell-/Dunkel-Modus bleiben auf dem jeweiligen Gerät.
+            </div>
+
+            <div class="sync-status-card" id="syncStatusCard">
+              <div class="sync-status-kopf" id="syncStatusKopf">Status: Nicht eingerichtet (100 % lokal)</div>
+              <div class="sync-status-meta" id="syncStatusMeta">Keine Zugangsdaten gespeichert.</div>
+            </div>
+
+            <!-- Schnell-Aktionen, wenn Sync aktiv eingerichtet ist -->
+            <div id="syncActiveQuickBar" style="display: none; margin-bottom: 14px;">
+              <div class="btn-gruppe">
+                <button type="button" class="btn-primary" id="btnSyncNowSettings" data-action="sync-now">🔄 Jetzt zusammenführen (Sync)</button>
+                <button type="button" data-action="sync-show-qr">📱 Zweitgerät koppeln (QR)</button>
+              </div>
+            </div>
+
+            <!-- Einrichtung / Verbindung -->
+            <div class="form-feld">
+              <label for="syncTokenInput">GitHub Personal Access Token (Classic, nur Scope „gist“)</label>
+              <div class="sync-pw-row">
+                <input type="password" id="syncTokenInput" placeholder="ghp_..." autocomplete="off" spellcheck="false">
+                <button type="button" class="btn-small" data-action="toggle-pw-vis" data-target="syncTokenInput" title="Anzeigen / Verbergen" aria-label="Token anzeigen oder verbergen">👁</button>
+              </div>
+            </div>
+
+            <div class="form-feld">
+              <label for="syncGistIdInput">Gist-ID (beim 1. Gerät leer lassen – wird automatisch erstellt)</label>
+              <input type="text" id="syncGistIdInput" placeholder="Wird beim ersten Sync automatisch angelegt oder per QR übernommen" autocomplete="off" spellcheck="false">
+            </div>
+
+            <div class="form-feld">
+              <label for="syncPinInput">Sync-PIN / Passphrase (mind. 6 Zeichen empfohlen – verschlüsselt deine Daten)</label>
+              <div class="sync-pw-row">
+                <input type="password" id="syncPinInput" placeholder="Mindestens 6 Zeichen..." autocomplete="off">
+                <button type="button" class="btn-small" data-action="toggle-pw-vis" data-target="syncPinInput" title="Anzeigen / Verbergen" aria-label="PIN anzeigen oder verbergen">👁</button>
+              </div>
+            </div>
+
+            <label class="sync-checkbox-box">
+              <input type="checkbox" id="syncSessionOnly">
+              <span>Fremder / geteilter PC: Sync-PIN nicht dauerhaft speichern (nur bis zum Schließen dieses Tabs merken)</span>
+            </label>
+
+            <div class="btn-gruppe">
+              <button type="button" class="btn-success" id="btnSyncSaveSetup" data-action="sync-save-and-run">Speichern &amp; Synchronisieren</button>
+              <button type="button" data-action="sync-open-scanner">📷 QR-Code scannen (Zweitgerät)</button>
+            </div>
+
+            <!-- Anki-Richtungswahl & Gist-Zeitmaschine (nur sichtbar, wenn Sync eingerichtet) -->
+            <div id="syncAdvancedArea" style="display: none;">
+
+              <div class="sync-anki-box">
+                <strong style="display: block; margin-bottom: 4px;">Richtungswahl (Anki-Prinzip – bei Versehen oder Konflikt)</strong>
+                <div style="font-size: 0.88rem; font-weight: 600;">
+                  Normalerweise führt <em>„🔄 Sync“</em> beide Geräte automatisch zusammen. Wenn du bewusst eine Seite 1:1 erzwingen möchtest (jeweils mit 2-Stufen-Abfrage):
+                </div>
+                <div class="sync-anki-grid">
+                  <button type="button" class="btn-small btn-primary" data-action="sync-force-download">⬇️ Cloud → Gerät</button>
+                  <button type="button" class="btn-small btn-warn" data-action="sync-force-upload">⬆️ Gerät → Cloud</button>
+                </div>
+              </div>
+
+              <div class="trennung-oben">
+                <h3 style="margin: 0 0 6px 0; font-size: 1rem;">🕰️ Gist-Zeitmaschine (Frühere Stände)</h3>
+                <p class="panel-sub">GitHub hebt automatisch jede ältere Sync-Version deines Gists auf. Hier kannst du einen früheren Zeitpunkt entschlüsseln und wiederherstellen.</p>
+                <div class="btn-gruppe">
+                  <button type="button" class="btn-small" id="btnSyncLoadHistory" data-action="sync-load-history">🕰️ Frühere Stände laden</button>
+                </div>
+                <div id="syncHistoryContainer" class="sync-history-list"></div>
+              </div>
+
+              <div class="trennung-oben">
+                <button type="button" class="btn-small btn-danger" data-action="sync-disconnect">Sync auf diesem Gerät trennen</button>
+              </div>
+            </div>
+
+            <details class="license-details" style="margin-top: 14px;">
+              <summary>Kurzhilfe: GitHub-Token anlegen (nur 1 Haken nötig)</summary>
+              <ol style="margin: 8px 0 4px 0; padding-left: 20px; font-size: 0.88rem;">
+                <li>Auf <strong>github.com</strong> anmelden → <em>Settings → Developer settings → Personal access tokens → Tokens (classic)</em>.</li>
+                <li><strong>Generate new token (classic)</strong> wählen, Namen vergeben (z. B. <code>Tagesplaner Sync</code>).</li>
+                <li>Ausschließlich den einen Haken bei <strong><code>gist</code></strong> setzen – alle anderen Felder leer lassen.</li>
+                <li>Token (<code>ghp_...</code>) kopieren, oben eintragen, eigene Sync-PIN festlegen und auf <strong>Speichern &amp; Synchronisieren</strong> klicken.</li>
+              </ol>
+            </details>
+          </div>
+        </details>
+
+        <!-- JALOUSIE 7: KURZANLEITUNG & LEGENDE -->
         <details class="jalousie" id="acc-anleitung">
           <summary>
             <div>
               Kurzanleitung &amp; Legende
-              <span class="jalousie-sub">Matrix-Farben, Wisch-Funktion, Suche, Ohne-Datum-Filter &amp; Symbole</span>
+              <span class="jalousie-sub">Matrix-Farben, Wisch-Funktion, Suche, Ohne-Datum-Filter &amp; optionaler Sync</span>
             </div>
           </summary>
           <div class="jalousie-inhalt">
@@ -2408,12 +2800,13 @@
               <li><strong>🐸 Frosch:</strong> Deine eine wichtige, aber unangenehme Aufgabe, die du sonst gern vor dir herschiebst. Sie steht automatisch ganz oben.</li>
               <li><strong>🔄 Laufendes Projekt:</strong> Aufgaben ohne festes Ende. Beim Abhaken (✓) bleibt die Aufgabe erhalten und verbucht nur <em>„Heute dran gearbeitet“</em> im Archiv.</li>
               <li><strong>Große Aufgabe in Einzelschritte zerlegen:</strong> Für Aufgaben <em>mit festem Ende</em>, die zu groß für einen Tag sind. Über das Bearbeiten-Fenster entstehen daraus einzelne, abhakbare Aufgaben.</li>
-              <li><strong>Sofort-Rückgängig &amp; Korrigieren:</strong> Nach dem Verschieben, Speichern oder Abhaken erscheint unten kurz eine Leiste, mit der du die letzte Aktion direkt rückgängig machen kannst.</li>
+              <li><strong>🔄 Optionaler GitHub-Sync:</strong> Über die Einstellungen kannst du deine eigenen Geräte Ende-zu-Ende-verschlüsselt (AES-256-GCM) abgleichen – inkl. QR-Kopplung, Anki-Richtungswahl, Massenlösch-Bremse und Gist-Zeitmaschine. Ohne Einrichtung bleibt die App zu 100 % offline.</li>
+              <li><strong>Sofort-Rückgängig &amp; Korrigieren:</strong> Nach dem Verschieben, Speichern, Abhaken oder Synchronisieren erscheint unten kurz eine Leiste, mit der du die letzte Aktion direkt rückgängig machen kannst.</li>
             </ul>
           </div>
         </details>
 
-        <!-- JALOUSIE 7: IMPRESSUM, UNTERSTÜTZUNG & MIT-LIZENZ -->
+        <!-- JALOUSIE 8: IMPRESSUM, UNTERSTÜTZUNG & MIT-LIZENZ -->
         <details class="jalousie" id="acc-impressum">
           <summary>
             <div>
@@ -2424,12 +2817,12 @@
           <div class="jalousie-inhalt legal-content" id="legalImpressumContainer"></div>
         </details>
 
-        <!-- JALOUSIE 8: DATENSCHUTZERKLÄRUNG (DSGVO) -->
+        <!-- JALOUSIE 9: DATENSCHUTZERKLÄRUNG (DSGVO) -->
         <details class="jalousie" id="acc-datenschutz">
           <summary>
             <div>
-              Datenschutzerklärung (DSGVO – 100 % Lokal)
-              <span class="jalousie-sub">Offline-Datenhaltung, Datenminimierung, Rechte &amp; GitHub-Pages-Hinweis</span>
+              Datenschutzerklärung (DSGVO – 100 % Lokal &amp; optionaler Sync)
+              <span class="jalousie-sub">Offline-Datenhaltung, Datenminimierung, Rechte, GitHub-Pages &amp; optionaler Gist-Sync</span>
             </div>
           </summary>
           <div class="jalousie-inhalt legal-content" id="legalDatenschutzContainer"></div>
@@ -2440,7 +2833,7 @@
 
     <!-- FOOTER MIT SPRUNGMARKEN -->
     <footer class="app-footer">
-      <div>100 % Lokal &amp; Werbefrei • Entwicklung: Konzept23 • <span id="footerVersion">v1.1.1</span></div>
+      <div>100 % Lokal &amp; Werbefrei • Entwicklung: Konzept23 • <span id="footerVersion">v1.2.0</span></div>
       <div class="footer-links">
         <button type="button" class="footer-link-btn" data-action="jump-legal" data-target="acc-impressum">Impressum</button>
         <button type="button" class="footer-link-btn" data-action="jump-legal" data-target="acc-datenschutz">Datenschutz</button>
@@ -2591,16 +2984,103 @@
     </div>
   </div>
 
+  <!-- ========================================================= -->
+  <!-- MODAL 4: ZWEITGERÄT KOPPELN (QR-CODE ANZEIGEN)            -->
+  <!-- ========================================================= -->
+  <div class="modal-overlay" id="qrShowModal" role="dialog" aria-modal="true" aria-labelledby="qrShowTitel">
+    <div class="modal-box qr-modal-box">
+      <h2 id="qrShowTitel">📱 Zweitgerät koppeln</h2>
+      <div class="qr-security-note">
+        🔒 Sicherheit: Dieser QR-Code enthält nur dein GitHub-Token und die Gist-ID – <strong>niemals deine Sync-PIN</strong>. Am Zweitgerät gibst du nach dem Scan noch einmal deine Sync-PIN ein.
+      </div>
+      <div class="qr-svg-wrap" id="qrSvgContainer" aria-label="QR-Code zur Gerätekopplung"></div>
+      <div style="font-size: 0.88rem; font-weight: 700; margin-bottom: 4px;">Alternativ als Kopplungs-Code (für Geräte ohne Kamera):</div>
+      <div class="sync-code-mono" id="qrPairingCodeText"></div>
+      <div class="confirm-actions">
+        <button type="button" class="btn-primary" data-action="sync-copy-pairing-code">Code kopieren</button>
+        <button type="button" data-action="close-qr-show-modal">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 5: QR-CODE SCANNEN (UNIVERSELLER KAMERA-SCANNER)    -->
+  <!-- ========================================================= -->
+  <div class="modal-overlay" id="qrScanModal" role="dialog" aria-modal="true" aria-labelledby="qrScanTitel">
+    <div class="modal-box qr-modal-box">
+      <h2 id="qrScanTitel">📷 QR-Code vom Erstgerät scannen</h2>
+      <div class="qr-video-wrap">
+        <video id="qrVideo" playsinline muted></video>
+        <div class="qr-scan-guide" aria-hidden="true"></div>
+      </div>
+      <canvas id="qrCanvas" style="display: none;"></canvas>
+      <div class="qr-status-bar" id="qrScanStatus">Kamera wird gestartet...</div>
+
+      <div class="form-feld" style="margin-bottom: 10px;">
+        <label for="qrManualCodeInput">Oder Kopplungs-Code direkt einfügen:</label>
+        <div class="sync-pw-row">
+          <input type="text" id="qrManualCodeInput" placeholder="TP2SYNC:..." autocomplete="off" spellcheck="false">
+          <button type="button" class="btn-small btn-primary" data-action="sync-apply-manual-code">Übernehmen</button>
+        </div>
+      </div>
+
+      <div class="confirm-actions" style="justify-content: flex-end;">
+        <button type="button" data-action="close-qr-scan-modal">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 6: SYNC-PIN ABFRAGE (SESSION-MODUS / NACH QR-SCAN)  -->
+  <!-- ========================================================= -->
+  <div class="modal-overlay hoeher" id="syncPinModal" role="dialog" aria-modal="true" aria-labelledby="syncPinModalTitel">
+    <div class="modal-box notice-box">
+      <h2 id="syncPinModalTitel">🔒 Sync-PIN eingeben</h2>
+      <div class="notice-text" id="syncPinModalText">Bitte gib deine Sync-PIN zum Ver- und Entschlüsseln ein.</div>
+      <div class="form-feld">
+        <label for="syncPinModalInput">Sync-PIN / Passphrase</label>
+        <div class="sync-pw-row">
+          <input type="password" id="syncPinModalInput" placeholder="Deine Sync-PIN..." autocomplete="off">
+          <button type="button" class="btn-small" data-action="toggle-pw-vis" data-target="syncPinModalInput" aria-label="PIN anzeigen">👁</button>
+        </div>
+      </div>
+      <div class="confirm-actions">
+        <button type="button" data-action="close-sync-pin-modal">Abbrechen</button>
+        <button type="button" class="btn-primary" data-action="submit-sync-pin-modal">Bestätigen &amp; Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 7: MASSENLÖSCH-BREMSE (ANKI-RICHTUNGSWAHL)          -->
+  <!-- ========================================================= -->
+  <div class="modal-overlay hoeher" id="syncConflictModal" role="dialog" aria-modal="true" aria-labelledby="conflictTitel">
+    <div class="modal-box conflict-box">
+      <h2 id="conflictTitel">⚠️ Sicherheitsstopp beim Synchronisieren</h2>
+      <div class="confirm-text" id="conflictText"></div>
+      <div class="conflict-stats">
+        <div class="conflict-stat-card" id="conflictLocalStat"></div>
+        <div class="conflict-stat-card" id="conflictCloudStat"></div>
+      </div>
+      <div class="conflict-btn-stack">
+        <button type="button" class="btn-primary" data-action="conflict-choose" data-choice="download">⬇️ Cloud-Stand behalten (auf dieses Gerät laden)</button>
+        <button type="button" class="btn-warn" data-action="conflict-choose" data-choice="upload">⬆️ Lokalen Stand behalten (Cloud überschreiben)</button>
+        <button type="button" class="btn-neutral" data-action="conflict-choose" data-choice="merge">🔄 Trotzdem regulär zusammenführen</button>
+        <button type="button" class="btn-neutral" data-action="conflict-choose" data-choice="cancel">Abbrechen (nichts verändern)</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST-MELDUNG MIT SOFORT-UNDO & KORREKTUR -->
   <div class="toast" id="toast" role="status" aria-live="polite">
     <span class="toast-text" id="toastText"></span>
     <div class="toast-actions" id="toastActions"></div>
   </div>
 <!-- ========================================================= -->
-<!-- ENDE BLOCK 2/3                                            -->
+<!-- ENDE BLOCK 2/4                                            -->
 <!-- ========================================================= -->
 <!-- ========================================================= -->
-<!-- START BLOCK 3/3: JAVASCRIPT – LOGIK, SUCHE & SWIPE (v1.1.1)-->
+<!-- START BLOCK 3/4: JAVASCRIPT TEIL 1 – KERNLOGIK (v1.2.0)   -->
 <!-- ========================================================= -->
   <script>
     (() => {
@@ -2609,8 +3089,13 @@
       // =========================================================================
       // 1. ZENTRALE KONFIGURATIONSKONSTANTEN & DATUMS-HELFER
       // =========================================================================
-      const APP_VERSION = "v1.1.1";
+      const APP_VERSION = "v1.2.0";
       const STORAGE_KEY = "eisenhower_tagesplaner_v4";
+      const SYNC_CONFIG_KEY = "eisenhower_tagesplaner_sync_cfg_v1";
+      const SYNC_SESSION_PIN_KEY = "eisenhower_tagesplaner_sync_pin_sess_v1";
+      const SYNC_GIST_FILENAME = "tagesplaner-sync.enc.json";
+      const PBKDF2_ITERATIONS = 150000;
+      const TOMBSTONE_MAX_AGE_MS = 90 * 24 * 60 * 60 * 1000; // 90 Tage
       const GITHUB_URL = "https://github.com/Konzept23/tagesplaner";
       const KOFI_URL = "https://ko-fi.com/heikolimbeck";
 
@@ -2747,7 +3232,7 @@
       }
 
       // =========================================================================
-      // 3. LAUFZEIT-ZUSTAND, STATE-MIGRATION & LOKALE SPEICHERUNG
+      // 3. LAUFZEIT-ZUSTAND, STATE-MIGRATION, GRABSTEINE & LOKALE SPEICHERUNG
       // =========================================================================
       let heuteIso = toLocalIso(new Date());
       let aktivesDatum = heuteIso;
@@ -2783,10 +3268,38 @@
           theme: "light",
           kategorien: [...DEFAULT_KATEGORIEN],
           budget: Object.assign({}, DEFAULT_BUDGET),
+          budgetUpdatedAt: 0,
           aufgaben: [],
           archiv: [],
-          exportedDays: []
+          exportedDays: [],
+          deletedIds: {}
         };
+      }
+
+      function bereinigeAlteGrabsteine(rawMap) {
+        const sauber = {};
+        if (!rawMap || typeof rawMap !== "object") return sauber;
+        const grenze = Date.now() - TOMBSTONE_MAX_AGE_MS;
+        Object.keys(rawMap).forEach(id => {
+          const ts = Number(rawMap[id]);
+          if (id && !id.startsWith("demo_") && !isNaN(ts) && ts > grenze) {
+            sauber[String(id)] = ts;
+          }
+        });
+        return sauber;
+      }
+
+      function markiereGeloescht(id, isDemo) {
+        if (!id || isDemo || String(id).startsWith("demo_")) return;
+        if (!daten.deletedIds || typeof daten.deletedIds !== "object") {
+          daten.deletedIds = {};
+        }
+        daten.deletedIds[String(id)] = Date.now();
+      }
+
+      function entferneAusGeloescht(id) {
+        if (!id || !daten.deletedIds) return;
+        delete daten.deletedIds[String(id)];
       }
 
       function bereinigeAufgabe(raw, fallbackZeit) {
@@ -2847,7 +3360,7 @@
           kategorie: String(raw.kategorie || DEFAULT_KATEGORIEN[0]),
           notiz: String(raw.notiz || ""),
           erstelltAm: Number(raw.erstelltAm) || fallbackZeit,
-          aufgabeId: String(raw.aufgabeId || ""),
+          aufgabeId: String(raw.aufgabeId || (snapBereinigt ? snapBereinigt.id : "")),
           altesDatum: String(raw.altesDatum || ""),
           alteBearbeitung: Number(raw.alteBearbeitung) || 0,
           aufgabeSnapshot: snapBereinigt,
@@ -2879,6 +3392,7 @@
             }
           });
         }
+        basis.budgetUpdatedAt = Number(raw.budgetUpdatedAt) || 0;
 
         if (Array.isArray(raw.aufgaben)) {
           basis.aufgaben = raw.aufgaben
@@ -2913,6 +3427,7 @@
           ));
         }
 
+        basis.deletedIds = bereinigeAlteGrabsteine(raw.deletedIds);
         basis.migratedV100 = true;
         basis.version = APP_VERSION;
         return basis;
@@ -2930,10 +3445,15 @@
 
       let daten = ladeDaten();
 
-      function speichereDaten() {
+      function speichereDaten(options) {
+        const opts = options || {};
         try {
           daten.version = APP_VERSION;
+          daten.deletedIds = bereinigeAlteGrabsteine(daten.deletedIds);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(daten));
+          if (!opts.skipDirty && typeof markSyncDirty === "function") {
+            markSyncDirty();
+          }
         } catch (e) {
           showNoticeModal(
             "Speicher voll oder blockiert",
@@ -2960,7 +3480,7 @@
       function setTheme(theme, ohneSpeichern) {
         daten.theme = theme === "dark" ? "dark" : "light";
         applyDarkMode();
-        if (!ohneSpeichern) speichereDaten();
+        if (!ohneSpeichern) speichereDaten({ skipDirty: true });
       }
 
       // =========================================================================
@@ -3133,6 +3653,9 @@
         const s = String(label || "").toLowerCase();
         if (s.includes("verschieb")) return "Verschieben";
         if (s.includes("ersetz") || s.includes("überschreib") || s.includes("backup")) return "Ersetzen";
+        if (s.includes("wiederherstell") || s.includes("laden") || s.includes("holen")) return "Laden";
+        if (s.includes("hochladen") || s.includes("senden")) return "Hochladen";
+        if (s.includes("trennen")) return "Trennen";
         if (s.includes("speicher")) return "Speichern";
         return "Löschen";
       }
@@ -3392,6 +3915,7 @@
           text2: "Letzte Prüfung: Die " + anzahl + " Archiv-Einträge aus „" + auswahl.label + "“ werden unwiderruflich entfernt. Offene Aufgaben bleiben erhalten.",
           onConfirm: () => {
             const snap = erstelleUndoSnapshot();
+            auswahl.eintraege.forEach(e => markiereGeloescht(e.id, e.isDemo));
             daten.archiv = daten.archiv.filter(e => !zielIds.has(e.id));
             if (archivModus === "tag" || archivModus === "monat") {
               archivModus = "heute";
@@ -3603,6 +4127,7 @@
               neueKats.forEach(k => { if (!daten.kategorien.includes(k)) daten.kategorien.push(k); });
 
               if (ersetzen) {
+                daten.aufgaben.forEach(a => markiereGeloescht(a.id, a.isDemo));
                 daten.aufgaben = importierte;
                 speichereDaten();
                 allesZeichnen();
@@ -3736,6 +4261,7 @@
                 const wert = Number(parsed.budget[tag]);
                 if (!isNaN(wert) && wert >= 30 && wert <= 840) daten.budget[tag] = Math.round(wert);
               });
+              daten.budgetUpdatedAt = Date.now();
               budgetHinweis = "Wochen-Zeitbudget aus der Vorlage wurde übernommen (App war leer).";
             }
             speichereDaten();
@@ -3802,9 +4328,9 @@
         ];
 
         daten.aufgaben = daten.aufgaben.concat(beispiele);
-        speichereDaten();
+        speichereDaten({ skipDirty: true });
         allesZeichnen();
-        zeigeToast("5 markierte Demo-Aufgaben wurden geladen.");
+        zeigeToast("5 markierte Demo-Aufgaben wurden geladen (werden nicht synchronisiert).");
       }
 
       function frageDemoEntfernen() {
@@ -3822,7 +4348,7 @@
           onConfirm: () => {
             daten.aufgaben = daten.aufgaben.filter(a => !a.isDemo);
             daten.archiv = daten.archiv.filter(e => !e.isDemo);
-            speichereDaten();
+            speichereDaten({ skipDirty: true });
             allesZeichnen();
             zeigeToast("Alle Demo-Daten wurden rückstandslos entfernt.");
           }
@@ -3841,6 +4367,7 @@
           text2: "Letzte Bestätigung: Sollen wirklich sämtliche offenen Aufgaben gelöscht werden?",
           onConfirm: () => {
             const snap = erstelleUndoSnapshot();
+            daten.aufgaben.forEach(a => markiereGeloescht(a.id, a.isDemo));
             daten.aufgaben = [];
             speichereDaten();
             allesZeichnen();
@@ -3853,7 +4380,7 @@
         promptDoubleConfirmation({
           actionLabel: "alle lokalen Daten löschen",
           finalLabel: "ALLE lokalen Daten löschen",
-          text1: "ACHTUNG: Hiermit werden sämtliche Aufgaben (" + daten.aufgaben.length + "), alle Archiv-Einträge (" + daten.archiv.length + "), eigene Bereiche und dein Zeitbudget auf den leeren Werkszustand zurückgesetzt.",
+          text1: "ACHTUNG: Hiermit werden sämtliche Aufgaben (" + daten.aufgaben.length + "), alle Archiv-Einträge (" + daten.archiv.length + "), eigene Bereiche und dein Zeitbudget auf den leeren Werkszustand zurückgesetzt.\n\nHinweis: Ein ggf. eingerichteter GitHub-Gist bleibt dabei unberührt (leeres Gerät löscht keine Cloud-Daten).",
           text2: "Letzte Bestätigung: Alle lokalen Daten dieser App unwiderruflich löschen?",
           onConfirm: () => {
             daten = erstelleLeereDaten();
@@ -3861,7 +4388,7 @@
             aktivesDatum = heuteIso;
             applyDarkMode();
             allesZeichnen();
-            showNoticeModal("Alle lokalen Daten gelöscht", "Die Anwendung wurde vollständig auf den leeren Ausgangszustand zurückgesetzt.");
+            showNoticeModal("Alle lokalen Daten gelöscht", "Die Anwendung wurde lokal vollständig auf den leeren Ausgangszustand zurückgesetzt.");
           }
         });
       }
@@ -4023,7 +4550,6 @@
             allesZeichnen();
             zeigeToast("← Auf " + formatDatumMitTag(ziel) + " verschoben.", { undoData: snap, editTaskId: a.id });
           } else {
-            // Bereits auf Heute (oder früher): Datum lösen -> zurück in die Matrix zur Neuzuordnung
             a.geplantesDatum = "";
             speichereDaten();
             allesZeichnen();
@@ -4158,7 +4684,7 @@
             aufgabeSnapshot: null,
             isDemo: Boolean(a.isDemo)
           });
-          speichereDaten();
+          speichereDaten({ skipDirty: Boolean(a.isDemo) });
           allesZeichnen();
           zeigeToast("„Heute dran gearbeitet“ verbucht – Projekt bleibt erhalten.", { undoData: snap, editTaskId: a.id });
         } else {
@@ -4173,15 +4699,15 @@
             dauer: Number(a.dauer || 30),
             kategorie: a.kategorie || "Privat",
             notiz: a.notiz || "",
-            erstelltAm: a.erstelltAm || jetzt,
-            aufgabeId: "",
+            erstelltAm: jetzt,
+            aufgabeId: a.id,
             altesDatum: "",
             alteBearbeitung: 0,
             aufgabeSnapshot: JSON.parse(JSON.stringify(a)),
             isDemo: Boolean(a.isDemo)
           });
           daten.aufgaben.splice(idx, 1);
-          speichereDaten();
+          speichereDaten({ skipDirty: Boolean(a.isDemo) });
           allesZeichnen();
           zeigeToast("Erledigt und im Archiv gespeichert!", { undoData: snap });
         }
@@ -4194,24 +4720,28 @@
         const eintrag = daten.archiv[index];
         let zielEditId = "";
 
+        markiereGeloescht(eintrag.id, eintrag.isDemo);
+
         if (eintrag.istLaufend) {
           const ziel = daten.aufgaben.find(x => x.id === eintrag.aufgabeId);
           if (ziel) {
             if (eintrag.altesDatum) ziel.geplantesDatum = eintrag.altesDatum;
-            if (eintrag.alteBearbeitung) ziel.letzteBearbeitung = eintrag.alteBearbeitung;
+            ziel.letzteBearbeitung = Date.now();
             zielEditId = ziel.id;
           }
           daten.archiv.splice(index, 1);
-          speichereDaten();
+          speichereDaten({ skipDirty: Boolean(eintrag.isDemo) });
           allesZeichnen();
           zeigeToast("Projekt-Eintrag aus dem Archiv zurückgenommen.", { undoData: snap, editTaskId: zielEditId });
         } else if (eintrag.aufgabeSnapshot) {
           const kopie = JSON.parse(JSON.stringify(eintrag.aufgabeSnapshot));
+          kopie.letzteBearbeitung = Date.now();
+          entferneAusGeloescht(kopie.id);
           const existiert = daten.aufgaben.some(x => x.id === kopie.id);
           if (!existiert) daten.aufgaben.push(kopie);
           zielEditId = kopie.id;
           daten.archiv.splice(index, 1);
-          speichereDaten();
+          speichereDaten({ skipDirty: Boolean(eintrag.isDemo) });
           allesZeichnen();
           zeigeToast("Aufgabe wieder zurückgeholt.", { undoData: snap, editTaskId: zielEditId });
         }
@@ -4525,9 +5055,11 @@
         };
 
         let gespeicherteId = id;
+        let warDemo = false;
         if (id) {
           const a = daten.aufgaben.find(x => x.id === id);
           if (a) {
+            warDemo = Boolean(a.isDemo);
             Object.assign(a, felder);
           }
         } else {
@@ -4539,7 +5071,7 @@
           }, felder));
         }
 
-        speichereDaten();
+        speichereDaten({ skipDirty: warDemo });
         schliesseEditModal();
         allesZeichnen();
         zeigeToast(
@@ -4559,8 +5091,9 @@
           text2: "Letzte Bestätigung: Die Aufgabe „" + a.titel + "“ wird dauerhaft entfernt.",
           onConfirm: () => {
             const snap = erstelleUndoSnapshot();
+            markiereGeloescht(a.id, a.isDemo);
             daten.aufgaben = daten.aufgaben.filter(x => x.id !== id);
-            speichereDaten();
+            speichereDaten({ skipDirty: Boolean(a.isDemo) });
             schliesseEditModal();
             allesZeichnen();
             zeigeToast("Aufgabe gelöscht.", { undoData: snap });
@@ -4609,8 +5142,9 @@
           });
         });
 
+        markiereGeloescht(a.id, a.isDemo);
         daten.aufgaben = daten.aufgaben.filter(x => x.id !== id);
-        speichereDaten();
+        speichereDaten({ skipDirty: Boolean(a.isDemo) });
         schliesseEditModal();
         allesZeichnen();
         zeigeToast("In " + zeilen.length + " einzelne Aufgaben zerlegt.", { undoData: snap });
@@ -4622,6 +5156,7 @@
           const val = feld ? parseFloat(feld.value) : 1.5;
           daten.budget[tag] = isNaN(val) || val < 0.5 ? 60 : Math.min(840, Math.round(val * 60));
         });
+        daten.budgetUpdatedAt = Date.now();
         speichereDaten();
         allesZeichnen();
         zeigeToast("Wochen-Zeitbudget gespeichert.");
@@ -4736,7 +5271,6 @@
 
         const checkTitle = a.dauerlaeufer ? "„Heute dran gearbeitet“ verbuchen" : "Als erledigt abhaken";
 
-        // Dezente Pfeile rechts nur im Tageszettel (für Desktop; auf Touch-Handys per CSS ausgeblendet)
         let desktopPfeile = "";
         if (kontext === "heute") {
           const basis = a.geplantesDatum || aktivesDatum || heuteIso;
@@ -4774,7 +5308,6 @@
 
         if (kontext !== "heute") return artikelHtml;
 
-        // Tageszettel-Karte im Wisch-Container verpacken
         const basis = a.geplantesDatum || aktivesDatum || heuteIso;
         const rechtsText = "→ Auf " + formatDatumMitTag(addDays(basis, 1));
         const istUnassign = basis <= heuteIso;
@@ -4838,7 +5371,6 @@
           .filter(a => a.dauerlaeufer && passtInLuecke(a, false, suchWorte))
           .sort((a, b) => (a.letzteBearbeitung || 0) - (b.letzteBearbeitung || 0));
 
-        // Smarter Zeitfilter-Schutz bei aktiver Wortsuche (berücksichtigt auch Termin- & Matrix-Filter)
         const zeitHinweisBox = document.getElementById("sucheZeitHinweis");
         const zeitHinweisText = document.getElementById("sucheZeitHinweisText");
         if (hatSuche && filterZeit > 0) {
@@ -4875,7 +5407,6 @@
               ? "Kein laufendes Projekt passt zu deiner Suche."
               : "Keine laufenden Projekte für diese Auswahl hinterlegt.") + "</div>";
 
-        // Optional: Erledigt-Archiv mit durchsuchen (unabhängig vom Termin-Filter)
         const archivPanel = document.getElementById("sucheArchivPanel");
         const archivTitel = document.getElementById("sucheArchivTitel");
         const archivListe = document.getElementById("sucheArchivListe");
@@ -5017,6 +5548,7 @@
         if (btnDemoRemove) btnDemoRemove.style.display = hatDemo ? "inline-block" : "none";
 
         zeichneArchivSteuerung();
+        if (typeof aktualisiereSyncUi === "function") aktualisiereSyncUi();
       }
 
       function renderLegalContent() {
@@ -5051,7 +5583,7 @@
           impressumContainer.innerHTML =
             "<h3>Angaben gemäß § 5 DDG</h3>" +
             "<p><strong>Tageszettel &amp; Eisenhower-Planer (" + escapeHTML(APP_VERSION) + ")</strong><br>" +
-            "Reizarme, 100 % lokale Offline-WebApp zur persönlichen Tages-, Wochen- und Prioritätenplanung nach dem Eisenhower-Prinzip.</p>" +
+            "Reizarme, 100 % lokale Offline-WebApp zur persönlichen Tages-, Wochen- und Prioritätenplanung nach dem Eisenhower-Prinzip – optional mit selbst gehostetem, Ende-zu-Ende-verschlüsseltem Geräte-Sync über das eigene GitHub-Konto.</p>" +
             "<p><strong>Verantwortlich &amp; Entwicklung:</strong><br>" +
             "Heiko Limbeck (Projekt: Konzept23)<br>" +
             "Lindenstraße 61<br>" +
@@ -5059,7 +5591,7 @@
             'Web: <a href="https://www.konzept23.de" target="_blank" rel="noopener noreferrer">https://www.konzept23.de</a> • ' +
             'E-Mail: <a href="mailto:info@konzept23.de">info@konzept23.de</a></p>' +
             "<h3>Haftungsausschluss</h3>" +
-            "<p>Diese Anwendung dient der persönlichen Selbstorganisation und wird unentgeltlich „wie besehen“ bereitgestellt. Für die rechtzeitige Erledigung von Terminen, Fristen sowie für die regelmäßige lokale Datensicherung (JSON-/CSV-Backup) ist ausschließlich die nutzende Person selbst verantwortlich. Eine Haftung für Datenverlust im Browser-Speicher (z. B. durch Löschen von Browserdaten oder Gerätedefekt) ist ausgeschlossen.</p>" +
+            "<p>Diese Anwendung dient der persönlichen Selbstorganisation und wird unentgeltlich „wie besehen“ bereitgestellt. Für die rechtzeitige Erledigung von Terminen, Fristen, die Verwahrung eigener Sync-Zugangsdaten/PINs sowie für die regelmäßige lokale Datensicherung (JSON-/CSV-Backup) ist ausschließlich die nutzende Person selbst verantwortlich. Eine Haftung für Datenverlust im Browser-Speicher oder in externen Nutzerkonten ist ausgeschlossen.</p>" +
             '<div class="kofi-box">' +
               "<h3>☕ Projekt freiwillig unterstützen</h3>" +
               "<p>Diese WebApp bleibt dauerhaft kostenlos, werbefrei, ohne Tracking und Open Source. Wenn dir das Werkzeug im Alltag hilft, freue ich mich über eine freiwillige Unterstützung für Entwicklung und Pflege.</p>" +
@@ -5077,16 +5609,18 @@
         if (datenschutzContainer) {
           datenschutzContainer.innerHTML =
             "<h3>1. 100 % lokale Offline-Datenhaltung (Zero-Server)</h3>" +
-            "<p>Alle eingegebenen Aufgaben, Notizen, Kategorien, Zeitbudgets und Archiv-Einträge werden ausschließlich lokal im Speicher deines eigenen Browsers (<code>localStorage</code>) abgelegt. Es gibt keine Benutzerkonten, keine Cookies, kein Tracking, keine Werbung, keine externen Webfonts und keine CDNs. Die App sendet keinerlei Nutzungs- oder Inhaltsdaten an eigene oder fremde Server.</p>" +
-            "<h3>2. Datenminimierung (Art. 5, 25 DSGVO)</h3>" +
+            "<p>Standardmäßig werden alle eingegebenen Aufgaben, Notizen, Kategorien, Zeitbudgets und Archiv-Einträge ausschließlich lokal im Speicher deines eigenen Browsers (<code>localStorage</code>) abgelegt. Es gibt keine Benutzerkonten beim Entwickler, keine Cookies, kein Tracking, keine Werbung, keine externen Webfonts und keine CDNs.</p>" +
+            "<h3>2. Optionaler verschlüsselter Geräte-Sync (eigenes GitHub-Konto)</h3>" +
+            "<p>Die Funktion „Geräte-Synchronisation“ ist standardmäßig deaktiviert und baut keinerlei Hintergrundverbindungen auf. Erst wenn du selbst aktiv dein eigenes GitHub-Token und eine eigene Sync-PIN einträgst und manuell auf „🔄 Sync“ klickst, verschlüsselt dein Browser deine Daten lokal per <strong>AES-256-GCM</strong> (Schlüsselableitung über PBKDF2-SHA256, 150.000 Iterationen) und überträgt ausschließlich den verschlüsselten Chiffretext direkt an die API deines eigenen GitHub-Kontos (<code>api.github.com</code>). Der Entwickler dieser App erhält zu keinem Zeitpunkt Zugriff auf deine Daten, dein Token oder deine PIN. Der Kamera-Zugriff beim QR-Code-Scan erfolgt rein lokal im Browser zur Erkennung des Kopplungs-Codes; es werden keine Bilder gespeichert oder versendet.</p>" +
+            "<h3>3. Datenminimierung (Art. 5, 25 DSGVO)</h3>" +
             "<p>Für die Nutzung ist keine Registrierung erforderlich. Bitte gib im Sinne der Datensparsamkeit keine unnötigen sensiblen oder personenbezogenen Daten Dritter in Aufgaben- oder Notizfelder ein.</p>" +
-            "<h3>3. Betroffenenrechte, Export &amp; zweistufiges Löschkonzept (Art. 17 DSGVO)</h3>" +
-            "<p>Da deine Daten ausschließlich auf deinem eigenen Endgerät liegen, behältst du jederzeit die vollständige Kontrolle: Du kannst alle Inhalte jederzeit einsehen, als JSON- oder CSV-Datei exportieren oder über die zweistufige Sicherheitsabfrage gezielt (einzelne Aufgaben, gewählte Archiv-Zeiträume) bzw. vollständig („Alle lokalen Daten löschen“) entfernen.</p>" +
-            "<h3>4. Hinweis zur Bereitstellung über GitHub Pages</h3>" +
-            "<p>Wird diese WebApp online über GitHub Pages aufgerufen, verarbeitet der Hoster (GitHub Inc.) beim Ausliefern der HTML-Datei technisch bedingt Server-Logdaten (z. B. IP-Adresse, Zeitpunkt, Browser-Kennung). Deine eigentlichen Aufgaben- und Planungsdaten verlassen dabei niemals dein Gerät. Bei lokaler Nutzung der gespeicherten HTML-Datei (<code>file://</code>) oder als lokale Offline-App findet keinerlei Serverkontakt statt.</p>" +
-            "<h3>5. Externe Links</h3>" +
+            "<h3>4. Betroffenenrechte, Export &amp; zweistufiges Löschkonzept (Art. 17 DSGVO)</h3>" +
+            "<p>Da deine Daten ausschließlich auf deinem eigenen Endgerät (bzw. optional verschlüsselt in deinem eigenen GitHub-Gist) liegen, behältst du jederzeit die vollständige Kontrolle: Du kannst alle Inhalte einsehen, als JSON- oder CSV-Datei exportieren oder über die zweistufige Sicherheitsabfrage gezielt bzw. vollständig entfernen.</p>" +
+            "<h3>5. Hinweis zur Bereitstellung über GitHub Pages</h3>" +
+            "<p>Wird diese WebApp online über GitHub Pages aufgerufen, verarbeitet der Hoster (GitHub Inc.) beim Ausliefern der HTML-Datei technisch bedingt Server-Logdaten (z. B. IP-Adresse, Zeitpunkt, Browser-Kennung). Deine eigentlichen Aufgaben- und Planungsdaten verlassen dabei niemals dein Gerät. Bei lokaler Nutzung der gespeicherten HTML-Datei (<code>file://</code>) oder als lokale Offline-App findet ohne aktiven Sync keinerlei Serverkontakt statt.</p>" +
+            "<h3>6. Externe Links</h3>" +
             "<p>Die App enthält ausschließlich deutlich gekennzeichnete externe Links (GitHub, konzept23.de, Ko-fi). Eine Verbindung zu diesen externen Anbietern entsteht erst, wenn du aktiv auf einen entsprechenden Link klickst.</p>" +
-            "<h3>6. Verantwortlicher</h3>" +
+            "<h3>7. Verantwortlicher</h3>" +
             "<p>Heiko Limbeck (Konzept23), Lindenstraße 61, 53945 Blankenheim, Deutschland – E-Mail: <a href=\"mailto:info@konzept23.de\">info@konzept23.de</a></p>";
         }
       }
@@ -5186,7 +5720,6 @@
           ? tagesAufgaben.map(a => baueKarte(a, "heute")).join("")
           : '<div class="leer-hinweis">Für diesen Tag ist noch nichts eingeplant. Tippe oben schnell etwas ein, importiere ein Backup unter Einstellungen oder teste den Demo-Modus.</div>';
 
-        // Einklappbare Jalousie für Heute bereits geschafft (standardmäßig zu)
         const heuteErledigt = daten.archiv.filter(e => e.datum === heuteIso);
         const geschafftBox = document.getElementById("geschafftBereich");
         if (heuteErledigt.length > 0) {
@@ -5255,6 +5788,8 @@
         // --- REITER 4: EINSTELLUNGEN ---
         if (aktiverTab === "settings") {
           zeichneEinstellungen();
+        } else if (typeof aktualisiereSyncUi === "function") {
+          aktualisiereSyncUi();
         }
       }
 
@@ -5364,9 +5899,1997 @@
           resetVisuals(s);
         }, { passive: true });
       })();
+<!-- ========================================================= -->
+<!-- ENDE BLOCK 3/4                                            -->
+<!-- ========================================================= -->
+<!-- ========================================================= -->
+<!-- START BLOCK 4/4: SYNC, KRYPTO, QR-ENGINE & INIT (v1.2.0)  -->
+<!-- ========================================================= -->
 
       // =========================================================================
-      // 12. EVENT-DELEGATION, TASTATUR-SCROLL, TAGESWECHSEL & CROSS-TAB-SYNC
+      // 12. GERÄTE-SYNC: KONFIGURATION, AES-256-GCM & GITHUB-GIST-API
+      // =========================================================================
+      let syncBusy = false;
+      let pendingPinAction = null;
+      let pendingConflictCtx = null;
+      let loadedRevisions = [];
+      let qrScanStream = null;
+      let qrScanRaf = 0;
+      let qrScanBusy = false;
+      let qrNativeDetector = null;
+      let lastQrScanTs = 0;
+      let currentPairingCode = "";
+
+      function erstelleLeereSyncConfig() {
+        return {
+          token: "",
+          gistId: "",
+          pin: "",
+          sessionOnly: false,
+          lastSyncAt: 0,
+          dirty: false,
+          lastRevisionSha: ""
+        };
+      }
+
+      function ladeSyncConfig() {
+        try {
+          const roh = localStorage.getItem(SYNC_CONFIG_KEY);
+          if (!roh) return erstelleLeereSyncConfig();
+          const parsed = JSON.parse(roh);
+          return {
+            token: String(parsed.token || "").trim(),
+            gistId: String(parsed.gistId || "").trim(),
+            pin: String(parsed.pin || ""),
+            sessionOnly: Boolean(parsed.sessionOnly),
+            lastSyncAt: Number(parsed.lastSyncAt) || 0,
+            dirty: Boolean(parsed.dirty),
+            lastRevisionSha: String(parsed.lastRevisionSha || "")
+          };
+        } catch (e) {
+          return erstelleLeereSyncConfig();
+        }
+      }
+
+      let syncConfig = ladeSyncConfig();
+
+      function speichereSyncConfig() {
+        try {
+          const toStore = {
+            token: syncConfig.token,
+            gistId: syncConfig.gistId,
+            pin: syncConfig.sessionOnly ? "" : syncConfig.pin,
+            sessionOnly: Boolean(syncConfig.sessionOnly),
+            lastSyncAt: Number(syncConfig.lastSyncAt) || 0,
+            dirty: Boolean(syncConfig.dirty),
+            lastRevisionSha: syncConfig.lastRevisionSha || ""
+          };
+          localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(toStore));
+        } catch (e) {}
+      }
+
+      function istSyncAktiv() {
+        return Boolean(syncConfig && syncConfig.token);
+      }
+
+      function holeAktiveSyncPin() {
+        if (!syncConfig.sessionOnly && syncConfig.pin) return syncConfig.pin;
+        try {
+          const sessPin = sessionStorage.getItem(SYNC_SESSION_PIN_KEY);
+          if (sessPin) return sessPin;
+        } catch (e) {}
+        return "";
+      }
+
+      function speichereSessionPin(pin) {
+        try {
+          if (pin) sessionStorage.setItem(SYNC_SESSION_PIN_KEY, pin);
+          else sessionStorage.removeItem(SYNC_SESSION_PIN_KEY);
+        } catch (e) {}
+      }
+
+      function markSyncDirty() {
+        if (!istSyncAktiv()) return;
+        syncConfig.dirty = true;
+        speichereSyncConfig();
+        aktualisiereHeaderSyncButton();
+      }
+
+      function setSyncBusy(aktiv) {
+        syncBusy = Boolean(aktiv);
+        const hdrBtn = document.getElementById("headerSyncBtn");
+        const setBtn = document.getElementById("btnSyncNowSettings");
+        const saveBtn = document.getElementById("btnSyncSaveSetup");
+        if (hdrBtn) {
+          hdrBtn.classList.toggle("is-syncing", syncBusy);
+          hdrBtn.disabled = syncBusy;
+        }
+        if (setBtn) {
+          setBtn.disabled = syncBusy;
+          setBtn.textContent = syncBusy ? "🔄 Synchronisiere..." : "🔄 Jetzt zusammenführen (Sync)";
+        }
+        if (saveBtn) saveBtn.disabled = syncBusy;
+      }
+
+      function aktualisiereHeaderSyncButton() {
+        const hdrBtn = document.getElementById("headerSyncBtn");
+        if (!hdrBtn) return;
+        const aktiv = istSyncAktiv();
+        hdrBtn.style.display = aktiv ? "inline-flex" : "none";
+        hdrBtn.classList.toggle("has-changes", aktiv && Boolean(syncConfig.dirty));
+        if (aktiv) {
+          hdrBtn.title = syncConfig.dirty
+            ? "Lokale Änderungen vorhanden – tippen zum Synchronisieren"
+            : (syncConfig.lastSyncAt
+                ? "Zuletzt synchronisiert: " + formatZeitstempel(syncConfig.lastSyncAt)
+                : "Mit GitHub-Gist synchronisieren");
+        }
+      }
+
+      function fuelleSyncFormularFelder(erzwingen) {
+        const tokEl = document.getElementById("syncTokenInput");
+        const gistEl = document.getElementById("syncGistIdInput");
+        const pinEl = document.getElementById("syncPinInput");
+        const sessEl = document.getElementById("syncSessionOnly");
+        if (!tokEl || !gistEl || !pinEl || !sessEl) return;
+
+        if (erzwingen || document.activeElement !== tokEl) tokEl.value = syncConfig.token || "";
+        if (erzwingen || document.activeElement !== gistEl) gistEl.value = syncConfig.gistId || "";
+        if (erzwingen || document.activeElement !== pinEl) pinEl.value = holeAktiveSyncPin();
+        if (erzwingen || document.activeElement !== sessEl) sessEl.checked = Boolean(syncConfig.sessionOnly);
+      }
+
+      function aktualisiereSyncUi(erzwingeFelder) {
+        aktualisiereHeaderSyncButton();
+        fuelleSyncFormularFelder(Boolean(erzwingeFelder));
+
+        const subEl = document.getElementById("syncJalousieSub");
+        const cardEl = document.getElementById("syncStatusCard");
+        const kopfEl = document.getElementById("syncStatusKopf");
+        const metaEl = document.getElementById("syncStatusMeta");
+        const quickBar = document.getElementById("syncActiveQuickBar");
+        const advArea = document.getElementById("syncAdvancedArea");
+
+        if (!cardEl || !kopfEl || !metaEl) return;
+
+        if (!istSyncAktiv()) {
+          cardEl.classList.remove("sync-aktiv", "sync-warn");
+          if (subEl) subEl.textContent = "Inaktiv – App arbeitet zu 100 % lokal offline ohne Netzwerkzugriff";
+          kopfEl.textContent = "Status: Nicht eingerichtet (100 % lokal)";
+          metaEl.textContent = "Keine Zugangsdaten gespeichert. Erst nach Einrichtung wird auf Knopfdruck synchronisiert.";
+          if (quickBar) quickBar.style.display = "none";
+          if (advArea) advArea.style.display = "none";
+          return;
+        }
+
+        const hatPin = Boolean(holeAktiveSyncPin());
+        cardEl.classList.toggle("sync-aktiv", hatPin && !syncConfig.dirty);
+        cardEl.classList.toggle("sync-warn", !hatPin || Boolean(syncConfig.dirty));
+
+        const zeitInfo = syncConfig.lastSyncAt
+          ? "Zuletzt synchronisiert: " + formatZeitstempel(syncConfig.lastSyncAt)
+          : "Noch nicht synchronisiert";
+        const gistInfo = syncConfig.gistId ? "Gist-ID: " + syncConfig.gistId : "Gist-ID wird beim ersten Sync erstellt";
+
+        if (subEl) {
+          subEl.textContent = syncConfig.dirty
+            ? "Aktiv · Lokale Änderungen noch nicht abgeglichen"
+            : "Aktiv · " + zeitInfo;
+        }
+
+        if (!hatPin) {
+          kopfEl.textContent = "Status: Verbunden (Sync-PIN für diese Sitzung noch eingeben)";
+        } else if (syncConfig.dirty) {
+          kopfEl.textContent = "Status: Verbunden · Lokale Änderungen warten auf Sync";
+        } else {
+          kopfEl.textContent = "Status: Verbunden & aktuell (AES-256-GCM verschlüsselt)";
+        }
+
+        metaEl.textContent = zeitInfo + " · " + gistInfo + (syncConfig.sessionOnly ? " · Sitzungs-PIN aktiv" : "");
+        if (quickBar) quickBar.style.display = "block";
+        if (advArea) advArea.style.display = syncConfig.gistId ? "block" : "none";
+      }
+
+      // --- WEB CRYPTO: AES-256-GCM + PBKDF2-SHA256 (150.000 ITERATIONEN) ---
+      function bytesToBase64(bytes) {
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function base64ToBytes(b64) {
+        const bin = atob(String(b64 || "").trim());
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      function pruefeWebCrypto() {
+        if (!window.crypto || !window.crypto.subtle) {
+          showNoticeModal(
+            "Verschlüsselung hier nicht verfügbar",
+            "Dein Browser stellt die sichere Web-Crypto-API (AES-256-GCM) unter dieser Adresse nicht bereit (häufig beim direkten Öffnen über file:// oder ungesichertes http://).\n\nFür den verschlüsselten Sync rufe die App bitte über HTTPS (z. B. GitHub Pages) oder localhost auf. Unverschlüsselte Übertragungen werden bewusst blockiert."
+          );
+          return false;
+        }
+        return true;
+      }
+
+      async function leiteAesSchluesselAb(pin, saltBytes, iterations) {
+        const enc = new TextEncoder();
+        const keyMaterial = await window.crypto.subtle.importKey(
+          "raw",
+          enc.encode(String(pin)),
+          { name: "PBKDF2" },
+          false,
+          ["deriveKey"]
+        );
+        return window.crypto.subtle.deriveKey(
+          {
+            name: "PBKDF2",
+            salt: saltBytes,
+            iterations: iterations || PBKDF2_ITERATIONS,
+            hash: "SHA-256"
+          },
+          keyMaterial,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["encrypt", "decrypt"]
+        );
+      }
+
+      async function verschluessleSyncDaten(payloadObj, pin) {
+        const salt = window.crypto.getRandomValues(new Uint8Array(16));
+        const iv = window.crypto.getRandomValues(new Uint8Array(12));
+        const key = await leiteAesSchluesselAb(pin, salt, PBKDF2_ITERATIONS);
+        const plainBytes = new TextEncoder().encode(JSON.stringify(payloadObj));
+        const cipherBuf = await window.crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, plainBytes);
+        return JSON.stringify({
+          format: "tagesplaner-sync-v1",
+          app: "Tageszettel & Eisenhower-Planer",
+          version: APP_VERSION,
+          alg: "AES-256-GCM",
+          kdf: "PBKDF2-SHA256",
+          iter: PBKDF2_ITERATIONS,
+          updatedAt: Date.now(),
+          salt: bytesToBase64(salt),
+          iv: bytesToBase64(iv),
+          ct: bytesToBase64(new Uint8Array(cipherBuf))
+        }, null, 2);
+      }
+
+      async function entschluessleSyncDaten(envelopeText, pin) {
+        let env;
+        try {
+          env = JSON.parse(String(envelopeText || ""));
+        } catch (e) {
+          throw new Error("Die Datei im GitHub-Gist hat kein gültiges Sync-Format.");
+        }
+        if (!env || !env.salt || !env.iv || !env.ct) {
+          throw new Error("Der GitHub-Gist enthält keine verschlüsselten Tagesplaner-Daten.");
+        }
+        try {
+          const salt = base64ToBytes(env.salt);
+          const iv = base64ToBytes(env.iv);
+          const ct = base64ToBytes(env.ct);
+          const iter = Number(env.iter) >= 100000 ? Number(env.iter) : PBKDF2_ITERATIONS;
+          const key = await leiteAesSchluesselAb(pin, salt, iter);
+          const plainBuf = await window.crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, key, ct);
+          const decoded = new TextDecoder().decode(plainBuf);
+          return JSON.parse(decoded);
+        } catch (err) {
+          throw new Error("Entschlüsselung fehlgeschlagen – bitte prüfe deine Sync-PIN (oder ob Daten beschädigt wurden).");
+        }
+      }
+
+      // --- GITHUB GIST API ---
+      function githubHeaders(token) {
+        return {
+          "Authorization": "Bearer " + token,
+          "Accept": "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28"
+        };
+      }
+
+      function uebersetzeGithubFehler(status) {
+        if (status === 401) return "GitHub hat das Token abgelehnt (401). Bitte prüfe, ob das Token korrekt kopiert und noch gültig ist.";
+        if (status === 403) return "Keine Berechtigung bei GitHub (403). Wurde beim Erstellen des Classic-Tokens der Haken bei „gist“ gesetzt?";
+        if (status === 404) return "Der angegebene GitHub-Gist wurde nicht gefunden (404). Prüfe die Gist-ID oder lasse das Feld für einen neuen Gist leer.";
+        if (status === 422) return "GitHub konnte die Anfrage nicht verarbeiten (422).";
+        return "GitHub-API-Fehler (HTTP " + status + ").";
+      }
+
+      async function githubCreateGist(token, encryptedContent) {
+        const res = await fetch("https://api.github.com/gists", {
+          method: "POST",
+          cache: "no-store",
+          headers: Object.assign({ "Content-Type": "application/json" }, githubHeaders(token)),
+          body: JSON.stringify({
+            description: "Tageszettel & Eisenhower-Planer (AES-256-GCM verschlüsselter Sync)",
+            public: false,
+            files: {
+              [SYNC_GIST_FILENAME]: { content: encryptedContent }
+            }
+          })
+        });
+        if (!res.ok) throw new Error(uebersetzeGithubFehler(res.status));
+        return res.json();
+      }
+
+      async function githubFetchGist(token, gistId, revisionSha) {
+        const url = revisionSha
+          ? "https://api.github.com/gists/" + encodeURIComponent(gistId) + "/" + encodeURIComponent(revisionSha)
+          : "https://api.github.com/gists/" + encodeURIComponent(gistId);
+        const res = await fetch(url, {
+          method: "GET",
+          cache: "no-store",
+          headers: githubHeaders(token)
+        });
+        if (!res.ok) throw new Error(uebersetzeGithubFehler(res.status));
+        const gist = await res.json();
+        const fileObj = (gist.files && gist.files[SYNC_GIST_FILENAME])
+          || (gist.files && gist.files[Object.keys(gist.files)[0]]);
+        if (!fileObj) return { gist: gist, content: "" };
+
+        if (fileObj.truncated && fileObj.raw_url) {
+          const rawRes = await fetch(fileObj.raw_url, {
+            method: "GET",
+            cache: "no-store",
+            headers: { "Authorization": "Bearer " + token }
+          });
+          if (!rawRes.ok) throw new Error("Große Gist-Datei konnte nicht vollständig geladen werden.");
+          return { gist: gist, content: await rawRes.text() };
+        }
+        return { gist: gist, content: String(fileObj.content || "") };
+      }
+
+      async function githubUpdateGist(token, gistId, encryptedContent) {
+        const res = await fetch("https://api.github.com/gists/" + encodeURIComponent(gistId), {
+          method: "PATCH",
+          cache: "no-store",
+          headers: Object.assign({ "Content-Type": "application/json" }, githubHeaders(token)),
+          body: JSON.stringify({
+            files: {
+              [SYNC_GIST_FILENAME]: { content: encryptedContent }
+            }
+          })
+        });
+        if (!res.ok) throw new Error(uebersetzeGithubFehler(res.status));
+        return res.json();
+      }
+
+      async function githubFetchCommits(token, gistId) {
+        const res = await fetch("https://api.github.com/gists/" + encodeURIComponent(gistId) + "/commits?per_page=20", {
+          method: "GET",
+          cache: "no-store",
+          headers: githubHeaders(token)
+        });
+        if (!res.ok) throw new Error(uebersetzeGithubFehler(res.status));
+        return res.json();
+      }
+
+      // =========================================================================
+      // 13. MERGE-ENGINE, ANKI-RICHTUNGSWAHL, MASSENLÖSCH-BREMSE & ZEITMASCHINE
+      // =========================================================================
+      function baueSyncPayloadAusDaten(stateObj) {
+        const sauber = sanitizeAndMergeState(stateObj);
+        return {
+          schema: "tagesplaner-payload-v1",
+          version: APP_VERSION,
+          kategorien: [...sauber.kategorien],
+          budget: Object.assign({}, sauber.budget),
+          budgetUpdatedAt: Number(sauber.budgetUpdatedAt) || 0,
+          aufgaben: sauber.aufgaben.filter(a => !a.isDemo),
+          archiv: sauber.archiv.filter(e => !e.isDemo),
+          exportedDays: [...sauber.exportedDays],
+          deletedIds: bereinigeAlteGrabsteine(sauber.deletedIds)
+        };
+      }
+
+      function uebernehmeSyncPayloadLokal(payloadObj) {
+        const sauberRemote = sanitizeAndMergeState(payloadObj);
+        const lokaleDemoAufgaben = (daten.aufgaben || []).filter(a => a.isDemo);
+        const lokalesDemoArchiv = (daten.archiv || []).filter(e => e.isDemo);
+        const lokalesTheme = daten.theme || "light";
+
+        daten = {
+          version: APP_VERSION,
+          migratedV100: true,
+          theme: lokalesTheme,
+          kategorien: sauberRemote.kategorien,
+          budget: sauberRemote.budget,
+          budgetUpdatedAt: sauberRemote.budgetUpdatedAt,
+          aufgaben: sauberRemote.aufgaben.filter(a => !a.isDemo).concat(lokaleDemoAufgaben),
+          archiv: sauberRemote.archiv.filter(e => !e.isDemo).concat(lokalesDemoArchiv),
+          exportedDays: sauberRemote.exportedDays,
+          deletedIds: sauberRemote.deletedIds
+        };
+        speichereDaten({ skipDirty: true });
+      }
+
+      function mergeSyncPayloads(localRaw, remoteRaw) {
+        const loc = baueSyncPayloadAusDaten(localRaw);
+        const rem = baueSyncPayloadAusDaten(remoteRaw);
+
+        // 1. Grabsteine (deletedIds) vereinigen (jeweils neuerer Zeitstempel gewinnt)
+        const mergedDeleted = {};
+        const allDelKeys = new Set(Object.keys(loc.deletedIds).concat(Object.keys(rem.deletedIds)));
+        allDelKeys.forEach(id => {
+          const t1 = Number(loc.deletedIds[id]) || 0;
+          const t2 = Number(rem.deletedIds[id]) || 0;
+          mergedDeleted[id] = Math.max(t1, t2);
+        });
+        const cleanDeleted = bereinigeAlteGrabsteine(mergedDeleted);
+
+        // 2. Archiv vereinigen
+        const archivMap = new Map();
+        const fuegeArchivEin = (e) => {
+          const delTs = Number(cleanDeleted[e.id]) || 0;
+          const eTs = Number(e.erstelltAm) || 0;
+          if (delTs > 0 && delTs >= eTs) return;
+          if (!archivMap.has(e.id)) {
+            archivMap.set(e.id, e);
+          } else {
+            const alt = archivMap.get(e.id);
+            if ((Number(e.erstelltAm) || 0) > (Number(alt.erstelltAm) || 0)) {
+              archivMap.set(e.id, e);
+            }
+          }
+        };
+        rem.archiv.forEach(fuegeArchivEin);
+        loc.archiv.forEach(fuegeArchivEin);
+
+        const mergedArchiv = Array.from(archivMap.values()).sort((a, b) => {
+          const cmpD = String(b.datum || "").localeCompare(String(a.datum || ""));
+          if (cmpD !== 0) return cmpD;
+          const cmpZ = String(b.zeit || "").localeCompare(String(a.zeit || ""));
+          if (cmpZ !== 0) return cmpZ;
+          return (Number(b.erstelltAm) || 0) - (Number(a.erstelltAm) || 0);
+        });
+
+        // Abgehakte endliche Aufgaben erkennen (über aufgabeId oder aufgabeSnapshot.id)
+        const erledigtMap = new Map();
+        mergedArchiv.forEach(e => {
+          if (e.istLaufend) return;
+          const tid = e.aufgabeId || (e.aufgabeSnapshot && e.aufgabeSnapshot.id) || "";
+          if (!tid) return;
+          const ts = Number(e.erstelltAm) || 0;
+          if (!erledigtMap.has(tid) || ts > erledigtMap.get(tid)) {
+            erledigtMap.set(tid, ts);
+          }
+        });
+
+        // 3. Offene Aufgaben vereinigen (neueste letzteBearbeitung gewinnt)
+        const aufgabenMap = new Map();
+        const fuegeAufgabeEin = (a) => {
+          if (!aufgabenMap.has(a.id)) {
+            aufgabenMap.set(a.id, a);
+          } else {
+            const alt = aufgabenMap.get(a.id);
+            const tsNeu = Number(a.letzteBearbeitung || a.erstelltAm) || 0;
+            const tsAlt = Number(alt.letzteBearbeitung || alt.erstelltAm) || 0;
+            if (tsNeu >= tsAlt) aufgabenMap.set(a.id, a);
+          }
+        };
+        rem.aufgaben.forEach(fuegeAufgabeEin);
+        loc.aufgaben.forEach(fuegeAufgabeEin);
+
+        const mergedAufgaben = [];
+        aufgabenMap.forEach(a => {
+          const aTs = Number(a.letzteBearbeitung || a.erstelltAm) || 0;
+          const delTs = Number(cleanDeleted[a.id]) || 0;
+          if (delTs > 0 && delTs >= aTs) return;
+          const doneTs = erledigtMap.get(a.id) || 0;
+          if (doneTs > 0 && doneTs >= aTs) return;
+          mergedAufgaben.push(a);
+        });
+
+        // 4. Kategorien (Safe-Join), Export-Tage & Budget
+        const katSet = [];
+        loc.kategorien.concat(rem.kategorien).forEach(k => {
+          if (k && !katSet.includes(k)) katSet.push(k);
+        });
+        const mergedExported = Array.from(new Set(loc.exportedDays.concat(rem.exportedDays))).sort();
+
+        const locBudTs = Number(loc.budgetUpdatedAt) || 0;
+        const remBudTs = Number(rem.budgetUpdatedAt) || 0;
+        const locIstLeer = loc.aufgaben.length === 0 && loc.archiv.length === 0 && locBudTs === 0;
+        const nimmRemoteBudget = (remBudTs > locBudTs) || (locIstLeer && (rem.aufgaben.length > 0 || rem.archiv.length > 0));
+
+        return {
+          schema: "tagesplaner-payload-v1",
+          version: APP_VERSION,
+          kategorien: katSet.length > 0 ? katSet : [...DEFAULT_KATEGORIEN],
+          budget: Object.assign({}, nimmRemoteBudget ? rem.budget : loc.budget),
+          budgetUpdatedAt: Math.max(locBudTs, remBudTs),
+          aufgaben: mergedAufgaben,
+          archiv: mergedArchiv,
+          exportedDays: mergedExported,
+          deletedIds: cleanDeleted
+        };
+      }
+
+      // --- PIN-DIALOG (BEI SITZUNGS-MODUS ODER NACH QR-SCAN) ---
+      function oeffneSyncPinModal(hinweisText, onPinReady) {
+        pendingPinAction = onPinReady;
+        document.getElementById("syncPinModalText").textContent =
+          hinweisText || "Bitte gib deine Sync-PIN zum Ver- und Entschlüsseln ein.";
+        const input = document.getElementById("syncPinModalInput");
+        input.value = "";
+        input.type = "password";
+        document.getElementById("syncPinModal").classList.add("offen");
+        setTimeout(() => input.focus(), 40);
+      }
+
+      function schliesseSyncPinModal() {
+        document.getElementById("syncPinModal").classList.remove("offen");
+        pendingPinAction = null;
+      }
+
+      function bestaetigeSyncPinModal() {
+        const pin = document.getElementById("syncPinModalInput").value;
+        if (!pin || pin.length < 4) {
+          zeigeToast("Bitte gib deine Sync-PIN ein (mind. 4 Zeichen).");
+          return;
+        }
+        const cb = pendingPinAction;
+        schliesseSyncPinModal();
+        if (syncConfig.sessionOnly) {
+          speichereSessionPin(pin);
+        } else {
+          syncConfig.pin = pin;
+          speichereSyncConfig();
+        }
+        aktualisiereSyncUi(true);
+        if (typeof cb === "function") cb(pin);
+      }
+
+      function mitSyncPinAusfuehren(aktion) {
+        if (!pruefeWebCrypto()) return;
+        if (!istSyncAktiv()) {
+          wechsleTab("settings");
+          const acc = document.getElementById("acc-sync");
+          if (acc) acc.open = true;
+          zeigeToast("Bitte richte zuerst den GitHub-Sync in den Einstellungen ein.");
+          return;
+        }
+        const pin = holeAktiveSyncPin();
+        if (pin) {
+          aktion(pin);
+        } else {
+          oeffneSyncPinModal("Für diese Sitzung ist deine Sync-PIN noch nicht eingegeben.", aktion);
+        }
+      }
+
+      // --- MASSENLÖSCH-BREMSE (MODAL 7) ---
+      function oeffneKonfliktModal(ctx) {
+        pendingConflictCtx = ctx;
+        const locCount = ctx.localPayload.aufgaben.length;
+        const remCount = ctx.remotePayload.aufgaben.length;
+        const merCount = ctx.mergedPayload.aufgaben.length;
+
+        document.getElementById("conflictText").textContent =
+          "Beim normalen Zusammenführen würden plötzlich deutlich weniger offene Aufgaben übrig bleiben (" +
+          merCount + " statt " + Math.max(locCount, remCount) + ").\n\n" +
+          "Zur Sicherheit wurde der Sync gestoppt. Wähle wie bei Anki, welcher Stand gelten soll:";
+        document.getElementById("conflictLocalStat").textContent =
+          "Dieses Gerät:\n• " + locCount + " offene Aufgabe(n)\n• " + ctx.localPayload.archiv.length + " Archiv-Einträge";
+        document.getElementById("conflictCloudStat").textContent =
+          "GitHub-Cloud:\n• " + remCount + " offene Aufgabe(n)\n• " + ctx.remotePayload.archiv.length + " Archiv-Einträge";
+
+        document.getElementById("syncConflictModal").classList.add("offen");
+      }
+
+      function schliesseKonfliktModal() {
+        document.getElementById("syncConflictModal").classList.remove("offen");
+        pendingConflictCtx = null;
+      }
+
+      async function verarbeiteKonfliktWahl(choice) {
+        const ctx = pendingConflictCtx;
+        schliesseKonfliktModal();
+        if (!ctx || choice === "cancel") {
+          zeigeToast("Sync abgebrochen – nichts wurde verändert.");
+          return;
+        }
+
+        const snap = erstelleUndoSnapshot();
+        setSyncBusy(true);
+        try {
+          if (choice === "download") {
+            uebernehmeSyncPayloadLokal(ctx.remotePayload);
+            syncConfig.lastSyncAt = Date.now();
+            syncConfig.dirty = false;
+            speichereSyncConfig();
+            allesZeichnen();
+            zeigeToast("Cloud-Stand 1:1 auf dieses Gerät übernommen.", { undoData: snap });
+          } else if (choice === "upload") {
+            const encrypted = await verschluessleSyncDaten(ctx.localPayload, ctx.pin);
+            const updated = await githubUpdateGist(syncConfig.token, syncConfig.gistId, encrypted);
+            syncConfig.lastSyncAt = Date.now();
+            syncConfig.dirty = false;
+            syncConfig.lastRevisionSha = (updated && updated.history && updated.history[0]) ? updated.history[0].version : "";
+            speichereSyncConfig();
+            allesZeichnen();
+            zeigeToast("Lokaler Stand 1:1 in die Cloud hochgeladen.");
+          } else if (choice === "merge") {
+            const encrypted = await verschluessleSyncDaten(ctx.mergedPayload, ctx.pin);
+            const updated = await githubUpdateGist(syncConfig.token, syncConfig.gistId, encrypted);
+            uebernehmeSyncPayloadLokal(ctx.mergedPayload);
+            syncConfig.lastSyncAt = Date.now();
+            syncConfig.dirty = false;
+            syncConfig.lastRevisionSha = (updated && updated.history && updated.history[0]) ? updated.history[0].version : "";
+            speichereSyncConfig();
+            allesZeichnen();
+            zeigeToast("Stände regulär zusammengeführt & synchronisiert.", { undoData: snap });
+          }
+        } catch (err) {
+          showNoticeModal("Sync fehlgeschlagen", err && err.message ? err.message : "Unbekannter Fehler.");
+        } finally {
+          setSyncBusy(false);
+          aktualisiereSyncUi();
+        }
+      }
+
+      // --- REGULÄRER 1-KLICK-SYNC (ZUSAMMENFÜHREN) ---
+      async function fuehreRegulaerenSyncAus(pin) {
+        if (syncBusy) return;
+        if (!navigator.onLine) {
+          showNoticeModal("Offline-Modus", "Du bist aktuell offline. Deine Aufgaben sind sicher lokal gespeichert – tippe einfach auf „🔄 Sync“, sobald wieder eine Verbindung besteht.");
+          return;
+        }
+
+        setSyncBusy(true);
+        try {
+          const localPayload = baueSyncPayloadAusDaten(daten);
+
+          // Fall A: Erstgerät legt noch keinen Gist an -> neuen privaten Gist erstellen
+          if (!syncConfig.gistId) {
+            const encrypted = await verschluessleSyncDaten(localPayload, pin);
+            const created = await githubCreateGist(syncConfig.token, encrypted);
+            syncConfig.gistId = created.id;
+            syncConfig.lastSyncAt = Date.now();
+            syncConfig.dirty = false;
+            syncConfig.lastRevisionSha = (created.history && created.history[0]) ? created.history[0].version : "";
+            speichereSyncConfig();
+            allesZeichnen();
+            aktualisiereSyncUi(true);
+            zeigeToast("Privater GitHub-Gist erstellt & verschlüsselt synchronisiert!");
+            return;
+          }
+
+          // Fall B: Bestehenden Gist laden, entschlüsseln und sauber mergen
+          const fetched = await githubFetchGist(syncConfig.token, syncConfig.gistId);
+          if (!fetched.content || !fetched.content.trim()) {
+            const encrypted = await verschluessleSyncDaten(localPayload, pin);
+            await githubUpdateGist(syncConfig.token, syncConfig.gistId, encrypted);
+            syncConfig.lastSyncAt = Date.now();
+            syncConfig.dirty = false;
+            speichereSyncConfig();
+            allesZeichnen();
+            zeigeToast("Leeren Gist initial verschlüsselt befüllt.");
+            return;
+          }
+
+          const remotePayload = await entschluessleSyncDaten(fetched.content, pin);
+          const mergedPayload = mergeSyncPayloads(localPayload, remotePayload);
+
+          // Massenlösch-Bremse prüfen (> 50 % Verlust bei mind. 4 Aufgaben)
+          const locN = localPayload.aufgaben.length;
+          const remN = remotePayload.aufgaben.length;
+          const merN = mergedPayload.aufgaben.length;
+          const drohtMassenloeschung =
+            (locN >= 4 && merN < locN * 0.5) ||
+            (remN >= 4 && merN < remN * 0.5);
+
+          if (drohtMassenloeschung) {
+            setSyncBusy(false);
+            oeffneKonfliktModal({
+              pin: pin,
+              localPayload: localPayload,
+              remotePayload: remotePayload,
+              mergedPayload: mergedPayload
+            });
+            return;
+          }
+
+          const snap = erstelleUndoSnapshot();
+          const encrypted = await verschluessleSyncDaten(mergedPayload, pin);
+          const updated = await githubUpdateGist(syncConfig.token, syncConfig.gistId, encrypted);
+
+          uebernehmeSyncPayloadLokal(mergedPayload);
+          syncConfig.lastSyncAt = Date.now();
+          syncConfig.dirty = false;
+          syncConfig.lastRevisionSha = (updated && updated.history && updated.history[0]) ? updated.history[0].version : "";
+          speichereSyncConfig();
+          allesZeichnen();
+          zeigeToast(
+            "Synchronisiert (" + mergedPayload.aufgaben.length + " offen · " + mergedPayload.archiv.length + " im Archiv).",
+            { undoData: snap }
+          );
+        } catch (err) {
+          const msg = err && err.message ? err.message : "Verbindung zu GitHub fehlgeschlagen.";
+          showNoticeModal("Synchronisation fehlgeschlagen", msg);
+        } finally {
+          setSyncBusy(false);
+          aktualisiereSyncUi();
+        }
+      }
+
+      // --- SETUP SPEICHERN & STARTEN ---
+      function syncSpeichernUndStarten() {
+        if (!pruefeWebCrypto()) return;
+        const token = document.getElementById("syncTokenInput").value.trim();
+        const gistId = document.getElementById("syncGistIdInput").value.trim();
+        const pin = document.getElementById("syncPinInput").value;
+        const sessionOnly = document.getElementById("syncSessionOnly").checked;
+
+        if (!token) {
+          showNoticeModal("GitHub-Token fehlt", "Bitte trage dein persönliches GitHub-Token (mit Scope „gist“) ein.");
+          return;
+        }
+        if (!pin || pin.length < 4) {
+          showNoticeModal("Sync-PIN zu kurz", "Bitte wähle eine Sync-PIN bzw. Passphrase (empfohlen mindestens 6 Zeichen; Minimum 4 Zeichen) zur lokalen Verschlüsselung.");
+          return;
+        }
+
+        syncConfig.token = token;
+        syncConfig.gistId = gistId;
+        syncConfig.sessionOnly = sessionOnly;
+        if (sessionOnly) {
+          syncConfig.pin = "";
+          speichereSessionPin(pin);
+        } else {
+          syncConfig.pin = pin;
+          speichereSessionPin("");
+        }
+        speichereSyncConfig();
+        aktualisiereSyncUi(true);
+        fuehreRegulaerenSyncAus(pin);
+      }
+
+      // --- ANKI-RICHTUNGSWAHL: CLOUD -> GERÄT / GERÄT -> CLOUD ---
+      function frageSyncForceDownload() {
+        mitSyncPinAusfuehren((pin) => {
+          promptDoubleConfirmation({
+            actionLabel: "Cloud-Stand laden",
+            title1: "1. Richtungswahl: Cloud → Dieses Gerät",
+            text1: "Der verschlüsselte Stand aus deinem GitHub-Gist wird 1:1 heruntergeladen und ersetzt alle lokalen offenen Aufgaben und Archive auf diesem Gerät (Demo-Daten und Hell-/Dunkel-Modus bleiben erhalten).",
+            text2: "Letzte Bestätigung: Lokalen Stand verwerfen und 1:1 durch den GitHub-Cloud-Stand ersetzen?",
+            onConfirm: async () => {
+              setSyncBusy(true);
+              try {
+                const fetched = await githubFetchGist(syncConfig.token, syncConfig.gistId);
+                const remotePayload = await entschluessleSyncDaten(fetched.content, pin);
+                const snap = erstelleUndoSnapshot();
+                uebernehmeSyncPayloadLokal(remotePayload);
+                syncConfig.lastSyncAt = Date.now();
+                syncConfig.dirty = false;
+                speichereSyncConfig();
+                allesZeichnen();
+                zeigeToast("Cloud-Stand 1:1 auf dieses Gerät geladen.", { undoData: snap });
+              } catch (err) {
+                showNoticeModal("Download fehlgeschlagen", err && err.message ? err.message : "Fehler beim Laden.");
+              } finally {
+                setSyncBusy(false);
+                aktualisiereSyncUi();
+              }
+            }
+          });
+        });
+      }
+
+      function frageSyncForceUpload() {
+        mitSyncPinAusfuehren((pin) => {
+          promptDoubleConfirmation({
+            actionLabel: "Gerät hochladen",
+            title1: "1. Richtungswahl: Dieses Gerät → Cloud",
+            text1: "Dein aktueller lokaler Stand (" + daten.aufgaben.filter(a => !a.isDemo).length + " offene Aufgaben) wird verschlüsselt in deinen GitHub-Gist hochgeladen und ersetzt den bisherigen Cloud-Stand (alte Stände bleiben in der Gist-Zeitmaschine erhalten).",
+            text2: "Letzte Bestätigung: GitHub-Cloud-Stand jetzt 1:1 durch dieses Gerät überschreiben?",
+            onConfirm: async () => {
+              setSyncBusy(true);
+              try {
+                const localPayload = baueSyncPayloadAusDaten(daten);
+                const encrypted = await verschluessleSyncDaten(localPayload, pin);
+                const updated = await githubUpdateGist(syncConfig.token, syncConfig.gistId, encrypted);
+                syncConfig.lastSyncAt = Date.now();
+                syncConfig.dirty = false;
+                syncConfig.lastRevisionSha = (updated && updated.history && updated.history[0]) ? updated.history[0].version : "";
+                speichereSyncConfig();
+                allesZeichnen();
+                zeigeToast("Lokaler Stand 1:1 in den GitHub-Gist hochgeladen.");
+              } catch (err) {
+                showNoticeModal("Upload fehlgeschlagen", err && err.message ? err.message : "Fehler beim Hochladen.");
+              } finally {
+                setSyncBusy(false);
+                aktualisiereSyncUi();
+              }
+            }
+          });
+        });
+      }
+
+      // --- GIST-ZEITMASCHINE (REVISIONEN LADEN & WIEDERHERSTELLEN) ---
+      async function ladeSyncHistorie() {
+        if (!istSyncAktiv() || !syncConfig.gistId) {
+          zeigeToast("Es ist noch kein GitHub-Gist verbunden.");
+          return;
+        }
+        const btn = document.getElementById("btnSyncLoadHistory");
+        const box = document.getElementById("syncHistoryContainer");
+        if (btn) btn.disabled = true;
+        if (box) box.innerHTML = '<div class="leer-hinweis">Lade gespeicherte Versionen von GitHub...</div>';
+
+        try {
+          const commits = await githubFetchCommits(syncConfig.token, syncConfig.gistId);
+          loadedRevisions = Array.isArray(commits) ? commits : [];
+          if (loadedRevisions.length === 0) {
+            box.innerHTML = '<div class="leer-hinweis">Noch keine früheren Versionen im Gist vorhanden.</div>';
+            return;
+          }
+          box.innerHTML = loadedRevisions.map((c, idx) => {
+            const datumStr = formatZeitstempel(c.committed_at);
+            const kurzSha = String(c.version || "").slice(0, 7);
+            const tag = idx === 0 ? " (Aktuellster Stand)" : "";
+            return (
+              '<div class="sync-history-item">' +
+                '<div>' +
+                  '<div class="sync-history-meta">🕰️ ' + escapeHTML(datumStr) + escapeHTML(tag) + "</div>" +
+                  '<div class="sync-history-sub">Version #' + escapeHTML(kurzSha) + "</div>" +
+                "</div>" +
+                '<button type="button" class="btn-small btn-primary" data-action="sync-restore-revision" data-sha="' + escapeHTML(c.version) + '" data-label="' + escapeHTML(datumStr) + '">Wiederherstellen</button>' +
+              "</div>"
+            );
+          }).join("");
+        } catch (err) {
+          box.innerHTML = '<div class="leer-hinweis">Fehler: ' + escapeHTML(err && err.message ? err.message : "Nicht erreichbar") + "</div>";
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      function frageRevisionWiederherstellen(sha, label) {
+        if (!sha) return;
+        mitSyncPinAusfuehren((pin) => {
+          promptDoubleConfirmation({
+            actionLabel: "Stand wiederherstellen",
+            title1: "1. Zeitmaschine: Früheren Stand laden",
+            text1: "Soll der verschlüsselte Stand vom " + label + " (Version #" + sha.slice(0, 7) + ") entschlüsselt und auf dieses Gerät geladen werden?\n\nHinweis: Nach dem Prüfen kannst du mit „⬆️ Gerät → Cloud“ diesen Stand auch wieder als aktuellen Cloud-Stand festlegen.",
+            text2: "Letzte Bestätigung: Aktuellen lokalen Stand auf diesem Gerät durch die Version vom " + label + " ersetzen?",
+            onConfirm: async () => {
+              setSyncBusy(true);
+              try {
+                const fetched = await githubFetchGist(syncConfig.token, syncConfig.gistId, sha);
+                const oldPayload = await entschluessleSyncDaten(fetched.content, pin);
+                const snap = erstelleUndoSnapshot();
+                uebernehmeSyncPayloadLokal(oldPayload);
+                syncConfig.dirty = true;
+                speichereSyncConfig();
+                allesZeichnen();
+                zeigeToast("Stand vom " + label + " wiederhergestellt!", { undoData: snap });
+              } catch (err) {
+                showNoticeModal("Wiederherstellung fehlgeschlagen", err && err.message ? err.message : "Konnte Version nicht entschlüsseln.");
+              } finally {
+                setSyncBusy(false);
+                aktualisiereSyncUi();
+              }
+            }
+          });
+        });
+      }
+
+      // --- SYNC TRENNEN ---
+      function frageSyncTrennen() {
+        promptDoubleConfirmation({
+          actionLabel: "Sync trennen",
+          title1: "1. Geräte-Sync auf diesem Gerät trennen",
+          text1: "Token, Gist-ID und Sync-PIN werden aus diesem Browser gelöscht. Deine lokalen Aufgaben sowie dein GitHub-Gist bleiben dabei vollständig erhalten.",
+          text2: "Letzte Bestätigung: Sync-Verbindung auf diesem Gerät entfernen?",
+          onConfirm: () => {
+            syncConfig = erstelleLeereSyncConfig();
+            localStorage.removeItem(SYNC_CONFIG_KEY);
+            speichereSessionPin("");
+            loadedRevisions = [];
+            const box = document.getElementById("syncHistoryContainer");
+            if (box) box.innerHTML = "";
+            aktualisiereSyncUi(true);
+            zeigeToast("Geräte-Sync getrennt – App arbeitet wieder zu 100 % lokal.");
+          }
+        });
+      }
+
+      // =========================================================================
+      // 14. LOKALE QR-CODE-ENGINE (GENERATOR + UNIVERSELLER KAMERA-DECODER)
+      //     ISO/IEC 18004 Byte-Modus, Versionen 1–10, Fehlerkorrektur-Level M
+      // =========================================================================
+      const QR_GF_EXP = new Uint8Array(512);
+      const QR_GF_LOG = new Uint8Array(256);
+      (function initQrGf() {
+        let x = 1;
+        for (let i = 0; i < 255; i++) {
+          QR_GF_EXP[i] = x;
+          QR_GF_LOG[x] = i;
+          x <<= 1;
+          if (x & 0x100) x ^= 0x11d;
+        }
+        for (let i = 255; i < 512; i++) QR_GF_EXP[i] = QR_GF_EXP[i - 255];
+      })();
+
+      function qrGfMul(a, b) {
+        return (a === 0 || b === 0) ? 0 : QR_GF_EXP[QR_GF_LOG[a] + QR_GF_LOG[b]];
+      }
+
+      function qrGfDiv(a, b) {
+        return a === 0 ? 0 : QR_GF_EXP[(QR_GF_LOG[a] - QR_GF_LOG[b] + 255) % 255];
+      }
+
+      // [totCW, ecPerBlock, g1Blocks, g1Data, g2Blocks, g2Data, alignCoords, versionBits]
+      const QR_M_SPECS = {
+        1:  [26,  10, 1, 16, 0,  0, [],            0],
+        2:  [44,  16, 1, 28, 0,  0, [6, 18],       0],
+        3:  [70,  26, 1, 44, 0,  0, [6, 22],       0],
+        4:  [100, 18, 2, 32, 0,  0, [6, 26],       0],
+        5:  [134, 24, 2, 43, 0,  0, [6, 30],       0],
+        6:  [172, 16, 4, 27, 0,  0, [6, 34],       0],
+        7:  [196, 18, 4, 31, 0,  0, [6, 22, 38],   0x7c94],
+        8:  [242, 22, 2, 38, 2, 39, [6, 24, 42],   0x85bc],
+        9:  [292, 22, 3, 36, 2, 37, [6, 26, 46],   0x9a99],
+        10: [346, 26, 4, 43, 1, 44, [6, 28, 50],   0xa4d3]
+      };
+
+      const QR_FORMAT_M = [0x5412, 0x5125, 0x5e7c, 0x5b4b, 0x45f9, 0x40ce, 0x4f97, 0x4aa0];
+
+      function qrMaskBit(mask, r, c) {
+        switch (mask) {
+          case 0: return ((r + c) % 2) === 0;
+          case 1: return (r % 2) === 0;
+          case 2: return (c % 3) === 0;
+          case 3: return ((r + c) % 3) === 0;
+          case 4: return (((r >> 1) + Math.floor(c / 3)) % 2) === 0;
+          case 5: return (((r * c) % 2) + ((r * c) % 3)) === 0;
+          case 6: return ((((r * c) % 2) + ((r * c) % 3)) % 2) === 0;
+          case 7: return ((((r + c) % 2) + ((r * c) % 3)) % 2) === 0;
+          default: return false;
+        }
+      }
+
+      function qrRsGenPoly(nsym) {
+        let g = [1];
+        for (let i = 0; i < nsym; i++) {
+          const ng = new Array(g.length + 1).fill(0);
+          for (let j = 0; j < g.length; j++) {
+            ng[j] ^= g[j];
+            ng[j + 1] ^= qrGfMul(g[j], QR_GF_EXP[i]);
+          }
+          g = ng;
+        }
+        return g;
+      }
+
+      function qrRsEncode(data, nsym) {
+        const gen = qrRsGenPoly(nsym);
+        const res = new Uint8Array(data.length + nsym);
+        res.set(data, 0);
+        for (let i = 0; i < data.length; i++) {
+          const coef = res[i];
+          if (coef !== 0) {
+            for (let j = 1; j < gen.length; j++) {
+              res[i + j] ^= qrGfMul(gen[j], coef);
+            }
+          }
+        }
+        return res.slice(data.length);
+      }
+
+      function qrRsDecode(codeword, nsym) {
+        const cw = Array.from(codeword);
+        const n = cw.length;
+        const syn = new Array(nsym);
+        let hasErr = false;
+        for (let i = 0; i < nsym; i++) {
+          let s = 0;
+          for (let j = 0; j < n; j++) s = qrGfMul(s, QR_GF_EXP[i]) ^ cw[j];
+          syn[i] = s;
+          if (s !== 0) hasErr = true;
+        }
+        if (!hasErr) return cw.slice(0, n - nsym);
+
+        let C = [1];
+        let B = [1];
+        let L = 0;
+        let m = 1;
+        let bVal = 1;
+
+        for (let ni = 0; ni < nsym; ni++) {
+          let d = syn[ni];
+          for (let i = 1; i <= L; i++) d ^= qrGfMul(C[i], syn[ni - i]);
+          if (d === 0) {
+            m++;
+          } else {
+            const T = C.slice();
+            const coef = qrGfDiv(d, bVal);
+            while (C.length < B.length + m) C.push(0);
+            for (let i = 0; i < B.length; i++) C[i + m] ^= qrGfMul(coef, B[i]);
+            if (2 * L <= ni) {
+              L = ni + 1 - L;
+              B = T;
+              bVal = d;
+              m = 1;
+            } else {
+              m++;
+            }
+          }
+        }
+        if (L > (nsym >> 1)) return null;
+
+        const errPos = [];
+        for (let p = 0; p < n; p++) {
+          const invX = QR_GF_EXP[(255 - (n - 1 - p)) % 255];
+          let val = 0;
+          let powX = 1;
+          for (let i = 0; i < C.length; i++) {
+            val ^= qrGfMul(C[i], powX);
+            powX = qrGfMul(powX, invX);
+          }
+          if (val === 0) errPos.push(p);
+        }
+        if (errPos.length !== L) return null;
+
+        const omega = new Array(nsym).fill(0);
+        for (let i = 0; i < nsym; i++) {
+          for (let j = 0; j < C.length; j++) {
+            if (i + j < nsym) omega[i + j] ^= qrGfMul(syn[i], C[j]);
+          }
+        }
+
+        for (let k = 0; k < errPos.length; k++) {
+          const p = errPos[k];
+          const xP = QR_GF_EXP[(n - 1 - p) % 255];
+          const invX = QR_GF_EXP[(255 - (n - 1 - p)) % 255];
+          let num = 0;
+          let px = 1;
+          for (let i = 0; i < nsym; i++) {
+            num ^= qrGfMul(omega[i], px);
+            px = qrGfMul(px, invX);
+          }
+          let den = 0;
+          px = 1;
+          const invX2 = qrGfMul(invX, invX);
+          for (let i = 1; i < C.length; i += 2) {
+            den ^= qrGfMul(C[i], px);
+            px = qrGfMul(px, invX2);
+          }
+          if (den === 0) return null;
+          cw[p] ^= qrGfMul(xP, qrGfDiv(num, den));
+        }
+
+        for (let i = 0; i < nsym; i++) {
+          let s = 0;
+          for (let j = 0; j < n; j++) s = qrGfMul(s, QR_GF_EXP[i]) ^ cw[j];
+          if (s !== 0) return null;
+        }
+        return cw.slice(0, n - nsym);
+      }
+
+      function qrBuildFunctionMask(ver) {
+        const size = 17 + 4 * ver;
+        const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+        const markRect = (r0, c0, h, w) => {
+          for (let r = r0; r < r0 + h; r++) {
+            for (let c = c0; c < c0 + w; c++) {
+              if (r >= 0 && r < size && c >= 0 && c < size) isFunc[r][c] = 1;
+            }
+          }
+        };
+        // Finders + separators + format areas
+        markRect(0, 0, 9, 9);
+        markRect(0, size - 8, 9, 8);
+        markRect(size - 8, 0, 8, 9);
+        // Timing
+        for (let i = 0; i < size; i++) {
+          isFunc[6][i] = 1;
+          isFunc[i][6] = 1;
+        }
+        // Alignment patterns
+        const coords = QR_M_SPECS[ver][6];
+        for (let i = 0; i < coords.length; i++) {
+          for (let j = 0; j < coords.length; j++) {
+            const r = coords[i];
+            const c = coords[j];
+            if ((r === 6 && c === 6) || (r === 6 && c === size - 7) || (r === size - 7 && c === 6)) continue;
+            markRect(r - 2, c - 2, 5, 5);
+          }
+        }
+        // Version info (v >= 7)
+        if (ver >= 7) {
+          markRect(0, size - 11, 6, 3);
+          markRect(size - 11, 0, 3, 6);
+        }
+        return isFunc;
+      }
+
+      function qrGenerateMatrix(text) {
+        const bytes = new TextEncoder().encode(String(text));
+        let ver = 0;
+        for (let v = 1; v <= 10; v++) {
+          const sp = QR_M_SPECS[v];
+          const cap = sp[2] * sp[3] + sp[4] * sp[5];
+          const overhead = v <= 9 ? 2 : 3;
+          if (bytes.length + overhead <= cap) {
+            ver = v;
+            break;
+          }
+        }
+        if (!ver) throw new Error("Text ist zu lang für den QR-Code.");
+
+        const sp = QR_M_SPECS[ver];
+        const ecLen = sp[1];
+        const g1B = sp[2], g1D = sp[3], g2B = sp[4], g2D = sp[5];
+        const dataCap = g1B * g1D + g2B * g2D;
+
+        // Bitstream bauen (Byte-Modus 0100)
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+        };
+        pushBits(0b0100, 4);
+        pushBits(bytes.length, ver <= 9 ? 8 : 16);
+        for (let i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
+        const maxBits = dataCap * 8;
+        for (let i = 0; i < 4 && bits.length < maxBits; i++) bits.push(0);
+        while (bits.length % 8 !== 0) bits.push(0);
+        const padBytes = [0xec, 0x11];
+        let padIdx = 0;
+        while (bits.length < maxBits) {
+          pushBits(padBytes[padIdx % 2], 8);
+          padIdx++;
+        }
+
+        const dataCW = new Uint8Array(dataCap);
+        for (let i = 0; i < dataCap; i++) {
+          let b = 0;
+          for (let k = 0; k < 8; k++) b = (b << 1) | bits[i * 8 + k];
+          dataCW[i] = b;
+        }
+
+        // Blöcke aufteilen, RS berechnen & verzahnen
+        const dataBlocks = [];
+        const ecBlocks = [];
+        let offset = 0;
+        for (let b = 0; b < g1B; b++) {
+          const blk = dataCW.slice(offset, offset + g1D);
+          dataBlocks.push(blk);
+          ecBlocks.push(qrRsEncode(blk, ecLen));
+          offset += g1D;
+        }
+        for (let b = 0; b < g2B; b++) {
+          const blk = dataCW.slice(offset, offset + g2D);
+          dataBlocks.push(blk);
+          ecBlocks.push(qrRsEncode(blk, ecLen));
+          offset += g2D;
+        }
+
+        const interleaved = [];
+        const maxDataLen = Math.max(g1D, g2D);
+        for (let i = 0; i < maxDataLen; i++) {
+          for (let b = 0; b < dataBlocks.length; b++) {
+            if (i < dataBlocks[b].length) interleaved.push(dataBlocks[b][i]);
+          }
+        }
+        for (let i = 0; i < ecLen; i++) {
+          for (let b = 0; b < ecBlocks.length; b++) interleaved.push(ecBlocks[b][i]);
+        }
+
+        const size = 17 + 4 * ver;
+        const isFunc = qrBuildFunctionMask(ver);
+        const base = Array.from({ length: size }, () => new Uint8Array(size));
+
+        const drawFinder = (r0, c0) => {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const r = r0 + dr, c = c0 + dc;
+              if (r < 0 || r >= size || c < 0 || c >= size) continue;
+              const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+              const dark = inOuter && (
+                dr === 0 || dr === 6 || dc === 0 || dc === 6 ||
+                (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)
+              );
+              base[r][c] = dark ? 1 : 0;
+            }
+          }
+        };
+        drawFinder(0, 0);
+        drawFinder(0, size - 7);
+        drawFinder(size - 7, 0);
+
+        for (let i = 8; i < size - 8; i++) {
+          base[6][i] = (i % 2 === 0) ? 1 : 0;
+          base[i][6] = (i % 2 === 0) ? 1 : 0;
+        }
+        base[size - 8][8] = 1;
+
+        const coords = sp[6];
+        for (let i = 0; i < coords.length; i++) {
+          for (let j = 0; j < coords.length; j++) {
+            const rc = coords[i], cc = coords[j];
+            if ((rc === 6 && cc === 6) || (rc === 6 && cc === size - 7) || (rc === size - 7 && cc === 6)) continue;
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                base[rc + dr][cc + dc] = (Math.max(Math.abs(dr), Math.abs(dc)) !== 1) ? 1 : 0;
+              }
+            }
+          }
+        }
+
+        if (ver >= 7) {
+          const vBits = sp[7];
+          for (let i = 0; i < 18; i++) {
+            const bit = (vBits >> i) & 1;
+            const a = Math.floor(i / 3), b = size - 11 + (i % 3);
+            base[a][b] = bit;
+            base[b][a] = bit;
+          }
+        }
+
+        // Datenbits im Zickzack platzieren
+        const streamBits = [];
+        for (let i = 0; i < interleaved.length; i++) {
+          for (let k = 7; k >= 0; k--) streamBits.push((interleaved[i] >> k) & 1);
+        }
+        let bitIdx = 0;
+        let up = true;
+        for (let col = size - 1; col >= 1; col -= 2) {
+          if (col === 6) col--;
+          for (let step = 0; step < size; step++) {
+            const r = up ? (size - 1 - step) : step;
+            for (let dx = 0; dx < 2; dx++) {
+              const c = col - dx;
+              if (!isFunc[r][c]) {
+                base[r][c] = bitIdx < streamBits.length ? streamBits[bitIdx++] : 0;
+              }
+            }
+          }
+          up = !up;
+        }
+
+        // Beste Maske (0..7) nach Penalty-Score wählen
+        const applyFormatAndMask = (mask) => {
+          const m = base.map(row => row.slice());
+          for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+              if (!isFunc[r][c] && qrMaskBit(mask, r, c)) m[r][c] ^= 1;
+            }
+          }
+          const fmt = QR_FORMAT_M[mask];
+          for (let i = 0; i <= 5; i++) m[8][i] = (fmt >> (14 - i)) & 1;
+          m[8][7] = (fmt >> 8) & 1;
+          m[8][8] = (fmt >> 7) & 1;
+          m[7][8] = (fmt >> 6) & 1;
+          for (let i = 9; i < 15; i++) m[14 - i][8] = (fmt >> (14 - i)) & 1;
+          for (let i = 0; i < 8; i++) m[8][size - 1 - i] = (fmt >> i) & 1;
+          for (let i = 8; i < 15; i++) m[size - 15 + i][8] = (fmt >> i) & 1;
+          return m;
+        };
+
+        const scoreMatrix = (m) => {
+          let pen = 0;
+          let dark = 0;
+          for (let r = 0; r < size; r++) {
+            let runR = 1, runC = 1;
+            for (let c = 0; c < size; c++) {
+              dark += m[r][c];
+              if (c > 0) {
+                if (m[r][c] === m[r][c - 1]) runR++;
+                else { if (runR >= 5) pen += 3 + (runR - 5); runR = 1; }
+                if (m[c][r] === m[c - 1][r]) runC++;
+                else { if (runC >= 5) pen += 3 + (runC - 5); runC = 1; }
+              }
+              if (r < size - 1 && c < size - 1) {
+                const v = m[r][c];
+                if (v === m[r][c + 1] && v === m[r + 1][c] && v === m[r + 1][c + 1]) pen += 3;
+              }
+            }
+            if (runR >= 5) pen += 3 + (runR - 5);
+            if (runC >= 5) pen += 3 + (runC - 5);
+          }
+          pen += Math.floor(Math.abs(dark * 100 / (size * size) - 50) / 5) * 10;
+          return pen;
+        };
+
+        let bestMat = null;
+        let bestScore = Infinity;
+        for (let mask = 0; mask < 8; mask++) {
+          const cand = applyFormatAndMask(mask);
+          const sc = scoreMatrix(cand);
+          if (sc < bestScore) {
+            bestScore = sc;
+            bestMat = cand;
+          }
+        }
+        return bestMat;
+      }
+
+      function qrRenderSvg(text) {
+        const mat = qrGenerateMatrix(text);
+        const n = mat.length;
+        const quiet = 4;
+        const total = n + quiet * 2;
+        let path = "";
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (mat[r][c]) {
+              path += "M" + (c + quiet) + "," + (r + quiet) + "h1v1h-1z";
+            }
+          }
+        }
+        return (
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + total + " " + total + '" shape-rendering="crispEdges">' +
+            '<rect width="100%" height="100%" fill="#ffffff"/>' +
+            '<path d="' + path + '" fill="#000000"/>' +
+          "</svg>"
+        );
+      }
+
+      // --- UNIVERSELLER PURE-JS QR-DECODER (FÜR FIREFOX, SAFARI/iOS & OHNE BARCODEDETECTOR) ---
+      function qrPopcount(x) {
+        let c = 0;
+        while (x) { x &= x - 1; c++; }
+        return c;
+      }
+
+      function qrSolveHomography(srcPts, dstPts) {
+        // 8x8 Gauß-Elimination: src (QR-Modul) -> dst (Bildpixel)
+        const A = [];
+        const b = [];
+        for (let i = 0; i < 4; i++) {
+          const x = srcPts[i][0], y = srcPts[i][1];
+          const u = dstPts[i][0], v = dstPts[i][1];
+          A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+          A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+        }
+        for (let col = 0; col < 8; col++) {
+          let piv = col;
+          for (let r = col + 1; r < 8; r++) {
+            if (Math.abs(A[r][col]) > Math.abs(A[piv][col])) piv = r;
+          }
+          if (Math.abs(A[piv][col]) < 1e-9) return null;
+          const tmpR = A[col]; A[col] = A[piv]; A[piv] = tmpR;
+          const tmpB = b[col]; b[col] = b[piv]; b[piv] = tmpB;
+          const div = A[col][col];
+          for (let j = col; j < 8; j++) A[col][j] /= div;
+          b[col] /= div;
+          for (let r = 0; r < 8; r++) {
+            if (r === col) continue;
+            const f = A[r][col];
+            for (let j = col; j < 8; j++) A[r][j] -= f * A[col][j];
+            b[r] -= f * b[col];
+          }
+        }
+        return [b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7], 1];
+      }
+
+      function qrDecodeFromMatrix(grid, ver) {
+        const size = 17 + 4 * ver;
+        if (!QR_M_SPECS[ver]) return null;
+
+        // Beide Format-Info-Kopien auslesen
+        let fmt1 = 0;
+        for (let i = 0; i <= 5; i++) fmt1 = (fmt1 << 1) | grid[8][i];
+        fmt1 = (fmt1 << 1) | grid[8][7];
+        fmt1 = (fmt1 << 1) | grid[8][8];
+        fmt1 = (fmt1 << 1) | grid[7][8];
+        for (let i = 9; i < 15; i++) fmt1 = (fmt1 << 1) | grid[14 - i][8];
+
+        let fmt2 = 0;
+        for (let i = 14; i >= 8; i--) fmt2 = (fmt2 << 1) | grid[size - 15 + i][8];
+        for (let i = 7; i >= 0; i--) fmt2 = (fmt2 << 1) | grid[8][size - 1 - i];
+
+        let bestMask = -1;
+        let bestDist = 4;
+        for (let mask = 0; mask < 8; mask++) {
+          const target = QR_FORMAT_M[mask];
+          const d1 = qrPopcount(fmt1 ^ target);
+          const d2 = qrPopcount(fmt2 ^ target);
+          const d = Math.min(d1, d2);
+          if (d < bestDist) {
+            bestDist = d;
+            bestMask = mask;
+          }
+        }
+        if (bestMask < 0) return null;
+
+        const isFunc = qrBuildFunctionMask(ver);
+        const bits = [];
+        let up = true;
+        for (let col = size - 1; col >= 1; col -= 2) {
+          if (col === 6) col--;
+          for (let step = 0; step < size; step++) {
+            const r = up ? (size - 1 - step) : step;
+            for (let dx = 0; dx < 2; dx++) {
+              const c = col - dx;
+              if (!isFunc[r][c]) {
+                const bit = grid[r][c] ^ (qrMaskBit(bestMask, r, c) ? 1 : 0);
+                bits.push(bit);
+              }
+            }
+          }
+          up = !up;
+        }
+
+        const sp = QR_M_SPECS[ver];
+        const totCW = sp[0], ecLen = sp[1], g1B = sp[2], g1D = sp[3], g2B = sp[4], g2D = sp[5];
+        if (bits.length < totCW * 8) return null;
+
+        const rawCW = new Uint8Array(totCW);
+        for (let i = 0; i < totCW; i++) {
+          let b = 0;
+          for (let k = 0; k < 8; k++) b = (b << 1) | bits[i * 8 + k];
+          rawCW[i] = b;
+        }
+
+        const totalBlocks = g1B + g2B;
+        const blocks = [];
+        for (let b = 0; b < g1B; b++) blocks.push({ dLen: g1D, cw: new Uint8Array(g1D + ecLen) });
+        for (let b = 0; b < g2B; b++) blocks.push({ dLen: g2D, cw: new Uint8Array(g2D + ecLen) });
+
+        let idx = 0;
+        const maxD = Math.max(g1D, g2D);
+        for (let i = 0; i < maxD; i++) {
+          for (let b = 0; b < totalBlocks; b++) {
+            if (i < blocks[b].dLen) blocks[b].cw[i] = rawCW[idx++];
+          }
+        }
+        for (let i = 0; i < ecLen; i++) {
+          for (let b = 0; b < totalBlocks; b++) {
+            blocks[b].cw[blocks[b].dLen + i] = rawCW[idx++];
+          }
+        }
+
+        const dataBits = [];
+        for (let b = 0; b < totalBlocks; b++) {
+          const decoded = qrRsDecode(blocks[b].cw, ecLen);
+          if (!decoded) return null;
+          for (let i = 0; i < decoded.length; i++) {
+            for (let k = 7; k >= 0; k--) dataBits.push((decoded[i] >> k) & 1);
+          }
+        }
+
+        // Byte-Modus-Stream (0100) lesen
+        let pos = 0;
+        const readBits = (n) => {
+          if (pos + n > dataBits.length) return -1;
+          let v = 0;
+          for (let i = 0; i < n; i++) v = (v << 1) | dataBits[pos++];
+          return v;
+        };
+        const outBytes = [];
+        while (pos + 4 <= dataBits.length) {
+          const mode = readBits(4);
+          if (mode === 0) break;
+          if (mode !== 0b0100) return null;
+          const count = readBits(ver <= 9 ? 8 : 16);
+          if (count < 0 || pos + count * 8 > dataBits.length) return null;
+          for (let i = 0; i < count; i++) outBytes.push(readBits(8));
+        }
+        if (outBytes.length === 0) return null;
+        try {
+          return new TextDecoder("utf-8", { fatal: true }).decode(new Uint8Array(outBytes));
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function qrDecodeFromImageData(imageData) {
+        const w = imageData.width;
+        const h = imageData.height;
+        const d = imageData.data;
+
+        // 1. Graustufen & adaptive Block-Binarisierung (8x8 Blöcke gegen Display-Glare)
+        const gray = new Uint8Array(w * h);
+        for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
+          gray[i] = (d[p] * 77 + d[p + 1] * 150 + d[p + 2] * 29) >> 8;
+        }
+        const bSize = 8;
+        const bw = Math.ceil(w / bSize);
+        const bh = Math.ceil(h / bSize);
+        const blkAvg = new Uint8Array(bw * bh);
+        for (let by = 0; by < bh; by++) {
+          const y0 = by * bSize, y1 = Math.min(h, y0 + bSize);
+          for (let bx = 0; bx < bw; bx++) {
+            const x0 = bx * bSize, x1 = Math.min(w, x0 + bSize);
+            let minV = 255, maxV = 0, sum = 0, cnt = 0;
+            for (let y = y0; y < y1; y++) {
+              const row = y * w;
+              for (let x = x0; x < x1; x++) {
+                const v = gray[row + x];
+                if (v < minV) minV = v;
+                if (v > maxV) maxV = v;
+                sum += v;
+                cnt++;
+              }
+            }
+            blkAvg[by * bw + bx] = (maxV - minV <= 20)
+              ? (minV < 128 ? 255 : 0)
+              : Math.floor(sum / cnt);
+          }
+        }
+
+        const bin = new Uint8Array(w * h);
+        for (let by = 0; by < bh; by++) {
+          const y0 = by * bSize, y1 = Math.min(h, y0 + bSize);
+          for (let bx = 0; bx < bw; bx++) {
+            let s = 0, c = 0;
+            for (let dy = -2; dy <= 2; dy++) {
+              const yy = by + dy;
+              if (yy < 0 || yy >= bh) continue;
+              for (let dx = -2; dx <= 2; dx++) {
+                const xx = bx + dx;
+                if (xx < 0 || xx >= bw) continue;
+                s += blkAvg[yy * bw + xx];
+                c++;
+              }
+            }
+            const thr = Math.floor(s / c);
+            const x0 = bx * bSize, x1 = Math.min(w, x0 + bSize);
+            for (let y = y0; y < y1; y++) {
+              const row = y * w;
+              for (let x = x0; x < x1; x++) bin[row + x] = gray[row + x] < thr ? 1 : 0;
+            }
+          }
+        }
+
+        const getBit = (x, y) => {
+          const xi = Math.round(x), yi = Math.round(y);
+          if (xi < 0 || xi >= w || yi < 0 || yi >= h) return 0;
+          return bin[yi * w + xi];
+        };
+
+        // 2. Finder-Pattern (1:1:3:1:1) horizontal + vertikal suchen
+        const checkRatio = (c) => {
+          const tot = c[0] + c[1] + c[2] + c[3] + c[4];
+          if (tot < 7) return false;
+          const u = tot / 7;
+          const maxV = u * 0.6;
+          return (
+            Math.abs(c[0] - u) < maxV &&
+            Math.abs(c[1] - u) < maxV &&
+            Math.abs(c[2] - 3 * u) < 3 * maxV &&
+            Math.abs(c[3] - u) < maxV &&
+            Math.abs(c[4] - u) < maxV
+          );
+        };
+
+        const crossCheckV = (cx, sy, maxRun, origTot) => {
+          const c = [0, 0, 0, 0, 0];
+          let y = sy;
+          while (y >= 0 && bin[y * w + cx]) { c[2]++; y--; }
+          if (y < 0 || c[2] > maxRun * 2) return null;
+          while (y >= 0 && !bin[y * w + cx] && c[1] <= maxRun) { c[1]++; y--; }
+          if (y < 0 || c[1] > maxRun) return null;
+          while (y >= 0 && bin[y * w + cx] && c[0] <= maxRun) { c[0]++; y--; }
+          if (c[0] > maxRun) return null;
+          y = sy + 1;
+          while (y < h && bin[y * w + cx]) { c[2]++; y++; }
+          if (y >= h || c[2] > maxRun * 2) return null;
+          while (y < h && !bin[y * w + cx] && c[3] <= maxRun) { c[3]++; y++; }
+          if (y >= h || c[3] > maxRun) return null;
+          while (y < h && bin[y * w + cx] && c[4] <= maxRun) { c[4]++; y++; }
+          if (c[4] > maxRun) return null;
+          const tot = c[0] + c[1] + c[2] + c[3] + c[4];
+          if (Math.abs(tot - origTot) * 5 >= origTot * 2) return null;
+          if (!checkRatio(c)) return null;
+          return { cy: y - c[4] - c[3] - c[2] / 2, mod: tot / 7 };
+        };
+
+        const crossCheckH = (sx, cy, maxRun, origTot) => {
+          const c = [0, 0, 0, 0, 0];
+          const row = cy * w;
+          let x = sx;
+          while (x >= 0 && bin[row + x]) { c[2]++; x--; }
+          if (x < 0) return null;
+          while (x >= 0 && !bin[row + x] && c[1] <= maxRun) { c[1]++; x--; }
+          if (x < 0 || c[1] > maxRun) return null;
+          while (x >= 0 && bin[row + x] && c[0] <= maxRun) { c[0]++; x--; }
+          if (c[0] > maxRun) return null;
+          x = sx + 1;
+          while (x < w && bin[row + x]) { c[2]++; x++; }
+          if (x >= w) return null;
+          while (x < w && !bin[row + x] && c[3] <= maxRun) { c[3]++; x++; }
+          if (x >= w || c[3] > maxRun) return null;
+          while (x < w && bin[row + x] && c[4] <= maxRun) { c[4]++; x++; }
+          if (c[4] > maxRun) return null;
+          const tot = c[0] + c[1] + c[2] + c[3] + c[4];
+          if (Math.abs(tot - origTot) * 5 >= origTot * 2) return null;
+          if (!checkRatio(c)) return null;
+          return { cx: x - c[4] - c[3] - c[2] / 2, mod: tot / 7 };
+        };
+
+        const centers = [];
+        const stepY = Math.max(2, Math.floor(h / 180));
+        for (let y = stepY; y < h - stepY; y += stepY) {
+          const counts = [0, 0, 0, 0, 0];
+          let st = 0;
+          const row = y * w;
+          for (let x = 0; x < w; x++) {
+            if (bin[row + x]) {
+              if ((st & 1) === 1) st++;
+              counts[st]++;
+            } else {
+              if ((st & 1) === 0) {
+                if (st === 4) {
+                  if (checkRatio(counts)) {
+                    const tot = counts[0] + counts[1] + counts[2] + counts[3] + counts[4];
+                    const cx0 = Math.round(x - counts[4] - counts[3] - counts[2] / 2);
+                    const vRes = crossCheckV(cx0, y, counts[2], tot);
+                    if (vRes) {
+                      const hRes = crossCheckH(cx0, Math.round(vRes.cy), counts[2], tot);
+                      if (hRes) {
+                        const mod = (tot / 7 + vRes.mod + hRes.mod) / 3;
+                        let merged = false;
+                        for (let k = 0; k < centers.length; k++) {
+                          const ct = centers[k];
+                          if (Math.abs(ct.x - hRes.cx) <= mod * 1.5 && Math.abs(ct.y - vRes.cy) <= mod * 1.5) {
+                            const nC = ct.cnt + 1;
+                            ct.x = (ct.x * ct.cnt + hRes.cx) / nC;
+                            ct.y = (ct.y * ct.cnt + vRes.cy) / nC;
+                            ct.mod = (ct.mod * ct.cnt + mod) / nC;
+                            ct.cnt = nC;
+                            merged = true;
+                            break;
+                          }
+                        }
+                        if (!merged) centers.push({ x: hRes.cx, y: vRes.cy, mod: mod, cnt: 1 });
+                      }
+                    }
+                    counts[0] = counts[2]; counts[1] = counts[3]; counts[2] = counts[4]; counts[3] = 1; counts[4] = 0;
+                    st = 3;
+                  } else {
+                    counts[0] = counts[2]; counts[1] = counts[3]; counts[2] = counts[4]; counts[3] = 1; counts[4] = 0;
+                    st = 3;
+                  }
+                } else {
+                  st++;
+                  counts[st]++;
+                }
+              } else {
+                counts[st]++;
+              }
+            }
+          }
+        }
+
+        if (centers.length < 3) return null;
+        centers.sort((a, b) => b.cnt - a.cnt);
+        const top = centers.slice(0, Math.min(6, centers.length));
+
+        // 3 beste Finder-Kandidaten (rechtwinkliges Dreieck) auswählen
+        let bestTri = null;
+        let bestTriErr = Infinity;
+        const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+        for (let i = 0; i < top.length; i++) {
+          for (let j = i + 1; j < top.length; j++) {
+            for (let k = j + 1; k < top.length; k++) {
+              const pts = [top[i], top[j], top[k]];
+              const d01 = dist(pts[0], pts[1]), d12 = dist(pts[1], pts[2]), d20 = dist(pts[2], pts[0]);
+              let tl, pA, pB;
+              if (d12 >= d01 && d12 >= d20) { tl = pts[0]; pA = pts[1]; pB = pts[2]; }
+              else if (d20 >= d01 && d20 >= d12) { tl = pts[1]; pA = pts[0]; pB = pts[2]; }
+              else { tl = pts[2]; pA = pts[0]; pB = pts[1]; }
+
+              const l1 = dist(tl, pA), l2 = dist(tl, pB);
+              if (l1 < 20 || l2 < 20) continue;
+              const ratioErr = Math.abs(l1 - l2) / Math.max(l1, l2);
+              const cross = (pA.x - tl.x) * (pB.y - tl.y) - (pA.y - tl.y) * (pB.x - tl.x);
+              const dot = ((pA.x - tl.x) * (pB.x - tl.x) + (pA.y - tl.y) * (pB.y - tl.y)) / (l1 * l2);
+              const err = ratioErr + Math.abs(dot);
+              if (err < 0.35 && err < bestTriErr) {
+                bestTriErr = err;
+                // Kreuzprodukt positiv -> pA ist TR, pB ist BL (im Bildschirm-Koordinatensystem)
+                bestTri = cross > 0 ? { tl: tl, tr: pA, bl: pB } : { tl: tl, tr: pB, bl: pA };
+              }
+            }
+          }
+        }
+        if (!bestTri) return null;
+
+        const { tl, tr, bl } = bestTri;
+        const avgMod = (tl.mod + tr.mod + bl.mod) / 3;
+        const estDim = Math.round(((dist(tl, tr) + dist(tl, bl)) / (2 * avgMod)) + 7);
+        let estVer = Math.round((estDim - 17) / 4);
+        estVer = Math.max(1, Math.min(10, estVer));
+
+        // Optionales Alignment-Pattern unten rechts für exakte Perspektive suchen
+        const findAlignNear = (px, py, mod) => {
+          const rad = Math.max(6, Math.round(mod * 4.5));
+          const x0 = Math.max(2, Math.round(px - rad));
+          const x1 = Math.min(w - 3, Math.round(px + rad));
+          const y0 = Math.max(2, Math.round(py - rad));
+          const y1 = Math.min(h - 3, Math.round(py + rad));
+          let best = null;
+          let bestScore = Infinity;
+          for (let y = y0; y <= y1; y += 2) {
+            const row = y * w;
+            for (let x = x0; x <= x1; x += 2) {
+              if (!bin[row + x]) continue;
+              // 1:1:1 Muster (schwarz-weiß-schwarz) prüfen
+              let lx = x; while (lx > x0 && bin[row + lx]) lx--;
+              let rx = x; while (rx < x1 && bin[row + rx]) rx++;
+              const cw = rx - lx - 1;
+              if (cw < mod * 0.4 || cw > mod * 2.2) continue;
+              const cx = (lx + rx) / 2;
+              let ty = y; while (ty > y0 && bin[ty * w + Math.round(cx)]) ty--;
+              let by = y; while (by < y1 && bin[by * w + Math.round(cx)]) by++;
+              const ch = by - ty - 1;
+              if (ch < mod * 0.4 || ch > mod * 2.2) continue;
+              const cy = (ty + by) / 2;
+              // Ring drumherum sollte weiß sein, äußerer Ring schwarz
+              const wOk = !getBit(cx - mod * 1.1, cy) && !getBit(cx + mod * 1.1, cy) &&
+                          !getBit(cx, cy - mod * 1.1) && !getBit(cx, cy + mod * 1.1);
+              const bOk = getBit(cx - mod * 2.0, cy) && getBit(cx + mod * 2.0, cy) &&
+                          getBit(cx, cy - mod * 2.0) && getBit(cx, cy + mod * 2.0);
+              if (wOk && bOk) {
+                const sc = Math.hypot(cx - px, cy - py);
+                if (sc < bestScore) { bestScore = sc; best = { x: cx, y: cy }; }
+              }
+            }
+          }
+          return best;
+        };
+
+        // Geschätzte Version sowie +/-1 Nachbarversionen ausprobieren
+        const tryVersions = [estVer];
+        if (estVer > 1) tryVersions.push(estVer - 1);
+        if (estVer < 10) tryVersions.push(estVer + 1);
+
+        for (let vi = 0; vi < tryVersions.length; vi++) {
+          const ver = tryVersions[vi];
+          const size = 17 + 4 * ver;
+          const span = size - 7;
+          const predBrX = tr.x + bl.x - tl.x;
+          const predBrY = tr.y + bl.y - tl.y;
+
+          const transforms = [];
+          if (ver >= 2) {
+            const alignScale = (size - 10) / span;
+            const predAlX = tl.x + (tr.x - tl.x) * alignScale + (bl.x - tl.x) * alignScale;
+            const predAlY = tl.y + (tr.y - tl.y) * alignScale + (bl.y - tl.y) * alignScale;
+            const al = findAlignNear(predAlX, predAlY, avgMod);
+            if (al) {
+              const H = qrSolveHomography(
+                [[3.5, 3.5], [size - 3.5, 3.5], [3.5, size - 3.5], [size - 6.5, size - 6.5]],
+                [[tl.x, tl.y], [tr.x, tr.y], [bl.x, bl.y], [al.x, al.y]]
+              );
+              if (H) transforms.push(H);
+            }
+          }
+          const Haff = qrSolveHomography(
+            [[3.5, 3.5], [size - 3.5, 3.5], [3.5, size - 3.5], [size - 3.5, size - 3.5]],
+            [[tl.x, tl.y], [tr.x, tr.y], [bl.x, bl.y], [predBrX, predBrY]]
+          );
+          if (Haff) transforms.push(Haff);
+
+          for (let ti = 0; ti < transforms.length; ti++) {
+            const H = transforms[ti];
+            const grid = Array.from({ length: size }, () => new Uint8Array(size));
+            for (let r = 0; r < size; r++) {
+              const my = r + 0.5;
+              for (let c = 0; c < size; c++) {
+                const mx = c + 0.5;
+                const denom = H[6] * mx + H[7] * my + H[8];
+                const px = (H[0] * mx + H[1] * my + H[2]) / denom;
+                const py = (H[3] * mx + H[4] * my + H[5]) / denom;
+                grid[r][c] = getBit(px, py);
+              }
+            }
+            const decoded = qrDecodeFromMatrix(grid, ver);
+            if (decoded) return decoded;
+          }
+        }
+        return null;
+      }
+
+      // =========================================================================
+      // 15. QR-KOPPLUNG: ANZEIGEN, SCANNEN (KAMERA) & ÜBERNEHMEN
+      // =========================================================================
+      function bauePairingCode() {
+        const raw = syncConfig.token + "|" + syncConfig.gistId;
+        const b64 = bytesToBase64(new TextEncoder().encode(raw));
+        return "TP2SYNC:" + b64;
+      }
+
+      function parsePairingCode(codeStr) {
+        const s = String(codeStr || "").trim();
+        if (!s.startsWith("TP2SYNC:")) return null;
+        try {
+          const decoded = new TextDecoder().decode(base64ToBytes(s.slice(8)));
+          const teile = decoded.split("|");
+          if (teile.length !== 2 || !teile[0].trim() || !teile[1].trim()) return null;
+          return { token: teile[0].trim(), gistId: teile[1].trim() };
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function oeffneQrShowModal() {
+        if (!syncConfig.token || !syncConfig.gistId) {
+          showNoticeModal("Erst Sync einrichten", "Bitte führe zuerst einmal „Speichern & Synchronisieren“ auf diesem Gerät aus, damit eine Gist-ID erstellt wird.");
+          return;
+        }
+        try {
+          currentPairingCode = bauePairingCode();
+          document.getElementById("qrSvgContainer").innerHTML = qrRenderSvg(currentPairingCode);
+          document.getElementById("qrPairingCodeText").textContent = currentPairingCode;
+          document.getElementById("qrShowModal").classList.add("offen");
+        } catch (err) {
+          showNoticeModal("QR-Code Fehler", err && err.message ? err.message : "QR-Code konnte nicht erzeugt werden.");
+        }
+      }
+
+      function schliesseQrShowModal() {
+        document.getElementById("qrShowModal").classList.remove("offen");
+      }
+
+      function kopierePairingCode() {
+        if (!currentPairingCode) return;
+        copyTextToClipboard(currentPairingCode, "Kopplungs-Code (ohne PIN) kopiert.");
+      }
+
+      function stoppeQrKamera() {
+        if (qrScanRaf) {
+          cancelAnimationFrame(qrScanRaf);
+          qrScanRaf = 0;
+        }
+        if (qrScanStream) {
+          qrScanStream.getTracks().forEach(t => {
+            try { t.stop(); } catch (e) {}
+          });
+          qrScanStream = null;
+        }
+        const vid = document.getElementById("qrVideo");
+        if (vid) vid.srcObject = null;
+        qrScanBusy = false;
+      }
+
+      function schliesseQrScanModal() {
+        stoppeQrKamera();
+        document.getElementById("qrScanModal").classList.remove("offen");
+      }
+
+      function uebernehmeGeparsteKopplung(parsed) {
+        schliesseQrScanModal();
+        syncConfig.token = parsed.token;
+        syncConfig.gistId = parsed.gistId;
+        speichereSyncConfig();
+        aktualisiereSyncUi(true);
+        zeigeToast("Zugangsdaten übernommen! Jetzt einmal Sync-PIN eingeben.");
+        oeffneSyncPinModal(
+          "GitHub-Token und Gist-ID wurden erfolgreich übernommen.\n\nGib jetzt einmal deine Sync-PIN vom Erstgerät ein, um deine Daten entschlüsselt abzugleichen:",
+          (pin) => {
+            fuehreRegulaerenSyncAus(pin);
+          }
+        );
+      }
+
+      function manuellenKopplungsCodeAnwenden() {
+        const input = document.getElementById("qrManualCodeInput");
+        const parsed = parsePairingCode(input.value);
+        if (!parsed) {
+          zeigeToast("Ungültiger Kopplungs-Code (muss mit TP2SYNC: beginnen).");
+          return;
+        }
+        input.value = "";
+        uebernehmeGeparsteKopplung(parsed);
+      }
+
+      async function oeffneQrScanModal() {
+        if (!pruefeWebCrypto()) return;
+        const statusEl = document.getElementById("qrScanStatus");
+        const vid = document.getElementById("qrVideo");
+        document.getElementById("qrManualCodeInput").value = "";
+        document.getElementById("qrScanModal").classList.add("offen");
+
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
+          statusEl.textContent = "Kamera hier nicht verfügbar (HTTPS erforderlich) – füge unten den Kopplungs-Code ein.";
+          return;
+        }
+
+        statusEl.textContent = "Kamera wird gestartet...";
+
+        // Optionalen Hardware-BarcodeDetector prüfen (Chrome/Android/Edge)
+        qrNativeDetector = null;
+        if ("BarcodeDetector" in window) {
+          try {
+            const formats = await window.BarcodeDetector.getSupportedFormats();
+            if (Array.isArray(formats) && formats.includes("qr_code")) {
+              qrNativeDetector = new window.BarcodeDetector({ formats: ["qr_code"] });
+            }
+          } catch (e) {
+            qrNativeDetector = null;
+          }
+        }
+
+        try {
+          qrScanStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: "environment" },
+              width: { ideal: 720 },
+              height: { ideal: 720 }
+            },
+            audio: false
+          });
+          vid.srcObject = qrScanStream;
+          await vid.play();
+          statusEl.textContent = qrNativeDetector
+            ? "Halte die Kamera ruhig auf den QR-Code am Erstgerät..."
+            : "Universal-Scanner aktiv (Firefox/iOS) – halte die Kamera ruhig auf den QR-Code...";
+          starteQrScanSchleife();
+        } catch (err) {
+          statusEl.textContent = "Kein Kamerazugriff erteilt – nutze einfach das Eingabefeld für den Kopplungs-Code unten.";
+        }
+      }
+
+      function starteQrScanSchleife() {
+        const vid = document.getElementById("qrVideo");
+        const canvas = document.getElementById("qrCanvas");
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+        const tick = async (ts) => {
+          if (!qrScanStream) return;
+          if (!qrScanBusy && vid.readyState >= 2 && ts - lastQrScanTs >= 200) {
+            lastQrScanTs = ts;
+            qrScanBusy = true;
+            try {
+              const vw = vid.videoWidth || 640;
+              const vh = vid.videoHeight || 640;
+              const side = Math.min(vw, vh);
+              const target = Math.min(480, side);
+              canvas.width = target;
+              canvas.height = target;
+              ctx.drawImage(
+                vid,
+                Math.floor((vw - side) / 2),
+                Math.floor((vh - side) / 2),
+                side,
+                side,
+                0,
+                0,
+                target,
+                target
+              );
+
+              let gefunden = null;
+              if (qrNativeDetector) {
+                try {
+                  const res = await qrNativeDetector.detect(canvas);
+                  if (res && res.length > 0 && res[0].rawValue) gefunden = res[0].rawValue;
+                } catch (e) {}
+              }
+              if (!gefunden) {
+                const imgData = ctx.getImageData(0, 0, target, target);
+                gefunden = qrDecodeFromImageData(imgData);
+              }
+
+              if (gefunden) {
+                const parsed = parsePairingCode(gefunden);
+                if (parsed) {
+                  uebernehmeGeparsteKopplung(parsed);
+                  return;
+                } else {
+                  document.getElementById("qrScanStatus").textContent = "QR-Code erkannt, aber kein Tagesplaner-Kopplungs-Code.";
+                }
+              }
+            } catch (e) {
+            } finally {
+              qrScanBusy = false;
+            }
+          }
+          if (qrScanStream) qrScanRaf = requestAnimationFrame(tick);
+        };
+        qrScanRaf = requestAnimationFrame(tick);
+      }
+
+      // =========================================================================
+      // 16. EVENT-DELEGATION, TASTATUR-SCROLL, TAGESWECHSEL & CROSS-TAB-SYNC
       // =========================================================================
       document.addEventListener("click", (event) => {
         if (Date.now() < swipeSuppressClickUntil) {
@@ -5375,24 +7898,40 @@
           return;
         }
 
-        if (event.target === document.getElementById("noticeModal")) {
-          closeNoticeModal();
-          return;
-        }
-        if (event.target === document.getElementById("confirmModal")) {
-          closeConfirmModal();
-          return;
-        }
-        if (event.target === document.getElementById("editModal")) {
-          schliesseEditModal();
-          return;
-        }
+        if (event.target === document.getElementById("noticeModal")) { closeNoticeModal(); return; }
+        if (event.target === document.getElementById("confirmModal")) { closeConfirmModal(); return; }
+        if (event.target === document.getElementById("syncConflictModal")) { schliesseKonfliktModal(); return; }
+        if (event.target === document.getElementById("syncPinModal")) { schliesseSyncPinModal(); return; }
+        if (event.target === document.getElementById("qrScanModal")) { schliesseQrScanModal(); return; }
+        if (event.target === document.getElementById("qrShowModal")) { schliesseQrShowModal(); return; }
+        if (event.target === document.getElementById("editModal")) { schliesseEditModal(); return; }
 
         const el = event.target.closest("[data-action]");
         if (!el) return;
 
         const action = el.dataset.action;
         switch (action) {
+          case "sync-now": mitSyncPinAusfuehren(fuehreRegulaerenSyncAus); break;
+          case "sync-save-and-run": syncSpeichernUndStarten(); break;
+          case "sync-show-qr": oeffneQrShowModal(); break;
+          case "close-qr-show-modal": schliesseQrShowModal(); break;
+          case "sync-copy-pairing-code": kopierePairingCode(); break;
+          case "sync-open-scanner": oeffneQrScanModal(); break;
+          case "close-qr-scan-modal": schliesseQrScanModal(); break;
+          case "sync-apply-manual-code": manuellenKopplungsCodeAnwenden(); break;
+          case "close-sync-pin-modal": schliesseSyncPinModal(); break;
+          case "submit-sync-pin-modal": bestaetigeSyncPinModal(); break;
+          case "conflict-choose": verarbeiteKonfliktWahl(el.dataset.choice); break;
+          case "sync-force-download": frageSyncForceDownload(); break;
+          case "sync-force-upload": frageSyncForceUpload(); break;
+          case "sync-load-history": ladeSyncHistorie(); break;
+          case "sync-restore-revision": frageRevisionWiederherstellen(el.dataset.sha, el.dataset.label); break;
+          case "sync-disconnect": frageSyncTrennen(); break;
+          case "toggle-pw-vis": {
+            const inp = document.getElementById(el.dataset.target);
+            if (inp) inp.type = inp.type === "password" ? "text" : "password";
+            break;
+          }
           case "open-search": oeffneSchnellsuche(); break;
           case "open-new-modal": oeffneNeuModal(); break;
           case "toggle-theme": setTheme(daten.theme === "dark" ? "light" : "dark"); break;
@@ -5483,29 +8022,28 @@
       document.getElementById("templateImportDatei").addEventListener("change", vorlagenSafeJoinImport);
 
       document.getElementById("quickTitel").addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          quickAdd(true);
-        }
+        if (e.key === "Enter") { e.preventDefault(); quickAdd(true); }
       });
-
       document.getElementById("neueKat").addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          kategorieHinzufuegen();
-        }
+        if (e.key === "Enter") { e.preventDefault(); kategorieHinzufuegen(); }
+      });
+      document.getElementById("syncPinModalInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); bestaetigeSyncPinModal(); }
+      });
+      document.getElementById("qrManualCodeInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); manuellenKopplungsCodeAnwenden(); }
       });
 
       // Escape schließt oberstes offenes Modal
       document.addEventListener("keydown", (e) => {
         if (e.key !== "Escape") return;
-        if (document.getElementById("noticeModal").classList.contains("offen")) {
-          closeNoticeModal();
-        } else if (document.getElementById("confirmModal").classList.contains("offen")) {
-          closeConfirmModal();
-        } else if (document.getElementById("editModal").classList.contains("offen")) {
-          schliesseEditModal();
-        }
+        if (document.getElementById("noticeModal").classList.contains("offen")) closeNoticeModal();
+        else if (document.getElementById("confirmModal").classList.contains("offen")) closeConfirmModal();
+        else if (document.getElementById("syncConflictModal").classList.contains("offen")) schliesseKonfliktModal();
+        else if (document.getElementById("syncPinModal").classList.contains("offen")) schliesseSyncPinModal();
+        else if (document.getElementById("qrScanModal").classList.contains("offen")) schliesseQrScanModal();
+        else if (document.getElementById("qrShowModal").classList.contains("offen")) schliesseQrShowModal();
+        else if (document.getElementById("editModal").classList.contains("offen")) schliesseEditModal();
       });
 
       // Smartphone-Tastatur-Helfer für Eingabefelder in Modals
@@ -5516,9 +8054,7 @@
         if (!modalBox) return;
         modalBox.classList.add("keyboard-open");
         setTimeout(() => {
-          try {
-            feld.scrollIntoView({ behavior: "smooth", block: "center" });
-          } catch (err) {}
+          try { feld.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (err) {}
         }, 260);
       });
 
@@ -5549,18 +8085,28 @@
 
       // Cross-Tab-Synchronisation bei mehreren offenen Tabs
       window.addEventListener("storage", (e) => {
-        if (e.key !== STORAGE_KEY) return;
-        daten = ladeDaten();
-        applyDarkMode();
-        allesZeichnen();
+        if (e.key === STORAGE_KEY) {
+          daten = ladeDaten();
+          applyDarkMode();
+          allesZeichnen();
+        } else if (e.key === SYNC_CONFIG_KEY) {
+          syncConfig = ladeSyncConfig();
+          aktualisiereSyncUi(true);
+        }
       });
 
       // =========================================================================
-      // 13. INITIALISIERUNG
+      // 17. INITIALISIERUNG, SPEICHERSCHUTZ & OFFLINE-SERVICE-WORKER
       // =========================================================================
       applyDarkMode();
       renderLegalContent();
+      aktualisiereSyncUi(true);
       allesZeichnen();
+
+      // Browser bitten, lokalen Speicher der installierten PWA dauerhaft zu schützen
+      if (navigator.storage && typeof navigator.storage.persist === "function") {
+        navigator.storage.persist().catch(() => {});
+      }
 
       // Offline-Service-Worker nur über HTTPS oder Localhost anmelden (bei file:// still überspringen)
       if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
@@ -5573,5 +8119,5 @@
 </body>
 </html>
 <!-- ========================================================= -->
-<!-- ENDE BLOCK 3/3                                            -->
+<!-- ENDE BLOCK 4/4                                            -->
 <!-- ========================================================= -->

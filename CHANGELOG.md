@@ -4,6 +4,30 @@ Alle wesentlichen Änderungen am **Tageszettel & Eisenhower-Planer** im Überbli
 
 ---
 
+## [v1.2.0] – 2026-12-19
+
+### Neu
+* **Optionaler, Ende-zu-Ende-verschlüsselter Geräte-Sync (GitHub-Gist):**
+  * Neue, standardmäßig inaktive Einstellungs-Jalousie **„Geräte-Synchronisation (GitHub-Gist, optional)“** – solange kein eigenes Token hinterlegt ist, arbeitet die App weiter zu 100 % offline ohne jeden Netzwerkzugriff.
+  * Rein manueller Abgleich über einen kompakten **„🔄 Sync“**-Button in der Kopfzeile (inklusive Änderungs-Indikator) – kein automatischer Hintergrund-Traffic.
+  * Lokale Zero-Knowledge-Verschlüsselung vor jedem Upload mit **AES-256-GCM** und **PBKDF2-SHA256 (150.000 Iterationen)** ohne unsicheren Fallback; optionaler Sitzungs-Modus für fremde/geteilte PCs (`sessionStorage`).
+* **Zweitgeräte-Kopplung per QR-Code & universellem Kamera-Scanner:**
+  * Lokaler SVG-QR-Generator (ISO/IEC 18004) auf dem Erstgerät; der QR-Code enthält bewusst nur Token und Gist-ID, **niemals** die Sync-PIN.
+  * Eingebauter universeller Kamera-QR-Scanner (Hardware-`BarcodeDetector` unter Android/Chrome sowie integrierter JavaScript-QR-Decoder mit Reed-Solomon-Fehlerkorrektur für Firefox und iPhone/iPad) plus Kopplungs-Code (`TP2SYNC:...`) für Geräte ohne Kamera.
+* **Intelligentes Zusammenführen (Merge) & dreifaches Sicherheitsnetz:**
+  * Automatischer Abgleich offener Aufgaben (`id` + `letzteBearbeitung`), 90-Tage-Löschliste (`deletedIds`) strikt getrennt von einem geleerten/neuen Gerät, Vereinigung von Archiv, Export-Vermerken (`exportedDays`), Bereichen (Safe-Join) und Zeitbudget (`budgetUpdatedAt`). Demo-Daten und Hell-/Dunkel-Modus bleiben gerätespezifisch.
+  * **Anki-Richtungswahl:** Zwei Einbahnstraßen-Buttons (**⬇️ Cloud → Gerät** und **⬆️ Gerät → Cloud**), jeweils abgesichert durch die zweistufige Sicherheitsabfrage.
+  * **Massenlösch-Bremse:** Stoppt den regulären Sync automatisch, sobald mehr als 50 % der offenen Aufgaben (ab 4 Aufgaben) entfernt würden, und bietet eine direkte Richtungswahl an.
+  * **🕰️ Gist-Zeitmaschine:** Liste früherer, automatisch von GitHub gesicherter Stände (mit Datum und Uhrzeit) zum gezielten Entschlüsseln und Wiederherstellen – zusätzlich zum lokalen Sofort-Rückgängig im Toast.
+* **Browser-Speicherschutz:** Fordert beim App-Start `navigator.storage.persist()` an, um den lokalen PWA-Speicher besser vor automatischem Bereinigen durch das System zu schützen.
+
+### Geändert
+* **Datenschutzerklärung (DSGVO):** Um einen eigenen Abschnitt zum optionalen, Ende-zu-Ende-verschlüsselten GitHub-Gist-Sync und zur rein lokalen Kamera-Auswertung beim QR-Scan erweitert.
+* **Kurzanleitung & Legende:** Um den Hinweis zum optionalen GitHub-Sync ergänzt.
+* **Offline-Service-Worker (`sw.js`) & Manifest:** Cache-Version und Asset-Parameter auf `v1.2.0` aktualisiert.
+
+---
+
 ## [v1.1.1] – 2026-12-18
 
 ### Neu
