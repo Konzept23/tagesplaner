@@ -5,8 +5,8 @@ Eine reizarme, **100 % lokale Offline-WebApp** (Single-File HTML/CSS/JS + Offlin
 👉 **Direkt im Browser nutzen / als App installieren:**  
 https://konzept23.github.io/tagesplaner/
 
-📖 **Ausführliches Benutzerhandbuch (PDF, Stand v1.1.1):**  
-[Benutzerhandbuch direkt als PDF öffnen](https://konzept23.github.io/tagesplaner/Benutzerhandbuch-Tageszettel-&-Eisenhower-Planer-v1.1.1.pdf) · [In GitHub ansehen](Benutzerhandbuch-Tageszettel-&-Eisenhower-Planer-v1.1.1.pdf)
+📖 **Ausführliches Benutzerhandbuch (PDF, v1.2.0 – inkl. GitHub-Sync-Anleitung):**  
+[Benutzerhandbuch direkt als PDF öffnen](https://konzept23.github.io/tagesplaner/Benutzerhandbuch-Tageszettel-&-Eisenhower-Planer-v1.2.0.pdf) · [In GitHub ansehen](Benutzerhandbuch-Tageszettel-&-Eisenhower-Planer-v1.2.0.pdf)
 
 ---
 
@@ -43,27 +43,4 @@ https://konzept23.github.io/tagesplaner/
 ## Nutzung & Offline-Installation
 
 1. **Online / als Smartphone-App (PWA):** Die GitHub-Pages-Adresse im Browser öffnen und über das Browser-Menü **„App installieren“** bzw. **„Zum Startbildschirm hinzufügen“** ablegen. Dank `manifest.json` und `sw.js` startet die App danach auch im Flugmodus oder ohne Empfang.
-2. **Rein lokal (Single-File):** Alternativ einfach die Datei `index.html` herunterladen und direkt per Doppelklick im Browser (`file://`) öffnen – alle Offline-Funktionen laufen komplett ohne Internet. *(Hinweis: Für den optionalen verschlüsselten Sync und den Kamera-QR-Scanner ist aus Browser-Sicherheitsgründen ein Aufruf über `https://` oder `localhost` erforderlich.)*
-
----
-
-## Datenschutz
-
-Standardmäßig werden alle Aufgaben, Notizen, Einstellungen und Archive ausschließlich lokal im `localStorage` des eigenen Browsers gespeichert. Es werden keine Cookies gesetzt, keine externen Schriftarten oder Skripte nachgeladen und keinerlei Nutzungsdaten übertragen.
-
-Wird optional die **Geräte-Synchronisation** aktiviert, verschlüsselt der Browser die Daten vorab lokal per **AES-256-GCM** (PBKDF2-SHA256) und überträgt ausschließlich den Chiffretext auf manuellen Knopfdruck an den privaten Gist des eigenen GitHub-Kontos (`api.github.com`). Der Entwickler erhält zu keinem Zeitpunkt Zugriff auf Daten, Token oder PIN; die Kamera beim QR-Scan wird ausschließlich lokal im Browser ausgewertet.
-
----
-
-## ☕ Projekt freiwillig unterstützen
-
-Der **Tageszettel & Eisenhower-Planer** bleibt dauerhaft kostenlos, werbefrei und Open Source. Wenn dir die App im Alltag hilft, kannst du die Weiterentwicklung freiwillig mit einem virtuellen Kaffee unterstützen:
-
-👉 **[Einen Kaffee über Ko-fi ausgeben](https://ko-fi.com/heikolimbeck)**
-
----
-
-## Lizenz & Autor
-
-Entwickelt von **Heiko Limbeck / Konzept23** ([konzept23.de](https://www.konzept23.de))  
-Veröffentlicht als Open Source unter der **MIT-Lizenz** (Details siehe `LICENSE`).
+2. **Rein lokal (Single-File):**
