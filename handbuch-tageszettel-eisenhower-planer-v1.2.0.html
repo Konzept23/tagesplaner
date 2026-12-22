@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Benutzerhandbuch – Tageszettel &amp; Eisenhower-Planer (v1.2.0)</title>
+  <style>
+    /* =========================================================
+       FARBSYSTEM & BASIS-VARIABLEN (PASSEND ZUR WEBAPP #2c4c6b)
+       ========================================================= */
+    :root {
+      --accent: #2c4c6b;
+      --accent-dark: #213a52;
+      --accent-soft: #eef4fa;
+      --accent-border: #b8cde2;
+
+      --text-main: #1e293b;
+      --text-muted: #4b5a69;
+      --bg-page: #ffffff;
+      --bg-subtle: #f7f9fb;
+      --border-light: #d8e0e8;
+      --border-strong: #9aa7b6;
+
+      /* Vier Infobox-Typen */
+      --why-bg: #eef5fc;
+      --why-border: #2c4c6b;
+      --why-title: #1d3954;
+
+      --tip-bg: #eef8f1;
+      --tip-border: #3d7d4b;
+      --tip-title: #265731;
+
+      --warn-bg: #fdf3f2;
+      --warn-border: #d9534f;
+      --warn-title: #9e2d29;
+
+      --flow-bg: #f3f5f8;
+      --flow-border: #5a6978;
+      --flow-title: #2f3b47;
+
+      /* Matrix- & Status-Badges (exakt aus der App übernommen) */
+      --q1-bg: #fdf4f4;
+      --q1-border: #d9534f;
+      --q1-text: #9e2d29;
+
+      --q2-bg: #f1f6fa;
+      --q2-border: #2c4c6b;
+      --q2-text: #213a52;
+
+      --q3-bg: #fdf9ee;
+      --q3-border: #d59b2a;
+      --q3-text: #7d560f;
+
+      --q4-bg: #f5f7f9;
+      --q4-border: #6c7a89;
+      --q4-text: #3f4b56;
+
+      --loop-bg: #f4f1fa;
+      --loop-border: #68559c;
+      --loop-text: #3f3068;
+
+      --frog-bg: #edf7f0;
+      --frog-border: #3d7d4b;
+      --frog-text: #23522d;
+    }
+
+    /* =========================================================
+       GRUNDLAYOUT (A4-LESEBREITE AM BILDSCHIRM)
+       ========================================================= */
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15.5px;
+      line-height: 1.55;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .manual-container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 20px 26px 48px 26px;
+    }
+
+    /* =========================================================
+       NUR AM BILDSCHIRM SICHTBARE DRUCK-LEISTE
+       ========================================================= */
+    .no-print {
+      position: sticky;
+      top: 0;
+      z-index: 500;
+      background-color: var(--accent-dark);
+      color: #ffffff;
+      border-bottom: 3px solid var(--accent-border);
+      padding: 10px 18px;
+    }
+
+    .no-print-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .no-print-hint {
+      font-size: 0.9rem;
+      line-height: 1.4;
+      color: #e6eff8;
+    }
+
+    .btn-print {
+      appearance: none;
+      border: 2px solid #ffffff;
+      background-color: #ffffff;
+      color: var(--accent-dark);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .btn-print:hover {
+      background-color: var(--accent-soft);
+    }
+
+    /* =========================================================
+       KOPFBEREICH / TITELBLATT-BLOCK & INHALTSVERZEICHNIS
+       ========================================================= */
+    .title-block {
+      background-color: var(--accent-soft);
+      border: 2px solid var(--accent-border);
+      border-top: 6px solid var(--accent);
+      border-radius: 10px;
+      padding: 24px 26px;
+      margin-bottom: 24px;
+    }
+
+    .title-kicker {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .title-block h1 {
+      margin: 0 0 8px 0;
+      font-size: 2rem;
+      line-height: 1.2;
+      color: var(--accent-dark);
+    }
+
+    .title-subtitle {
+      margin: 0 0 16px 0;
+      font-size: 1.06rem;
+      color: var(--text-muted);
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--accent-border);
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    .meta-strip strong {
+      color: var(--accent-dark);
+    }
+
+    .toc-box {
+      background-color: var(--bg-subtle);
+      border: 1.5px solid var(--border-light);
+      border-radius: 9px;
+      padding: 18px 22px;
+      margin-bottom: 28px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .toc-title {
+      margin: 0 0 12px 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--accent-dark);
+      border-bottom: 2px solid var(--accent-border);
+      padding-bottom: 6px;
+    }
+
+    .toc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 24px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .toc-grid li {
+      margin: 0;
+      padding: 3px 0;
+      font-size: 0.93rem;
+    }
+
+    .toc-grid a {
+      color: var(--accent-dark);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .toc-grid a:hover {
+      text-decoration: underline;
+    }
+
+    .toc-num {
+      display: inline-block;
+      min-width: 26px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    /* =========================================================
+       ÜBERSCHRIFTEN & TYPOGRAFIE
+       ========================================================= */
+    section.chapter {
+      margin-top: 30px;
+      padding-top: 8px;
+    }
+
+    h2 {
+      margin: 0 0 14px 0;
+      padding-bottom: 7px;
+      border-bottom: 2.5px solid var(--accent);
+      font-size: 1.42rem;
+      line-height: 1.28;
+      color: var(--accent-dark);
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    h3 {
+      margin: 22px 0 9px 0;
+      font-size: 1.13rem;
+      line-height: 1.32;
+      color: var(--accent);
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    h4 {
+      margin: 15px 0 6px 0;
+      font-size: 1rem;
+      color: var(--text-main);
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 11px 0;
+    }
+
+    ul, ol {
+      margin: 0 0 13px 0;
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    code, .ui-btn {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+    }
+
+    code {
+      background-color: #eef2f6;
+      border: 1px solid #d4dde6;
+      border-radius: 4px;
+      padding: 1px 5px;
+      color: #1e293b;
+    }
+
+    .ui-label {
+      display: inline-block;
+      font-weight: 700;
+      font-size: 0.92em;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background-color: #f1f5f9;
+      border: 1px solid #b9c6d4;
+      color: #1e293b;
+      white-space: nowrap;
+    }
+
+    a {
+      color: var(--accent);
+    }
+
+    /* =========================================================
+       VIER KLAR UNTERSCHEIDBARE INFOBOX-TYPEN
+       ========================================================= */
+    .infobox {
+      margin: 14px 0 16px 0;
+      padding: 13px 16px;
+      border-radius: 0 8px 8px 0;
+      border: 1px solid var(--border-light);
+      border-left-width: 5px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .infobox-head {
+      font-weight: 800;
+      font-size: 0.96rem;
+      margin: 0 0 6px 0;
+    }
+
+    .infobox p:last-child,
+    .infobox ul:last-child,
+    .infobox ol:last-child {
+      margin-bottom: 0;
+    }
+
+    /* 1. Blau: Warum & Hintergrund */
+    .box-why {
+      background-color: var(--why-bg);
+      border-color: #c7dcef;
+      border-left-color: var(--why-border);
+    }
+    .box-why .infobox-head {
+      color: var(--why-title);
+    }
+
+    /* 2. Grün: Praxis-Tipp */
+    .box-tip {
+      background-color: var(--tip-bg);
+      border-color: #c3e2cb;
+      border-left-color: var(--tip-border);
+    }
+    .box-tip .infobox-head {
+      color: var(--tip-title);
+    }
+
+    /* 3. Orange/Rot: Wichtiger Hinweis / Achtung */
+    .box-warn {
+      background-color: var(--warn-bg);
+      border-color: #f0c9c8;
+      border-left-color: var(--warn-border);
+    }
+    .box-warn .infobox-head {
+      color: var(--warn-title);
+    }
+
+    /* 4. Schiefergrau: Ablauf / Klickpfad */
+    .box-flow {
+      background-color: var(--flow-bg);
+      border-color: #d2dae2;
+      border-left-color: var(--flow-border);
+    }
+    .box-flow .infobox-head {
+      color: var(--flow-title);
+    }
+
+    /* =========================================================
+       TABELLEN, KARTEN, SCHRITT-KÄSTEN & FARB-BADGES
+       ========================================================= */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 18px 0;
+      font-size: 0.92rem;
+    }
+
+    thead th {
+      background-color: var(--accent);
+      color: #ffffff;
+      text-align: left;
+      font-weight: 700;
+      padding: 9px 11px;
+      border: 1px solid var(--accent-dark);
+    }
+
+    tbody td {
+      padding: 8px 11px;
+      border: 1px solid var(--border-light);
+      vertical-align: top;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: var(--bg-subtle);
+    }
+
+    tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background-color: #eef2f6;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .badge-q1 {
+      background-color: var(--q1-bg);
+      border-color: var(--q1-border);
+      color: var(--q1-text);
+    }
+
+    .badge-q2 {
+      background-color: var(--q2-bg);
+      border-color: var(--q2-border);
+      color: var(--q2-text);
+    }
+
+    .badge-q3 {
+      background-color: var(--q3-bg);
+      border-color: var(--q3-border);
+      color: var(--q3-text);
+    }
+
+    .badge-q4 {
+      background-color: var(--q4-bg);
+      border-color: var(--q4-border);
+      color: var(--q4-text);
+    }
+
+    .badge-loop {
+      background-color: var(--loop-bg);
+      border-color: var(--loop-border);
+      color: var(--loop-text);
+    }
+
+    .badge-frog {
+      background-color: var(--frog-bg);
+      border-color: var(--frog-border);
+      color: var(--frog-text);
+    }
+
+    .badge-ok {
+      background-color: #eef7f0;
+      border-color: #4a935a;
+      color: #255a31;
+    }
+
+    .badge-warn {
+      background-color: #fcf7eb;
+      border-color: #d59b2a;
+      color: #7d560f;
+    }
+
+    .badge-danger {
+      background-color: #fdf2f2;
+      border-color: #d9534f;
+      color: #9e2d29;
+    }
+
+    .badge-new {
+      background-color: var(--accent);
+      border-color: var(--accent-dark);
+      color: #ffffff;
+    }
+
+    /* Kompakte Erklär-Karten */
+    .card-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 12px 0 16px 0;
+    }
+
+    .mini-card {
+      background-color: var(--bg-subtle);
+      border: 1.5px solid var(--border-light);
+      border-radius: 8px;
+      padding: 13px 15px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .mini-card h4 {
+      margin: 0 0 6px 0;
+      color: var(--accent-dark);
+    }
+
+    .mini-card p:last-child,
+    .mini-card ul:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Schritt-für-Schritt-Box für Einsteiger */
+    .step-card {
+      background-color: var(--bg-subtle);
+      border: 1.5px solid var(--border-light);
+      border-left: 5px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 12px 15px;
+      margin: 10px 0 12px 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .step-card-head {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--accent-dark);
+      margin-bottom: 5px;
+    }
+
+    .step-check {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border-light);
+      font-size: 0.89rem;
+      color: var(--tip-title);
+      font-weight: 600;
+    }
+
+    /* Zitatblock */
+    blockquote {
+      margin: 12px 0 14px 0;
+      padding: 10px 16px;
+      border-left: 4px solid var(--accent-border);
+      background-color: var(--bg-subtle);
+      font-style: italic;
+      color: var(--text-main);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Rechtliches, Support-Box & MIT-Lizenz */
+    .support-card {
+      background-color: #fff9eb;
+      border: 2px solid #d59b2a;
+      border-radius: 9px;
+      padding: 15px 18px;
+      margin: 14px 0 16px 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .support-card h4 {
+      margin: 0 0 6px 0;
+      color: #7d560f;
+    }
+
+    pre.license-block {
+      background-color: #f6f8fa;
+      border: 1.5px solid var(--border-light);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text-main);
+      margin: 10px 0 16px 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .doc-footer {
+      margin-top: 32px;
+      padding-top: 12px;
+      border-top: 2px solid var(--border-light);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* =========================================================
+       RESPONSIVE ANPASSUNG FÜR KLEINERE BILDSCHIRME
+       ========================================================= */
+    @media (max-width: 680px) {
+      .manual-container {
+        padding: 14px 16px 36px 16px;
+      }
+
+      .toc-grid,
+      .card-grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .title-block h1 {
+        font-size: 1.55rem;
+      }
+    }
+
+    /* =========================================================
+       DRUCK- & A4-PDF-OPTIMIERUNG (LINUX-BROWSER -> PDF)
+       ========================================================= */
+    @page {
+      size: A4;
+      margin: 16mm 15mm 18mm 15mm;
+    }
+
+    @media print {
+      body {
+        background-color: #ffffff;
+        font-size: 10.5pt;
+        line-height: 1.48;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .manual-container {
+        max-width: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .title-block,
+      .toc-box,
+      .infobox,
+      .mini-card,
+      .step-card,
+      .support-card,
+      .badge,
+      thead th,
+      tbody tr:nth-child(even),
+      pre.license-block,
+      blockquote,
+      code,
+      .ui-label {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .infobox,
+      .mini-card,
+      .step-card,
+      .support-card,
+      .toc-box,
+      blockquote,
+      pre.license-block,
+      tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      h1, h2, h3, h4 {
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+
+      section.chapter {
+        margin-top: 18pt;
+      }
+
+      a {
+        color: var(--accent-dark);
+        text-decoration: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================= -->
+  <!-- BILDSCHIRM-DRUCKLEISTE (IM PDF AUTOMATISCH AUSGEBLENDET)  -->
+  <!-- ========================================================= -->
+  <div class="no-print">
+    <div class="no-print-inner">
+      <div class="no-print-hint">
+        <strong>Druckfertige HTML-Vorlage (A4):</strong> Diese Datei lässt sich jederzeit im Bluefish-Editor nachbearbeiten und direkt im Browser als sauberes PDF speichern. Tipp im Druckdialog: <em>„Hintergrundgrafiken“</em> aktiviert lassen.
+      </div>
+      <button type="button" class="btn-print" onclick="window.print()">🖨️ Als PDF speichern / Drucken</button>
+    </div>
+  </div>
+
+  <main class="manual-container">
+
+    <!-- ========================================================= -->
+    <!-- KOPFBEREICH / TITELBLATT-BLOCK & INHALTSVERZEICHNIS       -->
+    <!-- ========================================================= -->
+    <header class="title-block">
+      <div class="title-kicker">Benutzerhandbuch &amp; Methoden-Leitfaden</div>
+      <h1>Tageszettel &amp; Eisenhower-Planer</h1>
+      <p class="title-subtitle">
+        Vom vollen Kopf zur ruhigen Tagesstruktur – wie du Aufgaben nach Wichtigkeit und Dringlichkeit ordnest, realistische Zeitbudgets planst, spontane Lücken souverän nutzt und deine Geräte optional Ende-zu-Ende-verschlüsselt synchronisierst.
+      </p>
+      <div class="meta-strip">
+        <span><strong>App-Version:</strong> v1.2.0</span>
+        <span><strong>Entwicklung:</strong> Heiko Limbeck / Konzept23</span>
+        <span><strong>Betriebsart:</strong> 100 % Lokal &amp; Offline + optionaler GitHub-Gist-Sync</span>
+        <span><strong>Lizenz:</strong> Open Source (MIT)</span>
+      </div>
+    </header>
+
+    <nav class="toc-box" aria-label="Inhaltsverzeichnis">
+      <div class="toc-title">Inhaltsverzeichnis</div>
+      <ol class="toc-grid">
+        <li><a href="#kapitel-1"><span class="toc-num">1.</span> Idee, Hintergrund &amp; Methodik</a></li>
+        <li><a href="#kapitel-2"><span class="toc-num">2.</span> Ersteinrichtung, Installation &amp; Startbildschirm</a></li>
+        <li><a href="#kapitel-3"><span class="toc-num">3.</span> Der Tageszettel: Realistisch planen mit 7-Tage-Blick</a></li>
+        <li><a href="#kapitel-4"><span class="toc-num">4.</span> Die Eisenhower-Matrix: Dauerhafte Gesamtübersicht</a></li>
+        <li><a href="#kapitel-5"><span class="toc-num">5.</span> Aufgaben bearbeiten, Frosch, Projekte &amp; Zerleger</a></li>
+        <li><a href="#kapitel-6"><span class="toc-num">6.</span> Lücke &amp; Suche: Spontane Zeitfenster gezielt nutzen</a></li>
+        <li><a href="#kapitel-7"><span class="toc-num">7.</span> Einstellungen, Darstellung &amp; eigene Struktur</a></li>
+        <li><a href="#kapitel-8"><span class="toc-num">8.</span> Lokale Datensicherung, Archiv, Export/Import &amp; Schutz</a></li>
+        <li><a href="#kapitel-9"><span class="toc-num">9.</span> Geräte-Sync &amp; verschlüsseltes Cloud-Backup (GitHub)</a></li>
+        <li><a href="#kapitel-10"><span class="toc-num">10.</span> Rechtliches, Datenschutz, Lizenz &amp; Unterstützung</a></li>
+      </ol>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- KAPITEL 1: IDEE, HINTERGRUND & METHODIK                   -->
+    <!-- ========================================================= -->
+    <section class="chapter" id="kapitel-1">
+      <h2>1. Idee, Hintergrund &amp; Methodik</h2>
+
+      <h3>1.1 Welches Alltagsproblem diese App löst</h3>
+      <p>
+        Viele Menschen organisieren ihren Alltag am liebsten mit einem handschriftlichen Tageszettel – aus einem guten Grund: Auf einem Zettel sieht man sofort, was heute ansteht, und das Abhaken gibt ein klares Gefühl von Fortschritt. Sobald jedoch größere Projekte, langfristige Vorhaben oder ungeplante Unterbrechungen dazukommen, stößt Papier an Grenzen. Große 5-Stunden-Aufgaben blockieren gedanklich einen vollgepackten Werktag, Unerledigtes muss jeden Abend mühsam abgeschrieben werden, und in einer spontanen 30-Minuten-Lücke fehlt der schnelle Überblick, was sich jetzt überhaupt sinnvoll anpacken lässt.
+      </p>
+      <p>
+        Klassische Aufgaben-Apps erzeugen oft das gegenteilige Problem: Sie überladen den Bildschirm mit endlosen Listen, Benachrichtigungs-Hektik, Abo-Zwängen, zentralen Fremd-Clouds und starren Kalendern. Der <strong>Tageszettel &amp; Eisenhower-Planer</strong> verbindet das Beste aus beiden Welten: das ruhige, unmittelbare Gefühl eines klaren Tageszettels mit einer durchdachten Prioritäten-Matrix, einem realistischen Wochen-Zeitbudget, einer schnellen Suche für spontane Zeitlücken – und ab Version <strong>v1.2.0</strong> auf Wunsch mit einem komplett selbstbestimmten, Ende-zu-Ende-verschlüsselten Abgleich zwischen deinen eigenen Geräten.
+      </p>
+
+      <h3>1.2 Geschichtlicher Ursprung: Woher stammt die Eisenhower-Matrix?</h3>
+      <p>
+        Der Name der Methode geht zurück auf <strong>Dwight D. Eisenhower</strong> (1890–1969), Fünf-Sterne-General im Zweiten Weltkrieg, Oberbefehlshaber der Alliierten und von 1953 bis 1961 der 34. Präsident der Vereinigten Staaten. In all diesen Ämtern stand Eisenhower täglich unter enormem Entscheidungs- und Zeitdruck. Seine zentrale Führungsregel bestand darin, äußeren Termindruck niemals automatisch mit echter Bedeutung zu verwechseln.
+      </p>
+      <p>
+        In einer berühmten Rede vor dem Weltkirchenrat im August 1954 zitierte Eisenhower den früheren Präsidenten der Northwestern University mit dem Leitsatz, der bis heute den Kern der Methode beschreibt:
+      </p>
+      <blockquote>
+        „I have two kinds of problems: the urgent and the important. The urgent are not important, and the important are never urgent.“<br>
+        <em>(„Ich habe zwei Arten von Problemen: die dringenden und die wichtigen. Die dringenden sind nicht wichtig, und die wichtigen sind niemals dringend.“)</em>
+      </blockquote>
+      <p>
+        Das heute bekannte grafische Vier-Felder-Raster hat allerdings nicht Eisenhower selbst gezeichnet. Erst 1989 griff der US-Autor <strong>Stephen R. Covey</strong> Eisenhowers Denkmodell in seinem Standardwerk <em>The 7 Habits of Highly Effective People</em> (<em>Die 7 Wege zur Effektivität</em>) auf, entwickelte daraus die visuelle 2×2-Matrix und machte sie unter dem Namen <strong>Eisenhower-Matrix</strong> bzw. <strong>Eisenhower-Prinzip</strong> weltweit bekannt.
+      </p>
+
+      <h3>1.3 Wichtig vs. Dringend – und warum die reine Matrix im Alltag Hilfe braucht</h3>
+      <p>
+        Die Stärke der Methode liegt in der strikten Trennung zweier Fragen, die im Kopf sonst leicht zu einem einzigen Stressknäuel verschmelzen:
+      </p>
+      <ul>
+        <li><strong>Wichtigkeit (Bedeutung &amp; Wirkung):</strong> Zahlt diese Aufgabe auf meine eigenen Ziele, Pflichten, Gesundheit, Familie oder meinen Kernauftrag ein? Hat es spürbare Folgen, wenn sie dauerhaft liegen bleibt?</li>
+        <li><strong>Dringlichkeit (Zeitdruck &amp; Lautstärke):</strong> Gibt es eine knappe Frist oder verlangt jemand sofortige Aufmerksamkeit? Dringlichkeit fühlt sich laut und eilig an – spiegelt aber sehr oft die Prioritäten <em>anderer</em> wider.</li>
+      </ul>
+
+      <div class="infobox box-why">
+        <div class="infobox-head">💡 Warum &amp; Hintergrund: Die Dringlichkeitsfalle und Stressabbau</div>
+        <p>
+          In der Psychologie ist dieses Phänomen als <strong>Mere-Urgency-Effekt</strong> bekannt: Das menschliche Gehirn reagiert auf zeitlichen Druck reflexartig mit Handlungsdrang und greift bevorzugt zu scheinbar eiligen Kleinigkeiten, selbst wenn eine ruhige, aber wichtige Aufgabe viel wertvoller wäre. Gleichzeitig verbraucht das ständige Grübeln darüber, was als Nächstes dran ist, wertvolle mentale Energie (<em>Decision Fatigue</em> – Entscheidungsmüdigkeit).
+        </p>
+        <p>
+          Wer seine Aufgaben sichtbar in vier Quadranten trennt, entlastet das Arbeitsgedächtnis und schafft einen klaren inneren Stopp-Mechanismus. Besonders im Alltag, in der Selbstorganisation, in der Schule oder in der pädagogischen Arbeit (z. B. bei der Rollenabgrenzung und Strukturhilfe) verhindert genau diese Trennung, dass ständige Klein-Hektik aus Quadrant 3 die eigentlich wichtige, präventive Arbeit in Quadrant 2 auffrisst – denn vernachlässigte Aufgaben aus Quadrant 2 werden morgen unweigerlich zu akuten Krisen in Quadrant 1.
+        </p>
+      </div>
+
+      <p>
+        In der Praxis stößt die klassische Papier-Matrix jedoch an drei bekannte Grenzen, die diese App gezielt auflöst:
+      </p>
+      <ol>
+        <li><strong>Keine Zeitdauer:</strong> Auf Papier sieht eine 15-Minuten-E-Mail genauso groß aus wie eine 5-Stunden-Reparatur. Deshalb hat jede Aufgabe hier eine geschätzte Dauer – gekoppelt an dein persönliches <strong>Wochen-Zeitbudget</strong> und einen <strong>Einzelschritte-Zerleger</strong>.</li>
+        <li><strong>Kein Schutz gegen Aufschieberitis:</strong> Selbst wichtige Aufgaben bleiben liegen, wenn sie unangenehm sind. Dafür integriert die App das Prinzip <strong>„Eat the Frog“ (🐸 Frosch)</strong> und zieht genau diese Aufgabe automatisch ganz nach oben.</li>
+        <li><strong>Fehlender Kontext für spontane Lücken:</strong> Wer unerwartet 30 Minuten unterwegs Zeit hat, braucht keine Liste voller 3-Stunden-Aufgaben für zuhause. Der eigene Reiter <strong>Lücke &amp; Suche</strong> filtert passgenau nach Dauer, Ort, Bereich und Stichwort, ohne die Matrix zu verändern.</li>
+      </ol>
+
+      <h3>1.4 Das Grundprinzip der App: Reizarm, 100 % lokal &amp; optional synchronisierbar</h3>
+      <p>
+        Die gesamte Anwendung ist bewusst <strong>reizarm und kontraststark</strong> gestaltet: keine blinkenden Animationen, keine Werbung, kein Nutzerkonto beim Entwickler und keine externen Schriftarten oder Tracking-Skripte. Alle deine Aufgaben, Notizen, Einstellungen und dein Erledigt-Archiv bleiben standardmäßig zu <strong>100 % lokal auf deinem eigenen Gerät</strong> im Browser-Speicher (<code>localStorage</code>).
+      </p>
+      <p>
+        Neu ab <strong>Version v1.2.0</strong>: Wer seinen Tagesplaner zusätzlich auf mehreren Geräten (z. B. PC, Tablet und Smartphone) abgleichen oder ein verschlüsseltes Online-Backup führen möchte, kann in den Einstellungen optional die <strong>Geräte-Synchronisation über ein eigenes, kostenloses GitHub-Konto</strong> aktivieren. Ohne Einrichtung bleibt die App weiterhin vollständig offline und sendet kein einziges Byte ins Internet.
+      </p>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- KAPITEL 2: ERSTEINRICHTUNG, INSTALLATION & STARTBILDSCHIRM-->
+    <!-- ========================================================= -->
+    <section class="chapter" id="kapitel-2">
+      <h2>2. Ersteinrichtung, Installation &amp; Startbildschirm</h2>
+
+      <h3>2.1 Zwei Wege zur Nutzung (Online als PWA oder rein lokal)</h3>
+      <p>
+        Die App funktioniert sowohl im Desktop-Browser (Linux, Windows, macOS) als auch auf dem Smartphone oder Tablet (Android, iOS). Du kannst zwischen zwei Nutzungswegen wählen:
+      </p>
+
+      <div class="card-grid-2">
+        <div class="mini-card">
+          <h4>Weg A: Browser &amp; Offline-App (PWA – empfohlen)</h4>
+          <p>
+            Öffne die App über die gehostete HTTPS-Adresse (<code>https://konzept23.github.io/tagesplaner/</code>) im Browser und wähle im Browser-Menü <em>„App installieren“</em> bzw. <em>„Zum Startbildschirm hinzufügen“</em>. Dank eingebundener <code>manifest.json</code> und Service Worker (<code>sw.js</code>) legt der Browser die App im lokalen Offline-Cache ab – sie startet danach auch im Flugmodus direkt über ihr eigenes Symbol. Über HTTPS stehen zudem die lokale <strong>AES-256-GCM-Verschlüsselung</strong> und der <strong>Kamera-QR-Scanner</strong> für den optionalen Sync bereit.
+          </p>
+        </div>
+        <div class="mini-card">
+          <h4>Weg B: Rein lokal als Einzeldatei</h4>
+          <p>
+            Speichere die Datei <code>index.html</code> direkt auf deinem Rechner oder Smartphone und öffne sie per Doppelklick im Browser (<code>file://</code>). Alle Planungs-, Such-, CSV- und JSON-Funktionen laufen vollständig ohne Internetverbindung; der Service Worker wird im lokalen Dateimodus automatisch und lautlos übersprungen. <em>Hinweis:</em> Für den optionalen verschlüsselten Sync und die Kamera-Erkennung ist aus Browser-Sicherheitsgründen Weg A (<code>https://</code> oder <code>localhost</code>) erforderlich.
+          </p>
+        </div>
+      </div>
+
+      <div class="infobox box-warn">
+        <div class="infobox-head">⚠️ Wichtiger Hinweis: Getrennter Speicher je Browser &amp; Speicherort</div>
+        <p>
+          Ohne aktivierte Geräte-Synchronisation speichert jeder Browser deine Daten getrennt pro Adresse und Gerät. Aufgaben, die du am PC einträgst, erscheinen also nicht von allein auf dem Smartphone. Zum Übertragen zwischen Geräten hast du zwei Wege: entweder das klassische <strong>JSON-/CSV-Backup</strong> (Kapitel 8) oder den bequemen, Ende-zu-Ende-verschlüsselten <strong>1-Klick-Sync über dein eigenes GitHub-Konto</strong> (Kapitel 9).
+        </p>
+      </div>
+
+      <h3>2.2 Der erste Blick: Kopfzeile, Haupt-Reiter und Fußzeile</h3>
+      <p>
+        Beim allerersten Öffnen startet die App bewusst <strong>leer und aufgeräumt</strong> – ohne vorinstallierten Ballast. Du landest direkt auf dem Reiter <span class="ui-label">Tageszettel</span>. Die gesamte Oberfläche gliedert sich in drei feste Orientierungszonen:
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 24%;">Bereich</th>
+            <th style="width: 32%;">Elemente / Beschriftung</th>
+            <th>Funktion &amp; Bedeutung</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Sticky-Kopfzeile</strong><br>(bleibt beim Scrollen oben sichtbar)</td>
+            <td>
+              Titel &amp; Versions-Badge <span class="badge badge-new">v1.2.0</span><br>
+              Datumszeile <em>„Heute ist …“</em><br>
+              <em>(Optional:)</em> <span class="ui-label">🔄 Sync</span><br>
+              <span class="ui-label">🔍</span> · <span class="ui-label">+ Neue Aufgabe</span> · <span class="ui-label">🌙 Dunkel</span> / <span class="ui-label">☀️ Hell</span>
+            </td>
+            <td>
+              Zeigt immer das aktuelle Tagesdatum. Erst wenn du den GitHub-Sync eingerichtet hast, erscheint zusätzlich der kompakte Button <span class="ui-label">🔄 Sync</span> (mit kleinem gelben Punkt in der Ecke, sobald lokale Änderungen auf den Abgleich warten). Über <span class="ui-label">🔍</span> springst du direkt ins Suchfeld; <span class="ui-label">+ Neue Aufgabe</span> öffnet von überall aus das Erfassungsfenster; der Modus-Schalter wechselt sofort zwischen Hell- und Dunkel-Darstellung.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>4 Haupt-Reiter</strong><br>(Hauptnavigation)</td>
+            <td>
+              <span class="ui-label">Tageszettel</span> (mit Stückzahl)<br>
+              <span class="ui-label">Matrix</span> (mit Gesamt-Stückzahl)<br>
+              <span class="ui-label">Lücke &amp; Suche</span><br>
+              <span class="ui-label">Einstellungen</span>
+            </td>
+            <td>
+              Trennt den ruhigen Tagesfokus strikt von der Gesamtübersicht (Matrix), der flexiblen Filter-/Suchansicht und den Verwaltungsfunktionen. Der Zähler am Tageszettel zeigt alle offenen Aufgaben für <em>Heute</em>, der Zähler an der Matrix zeigt <em>alle</em> offenen Aufgaben insgesamt.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Fußzeile</strong><br>(ganz unten)</td>
+            <td>
+              Hinweiszeile &amp; Version<br>
+              <span class="ui-label">Impressum</span> · <span class="ui-label">Datenschutz</span>
+            </td>
+            <td>
+              Direkte Sprungmarken: Ein Klick wechselt automatisch in die Einstellungen, klappt die passende rechtliche Jalousie auf und scrollt sanft dorthin.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>2.3 Sauber starten: In drei Schritten einsatzbereit</h3>
+      <div class="infobox box-flow">
+        <div class="infobox-head">🧭 Ablauf / Klickpfad: Dein idealer Einstieg in 2 Minuten</div>
+        <ol>
+          <li><strong>Zum Ausprobieren (optional):</strong> Wechsle auf <span class="ui-label">Einstellungen</span> ➔ klappe <em>„Komplett-Backup (JSON), Vorlagen &amp; Daten löschen“</em> auf ➔ klicke auf <span class="ui-label">Demo-Aufgaben zum Testen laden</span>. Es erscheinen 5 mit <span class="badge badge-warn">DEMO</span> markierte Beispiel-Aufgaben (inkl. Frosch, laufendem Projekt und Parkplatz-Aufgabe). Demo-Daten bleiben stets lokal (sie werden auch bei aktivem Sync niemals hochgeladen) und lassen sich über <span class="ui-label">Nur Demo-Daten entfernen</span> rückstandslos löschen.</li>
+          <li><strong>Eigenes Zeitbudget prüfen:</strong> Klappe unter <span class="ui-label">Einstellungen</span> die Jalousie <em>„Wochen-Zeitbudget“</em> auf. Ab Werk sind Montag bis Donnerstag mit je <strong>1,5 Std</strong>, Freitag mit <strong>2,5 Std</strong> sowie Samstag und Sonntag mit je <strong>5 Std</strong> vorbelegt. Passe diese Werte an deine echte freie Zeit an und klicke auf <span class="ui-label">Budget speichern</span>.</li>
+          <li><strong>Erste eigene Aufgaben erfassen:</strong> Kehre auf <span class="ui-label">Tageszettel</span> zurück, tippe deine ersten 2–3 Aufgaben oben in das Feld <em>„Schnell notieren …“</em> ein oder lege über <span class="ui-label">+ Neue Aufgabe</span> direkt strukturierte Einträge an. Alternativ kannst du unter <span class="ui-label">Einstellungen</span> ein bestehendes JSON-Backup, eine CSV-Tabelle oder deinen verschlüsselten GitHub-Sync-Stand laden.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- KAPITEL 3: DER TAGESZETTEL                                -->
+    <!-- ========================================================= -->
+    <section class="chapter" id="kapitel-3">
+      <h2>3. Der Tageszettel: Realistisch planen mit 7-Tage-Blick</h2>
+
+      <h3>3.1 Die Schnelleingabe &amp; optionale Spracheingabe</h3>
+      <p>
+        Ganz oben im Reiter <span class="ui-label">Tageszettel</span> liegt die schmale Ein-Zeilen-Schnelleingabe. Sie ist dafür gebaut, spontane Gedanken innerhalb von Sekunden aus dem Kopf zu bekommen, bevor sie verloren gehen oder ablenken.
+      </p>
+      <ul>
+        <li><strong>Textfeld &amp; Enter-Taste:</strong> Tippe einen kurzen Titel ein (z. B. <em>„Zahnarzt anrufen“</em>). Ein Druck auf die <code>Enter</code>-Taste speichert den Eintrag sofort für den aktuell gewählten Tag.</li>
+        <li><strong>Spracheingabe (<span class="ui-label">🎤</span>):</strong> Startet die deutschsprachige Browser-Spracherkennung (<code>de-DE</code>) und übernimmt das Gesprochene direkt ins Feld. Während der Aufnahme leuchtet der Mikrofon-Button rot; ein zweiter Klick stoppt die Aufnahme. Steht die Browser-Spracherkennung offline oder im verwendeten Browser nicht bereit, erscheint ein verständlicher Hinweis mit dem Tipp, einfach das Mikrofon deiner Smartphone-Tastatur zu nutzen.</li>
+        <li><strong>Dynamischer Tages-Button (<span class="ui-label">+ Für Heute</span>):</strong> Seine Beschriftung passt sich automatisch an den in der 7-Tage-Leiste gewählten Tag an (z. B. <span class="ui-label">+ Für Morgen</span> oder <span class="ui-label">+ Für Samstag</span>). Eine so erfasste Aufgabe erhält standardmäßig <strong>30 Minuten</strong> Dauer, deinen ersten Bereich (Standard: <em>Privat</em>), den Ort <em>Überall</em> und die Einordnung <strong>Wichtig (Q2)</strong>.</li>
+        <li><strong><span class="ui-label">+ Später sortieren</span>:</strong> Legt die Aufgabe ohne Datum im violetten <strong>Eingang</strong> der Eisenhower-Matrix ab. So bleibt dein aktueller Tageszettel sauber, und du kannst später in Ruhe entscheiden, in welchen Quadranten sie gehört.</li>
+      </ul>
+
+      <div class="infobox box-tip">
+        <div class="infobox-head">✅ Praxis-Tipp: Sofort nachbessern über die Toast-Leiste</div>
+        <p>
+          Direkt nach jeder Schnelleingabe erscheint am unteren Bildschirmrand für gut 5 Sekunden eine dunkle Meldungsleiste (Toast) mit zwei Schnell-Buttons: <span class="ui-label">↶ Rückgängig</span> und <span class="ui-label">✏️ Korrigieren</span>. Hast du dich vertippt oder möchtest sofort Dauer, Quadrant oder Frosch-Status ergänzen, tippst du einfach direkt auf <span class="ui-label">✏️ Korrigieren</span> und landest ohne Suchen im Bearbeiten-Fenster der neuen Aufgabe.
+        </p>
+      </div>
+
+      <h3>3.2 Die rollierende 7-Tage-Leiste &amp; der Tages-Budget-Balken</h3>
+      <p>
+        Unterhalb der Schnelleingabe siehst du eine <strong>rollierende 7-Tage-Leiste</strong>, die immer ganz links mit <strong>Heute</strong> beginnt und sechs Tage in die Zukunft nach rechts läuft (Heute, Morgen und die nächsten fünf Kalendertage). Jede Kachel zeigt den Tag, das echte Datum, die bereits verplanten Minuten im Verhältnis zum Tagesbudget sowie einen kleinen Auslastungsbalken.
+      </p>
+
+      <div class="infobox box-why">
+        <div class="infobox-head">💡 Warum &amp; Hintergrund: Warum rollierend statt starr „Montag bis Sonntag“?</div>
+        <p>
+          Unser Gehirn liest Zeit intuitiv von links nach rechts. Bei einer starren Montag-bis-Sonntag-Leiste wirkt ein links neben dem Donnerstag stehender Mittwoch wie „gestern“, obwohl die nächste Woche gemeint wäre – und das Verschieben von Samstag auf Montag würde optisch rückwärts springen. Durch die rollierende Ansicht ab Heute wandert alles Zukünftige immer logisch nach rechts. Weil jede Aufgabe ein echtes Kalenderdatum erhält, verknüpft die App das Datum automatisch mit dem passenden Wochentags-Budget und vergisst niemals liegengebliebene Aufgaben von früheren Tagen.
+        </p>
+      </div>
+
+      <p>
+        Tippe auf eine beliebige Kachel, um den Tageszettel dieses Tages anzuzeigen. Befindest du dich auf einem zukünftigen Tag, erscheint oben rechts automatisch der Rücksprung-Button <span class="ui-label">Zurück zu Heute</span>. Direkt unter den sieben Kacheln zeigt der große <strong>Tages-Budget-Balken</strong> präzise an, wie voll der gewählte Tag bereits ist:
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 22%;">Ampel-Farbe</th>
+            <th style="width: 26%;">Auslastung</th>
+            <th>Bedeutung &amp; Reaktion der App</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-ok">Grün</span></td>
+            <td>Unter 85 % des Tagesbudgets</td>
+            <td>Gesunde Planung mit ausreichend Puffer. Rechts steht <em>„Noch frei: …“</em>.</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-warn">Gelb / Ocker</span></td>
+            <td>85 % bis 100 % ausgelastet</td>
+            <td>Dein Tag ist nahezu vollständig verplant. Weitere Aufgaben sollten nur noch bewusst oder sehr kurz eingeplant werden.</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-danger">Rot (Warnung)</span></td>
+            <td>Über 100 % (überbucht)</td>
+            <td>Sowohl die Kachel in der 7-Tage-Leiste als auch die Budget-Box erhalten einen roten Warnrahmen. Rechts erscheint <em>„Überbucht um …“</em> samt konkretem Hinweis, eine Aufgabe auf den nächsten Tag zu wischen oder in Einzelschritte zu zerlegen.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>3.3 Überfällige Aufgaben, Tages-Schieber &amp; automatische Verteilung</h3>
+      <p>
+        Bleiben geplante Aufgaben an einem vergangenen Tag unerledigt liegen, gehen sie nicht verloren. Sobald ein neuer Tag anbricht, blendet die App ganz oben im Tageszettel ein rot umrandetes Panel <strong>„Noch offen von früheren Tagen“</strong> ein. Dort kannst du entweder einzelne Karten über <span class="ui-label">Auf Heute holen</span> herüberziehen, sie direkt abhaken oder alle gesammelt mit <span class="ui-label">Alle auf Heute holen</span> auf den heutigen Tag übertragen.
+      </p>
+      <p>
+        Zusätzlich stehen dir oben im Tageszettel-Panel zwei leistungsfähige Planungshelfer zur Verfügung:
+      </p>
+      <ul>
+        <li><strong><span class="ui-label">Offenes auf nächsten Tag</span>:</strong> Verschiebt sämtliche noch offenen Aufgaben des gerade angezeigten Tages auf den darauffolgenden Kalendertag. Damit niemand versehentlich seinen gesamten Tagesplan wegklickt, ist diese Sammel-Aktion durch die <strong>2-Stufen-Sicherheitsabfrage</strong> geschützt.</li>
+        <li><strong><span class="ui-label">Ungeplante einplanen (X)</span>:</strong> Der Zähler in Klammern zeigt immer genau an, wie viele geeignete Aufgaben derzeit noch ohne Datum in deiner Matrix warten. Ein Klick startet die automatische Wochenverteilung: Die App nimmt ausschließlich einsortierte, endliche Aufgaben ohne Datum aus den Quadranten <strong>Q1, Q2, Q3</strong> sowie markierte <strong>Frösche</strong> (<em>keine</em> Q4-Parkplatz-Ideen und <em>keine</em> laufenden Projekte). Sie arbeitet die Liste in strenger Prioritätenfolge ab – erst Frösche, dann nach Wichtigkeit/Dringlichkeit, danach die kürzeren Aufgaben zuerst – und legt jede Aufgabe auf den ersten der 7 Tage, in dessen freies Zeitbudget sie noch hineinpasst. Passt ein großer Brocken an keinen der 7 Tage, bleibt er unangetastet und du erhältst im Toast eine klare Rückmeldung.</li>
+      </ul>
+
+      <div class="infobox box-why">
+        <div class="infobox-head">💡 Warum &amp; Hintergrund: Warum Q4 und laufende Projekte nicht automatisch verplant werden</div>
+        <p>
+          Ein automatischer Planer darf deinen Kalender niemals mit unverbindlichen Ideen vollstopfen. Deshalb schließt <span class="ui-label">Ungeplante einplanen</span> den Parkplatz (Quadrant 4) und fortlaufende Projekte bewusst aus: Q4-Ideen gehören in freie Momente oder den Filter <em>Lücke &amp; Suche</em>, und laufende Projekte ohne Enddatum lassen sich flexibel einschieben, ohne das verbindliche Tagesbudget zu blockieren.
+        </p>
+      </div>
+
+      <h3>3.4 Aufgaben-Karten: Matrix-Farben, Wisch-Funktion &amp; Abhaken</h3>
+      <p>
+        Jede Aufgaben-Karte im Tageszettel trägt auf einen Blick alle wichtigen Informationen: das farbige Quadranten-Badge (z. B. <span class="badge badge-q1">Q1 Sofort</span>), die geschätzte Dauer, den Bereich sowie bei Bedarf Ort, Fortschritt, Frosch-Markierung, Demo-Kennzeichen und eine kurze Vorschau der Stand-Notiz.
+      </p>
+      <p>
+        Besonders hilfreich für die schnelle Orientierung: <strong>Alle Karten im Tageszettel übernehmen automatisch die Farbe ihres Eisenhower-Quadranten</strong> (Rot für Q1, Blau für Q2, Gelb für Q3, Grau für Q4, Violett für Eingang). Der Abhak-Button (<span class="ui-label">✓</span>) links bleibt bewusst neutral grau, damit nicht alles einheitlich grün wirkt und du sofort siehst, wo die echten Prioritäten des Tages liegen. Ist eine Aufgabe zusätzlich als <strong>🐸 Frosch</strong> markiert, behält sie ihre Matrix-Farbe, bekommt am oberen Rand einen markanten grünen Akzentstreifen und steht automatisch ganz oben auf Platz 1.
+      </p>
+
+      <h4>Sortierreihenfolge im Tageszettel</h4>
+      <p>
+        Die App ordnet alle offenen Aufgaben eines Tages automatisch nach einer klaren, logischen Regel:
+      </p>
+      <ol>
+        <li><strong>🐸 Frosch-Aufgaben</strong> stehen immer ganz oben.</li>
+        <li>Danach folgt die <strong>Eisenhower-Priorität</strong>: Q1 (Wichtig &amp; Dringend) vor Q2 (Wichtig) vor Q3 (Dringend) vor Q4 (Parkplatz).</li>
+        <li>Bei gleicher Priorität stehen <strong>kürzere Aufgaben</strong> vor längeren, um schnelle Erfolgserlebnisse zu ermöglichen.</li>
+      </ol>
+
+      <h4>Schnelles Verschieben per Wisch-Geste (Smartphone) oder Pfeil-Buttons (PC)</h4>
+      <p>
+        Um eine einzelne Aufgabe um einen Tag zu verschieben, musst du sie nicht erst öffnen. Die App unterstützt direkt im Tageszettel zwei auf das jeweilige Gerät abgestimmte Bedienwege:
+      </p>
+      <ul>
+        <li><strong>Am Smartphone / Tablet (Touch-Wischen):</strong> Ziehe eine Karte horizontal zur Seite (mindestens 85 Pixel weit, bis die farbige Fläche dahinter voll aufleuchtet). Ein integrierter Scroll-Schutz sorgt dafür, dass normales Hoch- und Runterscrollen niemals versehentlich ein Wischen auslöst.
+          <ul>
+            <li><strong>Wisch nach rechts (➔):</strong> Verschiebt die Aufgabe auf den nächsten Kalendertag.</li>
+            <li><strong>Wisch nach links (←):</strong> Verschiebt eine Aufgabe auf zukünftigen Tagen auf den vorherigen Tag. Befindet sich die Aufgabe bereits auf <strong>Heute</strong>, löst der Linkswisch das Datum und legt sie wieder offen ohne Termin in ihrer Matrix-Kategorie ab (erkennbar am violetten Hinweis <em>„← Zurück in Matrix (ohne Tag)“</em>).</li>
+          </ul>
+        </li>
+        <li><strong>Am PC / Laptop (Mausbedienung):</strong> Rechts an jeder Tageszettel-Karte erscheinen automatisch zwei dezente Pfeil-Buttons (<span class="ui-label">→</span> und <span class="ui-label">←</span>) mit exakt derselben Verschiebe- und Zurücklegen-Logik. Auf reinen Touch-Smartphones werden diese Pfeile ausgeblendet, damit die Karte mehr Platz für den Text hat.</li>
+      </ul>
+
+      <h4>Abhaken (<span class="ui-label">✓</span>) und Bearbeiten</h4>
+      <p>
+        Ein Tippen auf den Button <span class="ui-label">✓</span> links erledigt eine normale Aufgabe und verschiebt sie mit aktuellem Datum und Uhrzeit in dein Erledigt-Archiv. Bei einem <strong>🔄 Laufenden Projekt</strong> bleibt die Aufgabe offen bestehen und verbucht im Archiv lediglich einen Eintrag <em>„Projekt-Schritt (daran gearbeitet)“</em>. Tippe hingegen auf den Textbereich der Karte, um das Bearbeiten-Fenster zu öffnen (Details siehe Kapitel 5).
+      </p>
+
+      <h3>3.5 Einklappbare Erledigt-Jalousien &amp; Zurückholen</h3>
+      <p>
+        Damit dein Tageszettel nach unten hin auch an sehr produktiven Tagen kurz und übersichtlich bleibt, landen abgehakte Einträge in zwei platzsparenden, standardmäßig <strong>zugeklappten Jalousien</strong> direkt unter deiner Tagesliste:
+      </p>
+      <ul>
+        <li><strong><span class="ui-label">Heute bereits geschafft (X)</span>:</strong> Zeigt nach dem Aufklappen alle heute abgehakten Aufgaben und Projekt-Schritte samt Uhrzeit.</li>
+        <li><strong><span class="ui-label">Ältere erledigte Aufgaben (X)</span>:</strong> Zeigt deine vergangenen Tage, übersichtlich nach Datum gruppiert (neueste Tage oben).</li>
+      </ul>
+      <p>
+        Alle erledigten Zeilen sind <strong>ruhig ausgegraut</strong> und dezent durchgestrichen; ihre ursprüngliche Matrix-Farbe schimmert nur noch ganz zart am linken Rand und am kleinen Quadranten-Etikett durch. Hast du versehentlich etwas abgehakt, bringt ein Klick auf <span class="ui-label">↶ Zurückholen</span> die Aufgabe verlustfrei inklusive aller Notizen, Markierungen und Einstellungen zurück – denn die App speichert beim Abhaken automatisch einen vollständigen Sicherungs-Schnappschuss (Snapshot) der Aufgabe.
+      </p>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- KAPITEL 4: DIE EISENHOWER-MATRIX                          -->
+    <!-- ========================================================= -->
+    <section class="chapter" id="kapitel-4">
+      <h2>4. Die Eisenhower-Matrix: Dauerhafte Gesamtübersicht</h2>
+
+      <h3>4.1 Der unsortierte Eingang</h3>
+      <p>
+        Der Reiter <span class="ui-label">Matrix</span> ist deine strategische Steuerzentrale. Ganz oben erscheint – sobald mindestens ein unsortierter Eintrag vorliegt – das violett umrandete Feld <strong>„Eingang (noch nicht in die Matrix sortiert)“</strong>. Hier sammeln sich alle Gedanken, die du über <span class="ui-label">+ Später sortieren</span> (oder per CSV mit gesetzter Spalte <em>Unsortiert</em>) erfasst hast.
+      </p>
+      <p>
+        Jede Karte im Eingang bringt vier direkte Einsortier-Buttons mit: <span class="ui-label">→ 1. Sofort</span>, <span class="ui-label">→ 2. Einplanen</span>, <span class="ui-label">→ 3. Kurz klären</span> und <span class="ui-label">→ 4. Parkplatz</span>. Mit einem einzigen Tippen ordnest du die Aufgabe dem passenden Quadranten zu; der Eingang verschwindet automatisch wieder, sobald er leer ist.
+      </p>
+
+      <h3>4.2 Die vier Quadranten im Überblick</h3>
+      <p>
+        Unter dem Eingang ordnet die App alle offenen Aufgaben in einem übersichtlichen 2×2-Raster (auf schmalen Smartphones sauber untereinander). Jede Kachel zeigt oben rechts die aktuelle Stückzahl an. Aufgaben, die bereits ein festes Datum besitzen, tragen hier ein blaues Datums-Badge (z. B. <em>📅 Heute</em> oder <em>📅 Morgen</em>), sodass du sofort siehst, was schon verplant ist und was noch frei schwebt.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 24%;">Quadrant &amp; Farbe</th>
+            <th style="width: 22%;">Kriterien</th>
+            <th style="width: 28%;">Strategie &amp; Beispiele</th>
+            <th>Verhalten in der App</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-q1">1. Sofort erledigen</span><br><strong>Rot</strong></td>
+            <td>Wichtig &amp; Dringend</td>
+            <td>Akute Fristen, ernste Probleme, unverzichtbare Termine (z. B. Steuerfrist, akute Reparatur).</td>
+            <td>Höchste Priorität im Tageszettel und bei <span class="ui-label">Ungeplante einplanen</span>.</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-q2">2. Einplanen &amp; Dranbleiben</span><br><strong>Blau</strong></td>
+            <td>Wichtig, nicht dringend</td>
+            <td>Projekte, Vorbereitung, Wartung, Gesundheit, persönliche Ziele – der wichtigste Hebel gegen künftigen Stress.</td>
+            <td>Wird bei <span class="ui-label">Ungeplante einplanen</span> gezielt auf freie Zeitfenster verteilt; ideal für Zerleger &amp; laufende Projekte.</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-q3">3. Kurz klären / Delegieren</span><br><strong>Gelb / Ocker</strong></td>
+            <td>Dringend, weniger wichtig</td>
+            <td>Kurze Rückrufe, Organisatorisches, Anfragen anderer, schneller Kleinkram.</td>
+            <td>Wird nach Q1 und Q2 eingeordnet; lässt sich hervorragend gebündelt in kleinen 15- oder 30-Minuten-Lücken erledigen.</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-q4">4. Parkplatz &amp; Pausenfüller</span><br><strong>Grau</strong></td>
+            <td>Weder dringend noch akut wichtig</td>
+            <td>Lose Ideen, Nebenprojekte, Aufräum-Wünsche ohne Zeitdruck (z. B. Kabelkiste sortieren).</td>
+            <td>Bleibt beim automatischen Wochenfüllen außen vor; jederzeit gezielt über <span class="ui-label">Lücke &amp; Suche</span> abrufbar.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>4.3 Warum die Matrix immer ungefiltert bleibt</h3>
+      <div class="infobox box-why">
+        <div class="infobox-head">💡 Warum &amp; Hintergrund: Schutz vor dem „Aus den Augen, aus dem Sinn“-Effekt</div>
+        <p>
+          In vielen Werkzeugen blenden aktive Zeit- oder Ortsfilter heimlich Einträge in der Hauptübersicht aus. Das führt im Alltag schnell zu dem trügerischen Gefühl, man hätte kaum noch etwas zu tun – bis eine vergessene Frist plötzlich eskaliert.
+        </p>
+        <p>
+          Deshalb gilt in dieser App eine eiserne Architektur-Regel: <strong>Die Eisenhower-Matrix zeigt immer 100 % deiner offenen Aufgaben an</strong>, völlig unabhängig davon, was du im Reiter <em>Lücke &amp; Suche</em> eingestellt hast. Filterst du nach 15 Minuten oder einem Stichwort, geschieht das ausschließlich in der separaten Such- und Lückenansicht. Deine Gesamtübersicht bleibt verlässlich und ehrlich.
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- KAPITEL 5: AUFGABEN BEARBEITEN & SPEZIAL-WERKZEUGE        -->
+    <!-- ========================================================= -->
+    <section class="chapter" id="kapitel-5">
+      <h2>5. Aufgaben bearbeiten, Frosch, Projekte &amp; Zerleger</h2>
+
+      <h3>5.1 Das Bearbeiten-Fenster im Überblick</h3>
+      <p>
+        Über <span class="ui-label">+ Neue Aufgabe</span> in der Kopfzeile oder durch Antippen einer beliebigen Karte öffnet sich das Aufgaben-Modal. Es enthält alle Steuerfelder an einem Ort und lässt sich am PC jederzeit mit der <code>Escape</code>-Taste oder durch Tippen auf den dunklen Hintergrund schließen.
+      </p>
+      <ul>
+        <li><strong>Gesperrter Original-Zeitstempel:</strong> Beim Bearbeiten bestehender Aufgaben erscheint ganz oben ein schreibgeschützter Hinweis <em>„Original erstellt am: TT.MM.JJJJ, HH:MM Uhr“</em>. Dieser Zeitstempel bleibt selbst bei wiederholtem Bearbeiten oder Verschieben unverändert, damit du ehrlich nachvollziehen kannst, wie lange eine Aufgabe schon wartet.</li>
+        <li><strong>Titel &amp; Spracheingabe:</strong> Pflichtfeld mit eigenem <span class="ui-label">🎤 Einsprechen</span>-Button.</li>
+        <li><strong>Eisenhower &amp; Markierungen:</strong> Vier Umschalt-Buttons für <span class="ui-label">Wichtig</span>, <span class="ui-label">Dringend</span>, <span class="ui-label">🐸 Frosch</span> und <span class="ui-label">🔄 Laufendes Projekt</span>.</li>
+        <li><strong>Geschätzte Dauer:</strong> Schnellauswahl von <strong>15 Minuten</strong> über 30 Min, 45 Min, 1 Std, 2 Std, 3 Std, 4 Std bis <strong>5 Stunden</strong>.</li>
+        <li><strong>Eingeplant für Datum:</strong> Normales Kalenderfeld plus drei Schnell-Buttons: <span class="ui-label">Heute</span>, <span class="ui-label">Morgen</span> und <span class="ui-label">Kein Tag</span> (entfernt den Termin). Legst du eine neue Aufgabe direkt aus dem Tageszettel an, wird automatisch das aktuell ausgewählte Datum vorbelegt; aus anderen Reitern bleibt das Datum leer.</li>
+        <li><strong>Ort, Bereich &amp; Fortschritt:</strong> Wähle den passenden Kontext (<span class="ui-label">Überall</span>, <span class="ui-label">💻 Unterwegs / Schule</span> oder <span class="ui-label">🏠 Zuhause</span>), deinen Bereich (Kategorie) und den aktuellen Fortschritt (<span class="ui-label">Offen</span>, <span class="ui-label">Begonnen</span>, <span class="ui-label">Fast fertig</span>).</li>
+        <li><strong>Stand-Notiz (<em>„Wo habe ich zuletzt aufgehört?“</em>):</strong> Freitextfeld (ebenfalls mit <span class="ui-label">🎤 Einsprechen</span>), dessen Text direkt als Vorschau auf der Aufgaben-Karte angezeigt wird. Ideal, um nach einer Unterbrechung sofort wieder an der exakten Stelle einzusteigen.</li>
+      </ul>
+
+      <div class="infobox box-tip">
+        <div class="infobox-head">✅ Praxis-Tipp: Komfortable Bedienung am Smartphone</div>
+        <p>
+          Wenn du auf dem Handy in ein Textfeld im Bearbeiten-Fenster tippst, erkennt die App automatisch die eingeblendete Bildschirmtastatur, schafft nach unten zusätzlichen Scroll-Raum und rückt das aktive Eingabefeld sanft in die Bildschirmmitte. So verdeckt die Tastatur niemals dein Notiz- oder Zerleger-Feld.
+        </p>
+      </div>
+
+      <h3>5.2 Der 🐸 Frosch („Eat the Frog“)</h3>
+      <p>
+        Der Begriff geht auf das bekannte Produktivitätsprinzip <em>„Eat the Frog“</em> zurück: Gemeint ist genau die eine <strong>wichtige, aber unangenehme Aufgabe</strong>, vor der man sich innerlich drückt (z. B. Steuerbelege sortieren, ein schwieriges Telefonat oder ein lästiger Antrag).
+      </p>
+      <p>
+        Aktivierst du im Bearbeiten-Fenster den grünen Schalter <span class="ui-label">🐸 Frosch</span>, schaltet die App automatisch auch <span class="ui-label">Wichtig</span> ein – denn ein Frosch ist methodisch immer eine wichtige Aufgabe, niemals banaler Kleinkram. Auf deinem Tageszettel, in der Matrix und in der Lückensuche rutscht dein Frosch anschließend konsequent auf <strong>Platz 1 ganz oben</strong> und erhält zusätzlich einen grünen Rahmen-Akzent.
+      </p>
+
+      <div class="infobox box-why">
+        <div class="infobox-head">💡 Warum &amp; Hintergrund: Warum „den Frosch zuerst“ den ganzen Tag entspannt</div>
+        <p>
+          Aufgeschobene unangenehme Aufgaben erzeugen im Hintergrund eine permanente gedankliche Grundspannung (den sogenannten <em>Zeigarnik-Effekt</em>: Unerledigtes bindet fortlaufend Aufmerksamkeit). Erledigst du deinen Frosch gleich als Erstes, fällt dieser Druck sofort ab, deine Willenskraft wird geschont und alle leichteren Aufgaben danach gehen deutlich entspannter von der Hand.
+        </p>
+      </div>
+
+      <h3>5.3 🔄 Laufende Projekte (ohne festes Ende)</h3>
+      <p>
+        Manche Vorhaben lassen sich nicht an einem Dienstag endgültig „abhaken“ – etwa das Weiterentwickeln eigener Software, das Lernen einer Sprache, das Pflegen eines Hobbys oder kontinuierliche Dokumentationsarbeit. Für solche Aufgaben schaltest du im Modal den violetten Button <span class="ui-label">🔄 Laufendes Projekt</span> ein.
+      </p>
+      <p>
+        Sobald dieser Modus aktiv ist, verändert sich das Verhalten der Aufgabe sinnvoll an drei Stellen:
+      </p>
+      <ol>
+        <li><strong>Dauer-Bedeutung:</strong> Die Beschriftung ändert sich auf <em>„Typische Arbeitszeit je Durchgang (bleibt flexibel)“</em>, und der Einzelschritte-Zerleger wird ausgeblendet (weil kein endlicher Abschluss existiert).</li>
+        <li><strong>Abhaken ohne Verschwinden:</strong> Klickst du bei einem laufenden Projekt auf <span class="ui-label">✓</span>, verschwindet die Aufgabe <em>nicht</em>. Sie bleibt erhalten, löst lediglich ein eventuell für den aktiven Tag gesetztes Datum, aktualisiert ihren Bearbeitungs-Zeitstempel und schreibt einen Nachweis <em>„Projekt-Schritt (daran gearbeitet)“</em> in dein Erledigt-Archiv.</li>
+        <li><strong>Eigene Spalte in Lücke &amp; Suche:</strong> Laufende Projekte erscheinen in der rechten Spalte von <em>Lücke &amp; Suche</em> unabhängig von der gewählten Zeitgrenze – und zwar so sortiert, dass Projekte, an denen du am längsten nicht mehr gearbeitet hast, automatisch oben stehen.</li>
+      </ol>
+
+      <h3>5.4 Große Aufgaben in Einzelschritte zerlegen</h3>
+      <p>
+        Hast du eine große Aufgabe <em>mit festem Ende</em> (z. B. <em>„Spülmaschine reparieren – 5 Stunden“</em>), die an keinen normalen Werktag passt, öffnest du sie zum Bearbeiten und scrollst nach unten zum blau umrandeten Kasten <strong>„Große Aufgabe in Einzelschritte zerlegen“</strong>.
+      </p>
+
+      <div class="infobox box-flow">
+        <div class="infobox-head">🧭 Ablauf / Klickpfad: Große Brocken kleinschneiden</div>
+        <ol>
+          <li>Bestehende normale Aufgabe antippen und nach unten zum Kasten <strong>„Große Aufgabe in Einzelschritte zerlegen“</strong> scrollen.</li>
+          <li>Jeden Teilschritt in eine <strong>eigene Zeile</strong> tippen (z. B. Zeile 1: <em>Fehler suchen und prüfen</em>, Zeile 2: <em>Ersatzteil bestellen</em>, Zeile 3: <em>Ersatzteil einbauen</em>).</li>
+          <li>Über <strong>„Dauer je Schritt“</strong> eine passende Standarddauer wählen (15 Min bis 2 Std; voreingestellt sind 45 Min).</li>
+          <li>Auf <span class="ui-label">In Einzelschritte zerlegen</span> klicken. Die App ersetzt die große Aufgabe durch einzeln abhakbare Aufgaben im Format <em>„Spülmaschine reparieren – Schritt 1: Fehler suchen und prüfen“</em> (mit derselben Priorität, demselben Ort und Bereich, aber ohne festes Datum). Danach kannst du sie bequem einzeln terminieren oder per <span class="ui-label">Ungeplante einplanen</span> verteilen lassen.</li>
+        </ol>
+      </div>
+
+      <div class="infobox box-warn">
+        <div class="infobox-head">⚠️ Wichtiger Hinweis: Eingebauter Schutz gegen versehentliches Verwerfen</div>
+        <p>
+          Hast du bereits mehrere Einzelschritte in das Zerleger-Feld geschrieben und tippst aus Gewohnheit unten rechts auf <span class="ui-label">Speichern</span> statt auf <span class="ui-label">In Einzelschritte zerlegen</span>, stoppt dich die App automatisch mit einer Sicherheitsabfrage. So gehen deine eingetippten Schritte niemals stillschweigend verloren.
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- KAPITEL 6: LÜCKE & SUCHE                                  -->
+    <!-- ========================================================= -->
+    <section class="chapter" id="kapitel-6">
+      <h2>6. Lücke &amp; Suche: Spontane Zeitfenster gezielt nutzen</h2>
+
+      <h3>6.1 Schnellzugriff (🔍), Live-Suche &amp; smarter Zeitfilter-Schutz</h3>
+      <p>
+        Der Reiter <span class="ui-label">Lücke &amp; Suche</span> (jederzeit auch direkt über das Lupen-Symbol <span class="ui-label">🔍</span> in der Kopfzeile erreichbar) erfüllt zwei Alltagsaufgaben zugleich: Er findet blitzschnell jede bestimmte Aufgabe in einer großen Sammlung und schlägt dir in unerwarteten Freizeiten genau die Aufgaben vor, die jetzt realistisch machbar sind.
+      </p>
+      <p>
+        Die <strong>Freitext-Suche</strong> reagiert live bei jedem Tastendruck (und unterstützt ebenfalls die Spracheingabe per <span class="ui-label">🎤</span> sowie den Leeren-Button <span class="ui-label">✕</span>). Sie durchsucht gleichzeitig <strong>Titel, Stand-Notiz, Bereich und Quadranten-Namen</strong>. Tippst du mehrere Wörter ein (z. B. <em>„Auto Werkstatt“</em>), müssen alle eingegebenen Begriffe vorkommen – so grenzt du große Listen präzise ein.
+      </p>
+
+      <div class="infobox box-why">
+        <div class="infobox-head">💡 Warum &amp; Hintergrund: Der eingebaute Zeitfilter-Schutz bei der Wortsuche</div>
+        <p>
+          Standardmäßig steht der Lücken-Filter beim Öffnen auf <strong>45 Minuten</strong>, damit spontane Freistunden sofort passende Treffer zeigen. Würdest du jedoch nach <em>„Spülmaschine“</em> (Dauer: 5 Stunden) suchen, wäre diese Aufgabe wegen des 45-Minuten-Filters unsichtbar – ein klassischer Fall von vermeintlich „verschwundenen“ Daten.
+        </p>
+        <p>
+          Deshalb prüft die App bei jeder aktiven Wortsuche im Hintergrund, ob dein Zeitfilter weitere Treffer versteckt. Ist das der Fall, blendet sie sofort einen gelben Warnhinweis ein (z. B. <em>„Hinweis: Dein Zeitfilter (45 Min) blendet 1 weiteren Suchtreffer aus.“</em>) – inklusive Direkt-Button <span class="ui-label">Alle Zeiten anzeigen</span>.
+        </p>
+      </div>
+
+      <h3>6.2 Die fünf Filter-Ebenen &amp; „Alle ohne Datum“</h3>
+      <p>
+        Alle Filterzeilen lassen sich frei miteinander kombinieren. Oben rechts stehen zusätzlich zwei Ein-Klick-Abkürzungen bereit: <span class="ui-label">Alle ohne Datum</span> (zeigt sofort sämtliche noch nicht terminierten Aufgaben aller Zeiten und Quadranten, damit du sie weiter eingrenzen kannst) und <span class="ui-label">Alles zeigen</span> (setzt Suchfeld und alle Filter vollständig zurück).
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 22%;">Filter-Zeile</th>
+            <th style="width: 38%;">Auswahlmöglichkeiten</th>
+            <th>Praxis-Nutzen</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Termin:</strong></td>
+            <td><span class="ui-label">Alle</span> · <span class="ui-label">Ohne Datum (X)</span> · <span class="ui-label">Mit Datum</span></td>
+            <td>Der Zähler zeigt sofort, wie viele Aufgaben noch keinen Kalendertag haben – ideal zum Aufspüren von Q4-Ideen oder vergessenen Q2-Aufgaben.</td>
+          </tr>
+          <tr>
+            <td><strong>Matrix:</strong></td>
+            <td><span class="ui-label">Alle</span> · <span class="badge badge-q1">Q1 Sofort</span> · <span class="badge badge-q2">Q2 Einplanen</span> · <span class="badge badge-q3">Q3 Klären</span> · <span class="badge badge-q4">Q4 Parkplatz</span> · <span class="badge badge-loop">Eingang</span></td>
+            <td>Farblich codierte Vorauswahl einzelner Quadranten (wirkt auch auf optionale Archiv-Treffer).</td>
+          </tr>
+          <tr>
+            <td><strong>Freie Zeit:</strong></td>
+            <td><span class="ui-label">15 Min</span> · <span class="ui-label">30 Min</span> · <span class="ui-label">45 Min</span> · <span class="ui-label">1 Std</span> · <span class="ui-label">2 Std</span> · <span class="ui-label">Alle Zeiten</span></td>
+            <td>Blendet in der linken Spalte alle normalen Aufgaben aus, deren geschätzte Dauer deine freie Zeit überschreitet.</td>
+          </tr>
+          <tr>
+            <td><strong>Wo bin ich:</strong></td>
+            <td><span class="ui-label">Überall</span> · <span class="ui-label">💻 Unterwegs / Schule</span> · <span class="ui-label">🏠 Zuhause</span></td>
+            <td>Zeigt nur Aufgaben, die an deinem aktuellen Ort machbar sind. Aufgaben mit Ort <em>„Überall“</em> passen immer und bleiben stets sichtbar.</td>
+          </tr>
+          <tr>
+            <td><strong>Bereich:</strong></td>
+            <td>Dropdown <em>„Alle Bereiche“</em> oder einzelner Bereich</td>
+            <td>Grenzt gezielt auf ein Lebens- oder Arbeitsfeld ein (z. B. nur <em>Arbeit</em>, <em>Privat</em> oder <em>Schule</em>).</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>6.3 Zweispaltige Ergebnis-Ansicht &amp; Archiv-Suche</h3>
+      <p>
+        Die Ergebnisse werden klar in zwei Spalten getrennt:
+      </p>
+      <ul>
+        <li><strong>Linke Spalte – „Komplett erledigen (bis X Min)“:</strong> Enthält ausschließlich endliche Aufgaben, die du im gewählten Zeitfenster vollständig abschließen kannst, farbig nach ihrer Matrix-Zugehörigkeit codiert.</li>
+        <li><strong>Rechte Spalte – „🔄 Laufende Projekte &amp; Pausenfüller“:</strong> Zeigt deine fortlaufenden Projekte ohne festes Ende, an denen du auch einmal nur 20 oder 30 Minuten weiterarbeiten kannst – sortiert nach dem ältesten Bearbeitungsstand, damit kein Herzensprojekt einschläft.</li>
+      </ul>
+      <p>
+        Möchtest du nachschauen, wann du eine bestimmte Aufgabe bereits abgeschlossen hast, setzt du unter dem Suchfeld den Haken bei <span class="ui-label">Auch erledigte Aufgaben durchsuchen</span>. Darunter erscheint ein zusätzliches Panel <strong>„Erledigte Treffer im Archiv (X)“</strong> (gefiltert nach Suchwort, Matrix-Quadrant und Bereich – inklusive Datums-Anzeige und <span class="ui-label">↶ Zurückholen</span>-Button). Die Statuszeile rechts neben der Checkbox zählt live alle offenen und erledigten Treffer mit.
+      </p>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- KAPITEL 7: EINSTELLUNGEN, DARSTELLUNG & EIGENE STRUKTUR   -->
+    <!-- ========================================================= -->
+    <section class="chapter" id="kapitel-7">
+      <h2>7. Einstellungen, Darstellung &amp; eigene Struktur</h2>
+
+      <h3>7.1 Das Jalousie-Prinzip (Akkordeon-Navigation)</h3>
+      <p>
+        Alle Verwaltungsbereiche im Reiter <span class="ui-label">Einstellungen</span> (<em>„Einstellungen, Sync, Backups &amp; Rechtliches“</em>) sind als übersichtliche, einzeln aufklappbare <strong>Jalousien</strong> aufgebaut. So musst du vor allem auf dem Smartphone niemals durch endlose Formulare scrollen, sondern öffnest immer nur den Bereich, den du gerade brauchst. Über die beiden globalen Buttons ganz oben – <span class="ui-label">▼ Alle aufklappen</span> und <span class="ui-label">▲ Alle schließen</span> – steuerst du bei Bedarf sämtliche neun Jalousien auf einen Schlag:
+      </p>
+      <ol>
+        <li><strong>Wochen-Zeitbudget</strong> (Stunden je Wochentag)</li>
+        <li><strong>Darstellung (Hell / Dunkel) &amp; Bereiche</strong></li>
+        <li><strong>Offene Aufgaben (CSV Export &amp; Import)</strong></li>
+        <li><strong>Erledigte Aufgaben (Beleg-CSV &amp; Archiv)</strong></li>
+        <li><strong>Komplett-Backup (JSON), Vorlagen &amp; Daten löschen</strong></li>
+        <li><strong>Geräte-Synchronisation (GitHub-Gist, optional)</strong> <span class="badge badge-new">Neu in v1.2.0</span></li>
+        <li><strong>Kurzanleitung &amp; Legende</strong></li>
+        <li><strong>Impressum (§ 5 DDG), Unterstützung &amp; Lizenz</strong></li>
+        <li><strong>Datenschutzerklärung (DSGVO – 100 % Lokal &amp; optionaler Sync)</strong></li>
+      </ol>
+
+      <h3>7.2 Wochen-Zeitbudget realistisch festlegen</h3>
+      <p>
+        In der ersten Jalousie (<strong>Wochen-Zeitbudget</strong>) legst du für jeden Wochentag von Montag bis Sonntag fest, wie viele Stunden du <em>realistisch</em> für freie Aufgaben zur Verfügung hast (einstellbar in 0,5-Stunden-Schritten von <strong>0,5 bis 14 Stunden</strong>). Nach dem Klick auf <span class="ui-label">Budget speichern</span> übernehmen die rollierende 7-Tage-Leiste, die Auslastungs-Ampel und die automatische Wochenverteilung deine neuen Werte sofort. Zudem speichert die App intern einen Änderungszeitstempel (<code>budgetUpdatedAt</code>), damit bei aktivem Geräte-Sync immer dein zuletzt bewusst gespeichertes Budget gewinnt.
+      </p>
+
+      <div class="infobox box-tip">
+        <div class="infobox-head">✅ Praxis-Tipp: Plane lieber 20 % Puffer ein</div>
+        <p>
+          Trage beim Wochen-Zeitbudget nicht deine theoretische Gesamtzeit ein, sondern nur die Zeit, die nach festen Terminen, Beruf, Schule und Erholung wirklich frei bleibt. Ein zu hoch angesetztes Budget verleitet zur Überplanung; ein ehrliches, knappes Budget (z. B. 1 bis 1,5 Stunden an vollen Werktagen und 4 bis 5 Stunden am Wochenende) sorgt dafür, dass du deine Tage tatsächlich schaffst und abends zufrieden abhaken kannst.
+        </p>
+      </div>
+
+      <h3>7.3 Hell-/Dunkel-Modus &amp; eigene Bereiche (Kategorien)</h3>
+      <p>
+        In der zweiten Jalousie (<strong>Darstellung (Hell / Dunkel) &amp; Bereiche</strong>) stehen dir zwei Anpassungen zur Verfügung:
+      </p>
+      <ul>
+        <li><strong>Farbmodus (<span class="ui-label">☀️ Hell-Modus</span> / <span class="ui-label">🌙 Dunkel-Modus</span>):</strong> Schaltet das kontraststarke, augenschonende Farbschema um (identisch zum Schnellschalter in der Kopfzeile) und passt dabei auch die Browser-Statusleistenfarbe (<code>theme-color</code>) deines Smartphones an. Der Farbmodus bleibt bewusst <strong>gerätespezifisch</strong> – du kannst also am PC hell arbeiten und am Smartphone im Dunkel-Modus bleiben, selbst wenn du beide Geräte synchronisierst.</li>
+        <li><strong>Eigene Bereiche (Kategorien):</strong> Ab Werk bringt die App vier Standard-Bereiche mit: <em>Privat</em>, <em>Arbeit</em>, <em>Projekt</em> und <em>Besorgungen</em>. Über das Eingabefeld und <span class="ui-label">+ Hinzufügen</span> (oder die <code>Enter</code>-Taste) ergänzt du beliebig viele eigene Bereiche (z. B. <em>Schule</em>, <em>Haushalt</em>, <em>Verein</em>). Über das rote <span class="ui-label">×</span> entfernst du nicht mehr benötigte Bereiche nach einer zweistufigen Bestätigung. Mindestens ein Bereich bleibt dabei stets geschützt erhalten – und bestehende Aufgaben, die einem entfernten Bereich zugeordnet waren, behalten ihren Text-Eintrag verlustfrei bei.</li>
+      </ul>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- KAPITEL 8: LOKALE DATENSICHERUNG, ARCHIV & SCHUTZ         -->
+    <!-- ========================================================= -->
+    <section class="chapter" id="kapitel-8">
+      <h2>8. Lokale Datensicherung, Archiv, Export/Import &amp; Schutz</h2>
+
+      <h3>8.1 Lokale Datenhaltung, Browser-Speicherschutz &amp; Hintergrund-Helfer</h3>
+      <p>
+        Sämtliche Eingaben werden nach jeder Änderung sofort im lokalen Browser-Speicher (<code>localStorage</code> unter dem Schlüssel <code>eisenhower_tagesplaner_v4</code>) gesichert. Sollte der Speicher einmal voll oder vom Browser blockiert sein, informiert dich die App über ein eigenes Hinweis-Fenster statt stillschweigend Daten zu verlieren. Zusätzlich arbeiten drei unauffällige Schutz- und Komfort-Automatismen im Hintergrund:
+      </p>
+      <ul>
+        <li><strong>Dauerhafter Browser-Speicherschutz (neu in v1.2.0):</strong> Beim Start bittet die App den Browser über <code>navigator.storage.persist()</code>, den lokalen Speicher der installierten App als dauerhaft zu schützen, damit Android oder der Desktop-Browser deine Daten bei knappem Speicherplatz nicht selbstständig leeren.</li>
+        <li><strong>Automatischer Tageswechsel-Refresh:</strong> Bleibt die App über Nacht geöffnet, prüft sie beim Wiederöffnen automatisch das aktuelle Datum, aktualisiert die 7-Tage-Leiste und verschiebt Unerledigtes vom Vortag sauber in das Überfällig-Panel.</li>
+        <li><strong>Cross-Tab-Synchronisation:</strong> Hast du die App am PC in zwei Browser-Tabs gleichzeitig geöffnet, übernimmt der jeweils andere Tab Änderungen an Aufgaben und Sync-Konfiguration sofort.</li>
+      </ul>
+
+      <div class="infobox box-warn">
+        <div class="infobox-head">⚠️ Wichtiger Hinweis: Wann löscht der Browser deine lokalen Daten?</div>
+        <p>
+          Der normale Browser und die installierte Web-App (PWA) teilen sich denselben Speicherbereich für dieselbe Webadresse. Löscht du in den Browser-Einstellungen lediglich den <em>Verlauf</em> oder <em>Bilder und Dateien im Cache</em>, bleiben deine Aufgaben erhalten – löschst du hingegen gezielt <strong>„Cookies und Websitedaten“</strong>, wird auch der <code>localStorage</code> geleert. App-Updates (z. B. von v1.1.1 auf v1.2.0) lassen deine Daten hingegen unberührt. Sichere deine Liste daher regelmäßig per <strong>JSON-Backup</strong> oder nutze den verschlüsselten <strong>GitHub-Sync als Cloud-Backup</strong> (Kapitel 9).
+        </p>
+      </div>
+
+      <h3>8.2 Alle lokalen Export- und Import-Wege im direkten Vergleich</h3>
+      <p>
+        Je nachdem, ob du ein vollständiges Backup brauchst, Aufgaben in Excel/LibreOffice auswerten möchtest, einen erledigten Monat als Nachweis abheften willst oder nur deine Struktur weitergeben möchtest, bietet die App vier sauber getrennte Datei-Formate:
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 21%;">Funktion &amp; Dateiname</th>
+            <th style="width: 27%;">Was ist enthalten?</th>
+            <th style="width: 26%;">Import-Verhalten</th>
+            <th>Typischer Einsatzzweck</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Offene Aufgaben (CSV)</strong><br><code>offene-aufgaben-JJJJ-MM-TT.csv</code></td>
+            <td>Nur offene Aufgaben (12 Spalten: Titel, Wichtig, Dringend, Frosch, Dauerläufer, DauerMin, Datum, Ort, Bereich, Status, Notiz, Unsortiert). UTF-8 mit BOM, Semikolon-getrennt.</td>
+            <td>Wählbar: <strong>Anhängen</strong> (erkennt und überspringt identische Duplikate über Titel/Datum/Bereich/Dauer; neue Bereiche werden automatisch angelegt) oder <strong>Bestehende ersetzen</strong> (mit 2-Stufen-Abfrage; Archiv bleibt erhalten).</td>
+            <td>Weiterverarbeitung in LibreOffice Calc / Excel, Aufgabenlisten vorbereiten oder offene Aufgaben austauschen.</td>
+          </tr>
+          <tr>
+            <td><strong>Erledigte Aufgaben (Beleg-CSV)</strong><br><code>erledigt-[zeitraum].csv</code></td>
+            <td>Nur abgehakte Aufgaben &amp; Projekt-Schritte im gewählten Zeitraum (8 Spalten: Datum, Uhrzeit, Titel, Matrix, Art, DauerMin, Bereich, Notiz).</td>
+            <td>Reiner Export (plus <span class="ui-label">Als Text kopieren</span> für die Zwischenablage). Markiert exportierte Tage automatisch als gesichert.</td>
+            <td>Tätigkeitsnachweis, Monatsbeleg zum Abheften oder Kopieren in Berichte/Notizen.</td>
+          </tr>
+          <tr>
+            <td><strong>Komplett-Backup (JSON)</strong><br><code>tagesplaner-komplett-JJJJ-MM-TT.json</code></td>
+            <td>Der gesamte App-Stand: alle offenen Aufgaben, komplettes Archiv inkl. Snapshots, Export-Vermerke, Zeitbudget, Bereiche, Lösch-Vermerke und Hell-/Dunkel-Modus.</td>
+            <td>Ersetzt nach einer <strong>2-Stufen-Sicherheitsabfrage</strong> den gesamten Stand (inkl. automatischer Datenprüfung und Versions-Migration).</td>
+            <td>Regelmäßige lokale Vollsicherung, Offline-Archivierung oder manueller Browser-Umzug.</td>
+          </tr>
+          <tr>
+            <td><strong>Anonyme Vorlagen (Safe-Join JSON)</strong><br><code>tagesplaner-vorlagen-anonym-JJJJ-MM-TT.json</code></td>
+            <td><strong>0 % Personendaten:</strong> ausschließlich deine Bereiche (Kategorien) und dein Wochen-Zeitbudget – garantiert ohne Aufgaben, Notizen oder Archiv.</td>
+            <td><strong>Safe-Join:</strong> Ergänzt ausschließlich fehlende Bereiche, ohne bestehende Daten zu überschreiben. Das Budget wird nur übernommen, wenn die App komplett leer ist.</td>
+            <td>Eigene Arbeitsstruktur sicher mit Kolleginnen, Kollegen oder auf einem neuen Gerät teilen.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="infobox box-tip">
+        <div class="infobox-head">✅ Praxis-Tipp: Clevere Datums-Kurzformen beim eigenen CSV-Import</div>
+        <p>
+          Wenn du eine eigene Aufgabenliste in LibreOffice Calc oder einem Texteditor als CSV vorbereitest, erkennt der Importer sowohl Semikolon (<code>;</code>) als auch Komma (<code>,</code>) automatisch. In der Spalte <code>Datum</code> darfst du neben normalen Daten (<code>2026-12-20</code> oder <code>20.12.2026</code>) sogar dynamische Platzhalter wie <code>HEUTE</code>, <code>MORGEN</code>, <code>GESTERN</code> oder <code>HEUTE+3</code> verwenden – praktisch für wiederkehrende Checklisten!
+        </p>
+      </div>
+
+      <h3>8.3 Das Erledigt-Archiv: Zeitraum wählen, Export-Status &amp; gezielt bereinigen</h3>
+      <p>
+        In der vierten Einstellungs-Jalousie (<strong>Erledigte Aufgaben (Beleg-CSV &amp; Archiv)</strong>) steuerst du deinen gesamten Verlauf nach einem klaren Drei-Schritt-Prinzip:
+      </p>
+      <ol>
+        <li><strong>Zeitraum wählen:</strong> Wähle per Schnell-Button <span class="ui-label">Heute</span>, <span class="ui-label">Aktueller Monat (bis heute)</span>, <span class="ui-label">Letzter Monat</span> oder <span class="ui-label">Gesamter Zeitraum</span> – oder nutze eines der beiden dynamischen Auswahlfelder <strong>„Einzelner Tag aus dem Archiv“</strong> bzw. <strong>„Bestimmter Monat aus dem Archiv“</strong>. Die Auswahllisten zeigen automatisch nur Tage und Monate an, an denen tatsächlich Einträge existieren (inkl. Stückzahl).</li>
+        <li><strong>Status &amp; Sicherungs-Warnung prüfen:</strong> Die blaue Statusbox zeigt exakt, wie viele Einträge erfasst sind. Direkt darunter prüft die App automatisch, ob diese Tage bereits als CSV exportiert wurden: Sind noch ungesicherte Tage dabei, warnt eine gelbe Box (<em>„⚠ Ungesicherte Tage: Für X von Y Tag(en) … wurde noch kein CSV-Export erstellt“</em>).</li>
+        <li><strong>Exportieren, Kopieren oder gezielt löschen:</strong> Mit <span class="ui-label">Auswahl als CSV herunterladen</span> sicherst du den Ausschnitt, mit <span class="ui-label">Als Text kopieren</span> übernimmst du ihn als sauber formatierte Liste in die Zwischenablage, und mit <span class="ui-label">Nur diese Auswahl löschen</span> räumst du exakt diesen Tag oder Monat auf – alle übrigen Archiv-Einträge und deine offenen Aufgaben bleiben unberührt.</li>
+      </ol>
+
+      <h3>8.4 Die stillen Schutzmechanismen gegen Fehlbedienung</h3>
+      <p>
+        Besonders auf Touchscreens passiert es schnell, dass man aus Gewohnheit zweimal an derselben Stelle tippt. Die App schützt deine Daten deshalb mehrstufig:
+      </p>
+      <ul>
+        <li><strong>Zweistufige Sicherheitsabfrage mit Seitenwechsel:</strong> Alle schwerwiegenden Aktionen (Aufgabe löschen, Offenes auf nächsten Tag schieben, Bereich entfernen, CSV ersetzen, JSON-Backup laden, Archiv-Auswahl löschen, Demo entfernen, Sync-Richtungswahl, Zeitmaschinen-Wiederherstellung, Sync trennen und Gefahrenbereich) laufen durch zwei Stufen. In <strong>Stufe 1</strong> sitzt <span class="ui-label">Abbrechen</span> links und der rote Bestätigungs-Button rechts. In <strong>Stufe 2 („Schalter vertauscht“)</strong> wechseln die Buttons bewusst die Seiten: Nun liegt die rote Bestätigung links und das grün hervorgehobene, automatisch vorfokussierte <span class="ui-label">Nein, Abbrechen</span> rechts.</li>
+        <li><strong>Sofort-Rückgängig (<span class="ui-label">↶ Rückgängig</span>):</strong> Nach dem Abhaken, Verschieben, Einsortieren, Zerlegen, Speichern, Löschen einzelner Bereiche oder Synchronisieren bleibt am unteren Rand für gut 5 Sekunden die Undo-Leiste sichtbar und stellt den exakten vorherigen Zustand auf Knopfdruck wieder her.</li>
+        <li><strong>Robuster Dateizugriff am Smartphone:</strong> Blockiert ein mobiles Betriebssystem das direkte Einlesen einer Datei aus einem Cloud-Ordner, meldet die App dies verständlich und empfiehlt, die Datei lokal in den Ordner <em>Downloads</em> mit kurzem Dateinamen zu kopieren.</li>
+      </ul>
+
+      <div class="infobox box-warn">
+        <div class="infobox-head">⚠️ Wichtiger Hinweis: Der Gefahrenbereich in den Einstellungen</div>
+        <p>
+          Am unteren Ende der fünften Einstellungs-Jalousie findest du zwei Reset-Buttons: <span class="ui-label">Alle offenen Aufgaben löschen</span> entfernt nur deine aktuellen Aufgaben (Archiv, Zeitbudget und Bereiche bleiben erhalten, und direkt danach greift noch die Rückgängig-Leiste). <span class="ui-label">Alle lokalen Daten löschen</span> hingegen entfernt den gesamten lokalen Speicher-Eintrag der App und setzt alles auf den leeren Werkszustand zurück. Ein ggf. eingerichteter GitHub-Gist bleibt dabei unangetastet – ein leeres Gerät löscht beim nächsten Sync keine Cloud-Daten, sondern kann deinen Stand wieder aus dem Gist zurückholen. Erstelle dennoch vor einem Reset zur Sicherheit ein <strong>Komplett-Backup (JSON)</strong>.
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- KAPITEL 9: GERÄTE-SYNC & CLOUD-BACKUP (GITHUB-GIST)       -->
+    <!-- ========================================================= -->
+    <section class="chapter" id="kapitel-9">
+      <h2>9. Geräte-Sync &amp; verschlüsseltes Cloud-Backup (GitHub-Gist)</h2>
+
+      <h3>9.1 Wie der Sync funktioniert – verständlich erklärt (ohne Vorkenntnisse)</h3>
+      <p>
+        Ab Version <strong>v1.2.0</strong> enthält der Tagesplaner in den Einstellungen die neue, komplett optionale Jalousie <strong>„Geräte-Synchronisation (GitHub-Gist, optional)“</strong>. Damit kannst du deine Aufgaben und dein Archiv auf Knopfdruck zwischen <strong>mehreren Geräten</strong> (z. B. PC, Smartphone und Tablet) synchron halten – oder die Funktion auf nur einem einzigen Gerät als <strong>automatisch versioniertes, verschlüsseltes Online-Backup</strong> nutzen.
+      </p>
+      <p>
+        Das Besondere daran: Es gibt <strong>keinen zentralen Server des Entwicklers</strong>. Die App bringt lediglich das leere Werkzeug mit. Wenn du die Funktion einschalten möchtest, verbindest du sie mit <strong>deinem eigenen kostenlosen GitHub-Konto</strong> (<em>„Bring Your Own Storage“</em>). Dort legt die App ganz automatisch eine einzelne, unsichtbare Textdatei – einen sogenannten <strong>privaten Gist</strong> (<code>tagesplaner-sync.enc.json</code>) – als digitales Schließfach an.
+      </p>
+
+      <div class="infobox box-why">
+        <div class="infobox-head">💡 Warum &amp; Hintergrund: Zero-Knowledge-Verschlüsselung &amp; rein manueller Betrieb</div>
+        <p>
+          Bevor auch nur ein einziges Zeichen dein Gerät verlässt, verschlüsselt dein Browser alle Aufgaben, Notizen, Bereiche und dein Archiv direkt lokal mit <strong>AES-256-GCM</strong> und einer Schlüsselableitung über <strong>PBKDF2-SHA256 (150.000 Durchläufe)</strong> aus deiner selbst gewählten Sync-PIN (inklusive frischem zufälligem <em>Salt</em> und <em>IV</em> bei jedem Upload). Selbst GitHub sieht in deinem privaten Gist ausschließlich unlesbaren Buchstabensalat (<em>Zero-Knowledge</em>) – der Entwickler der App hat ohnehin niemals Zugriff auf dein Konto, dein Token oder deine Daten.
+        </p>
+        <p>
+          Gleichzeitig bleibt deine App im Alltag zu <strong>100 % offline</strong>: Es gibt keinerlei Hintergrund-Verbindungen oder automatisches Dauerfunken. Erst in der Sekunde, in der du bewusst auf <span class="ui-label">🔄 Sync</span> tippst, baut dein Browser kurz Verbindung zu deinem GitHub-Gist auf. Bist du im Funkloch, arbeitest du völlig normal weiter und synchronisierst einfach später, sobald wieder Empfang da ist.
+        </p>
+      </div>
+
+      <div class="infobox box-warn">
+        <div class="infobox-head">⚠️ Wichtige Voraussetzung: Aufruf über HTTPS</div>
+        <p>
+          Die sichere Web-Crypto-Verschlüsselung (<code>window.crypto.subtle</code>) und der Kamera-Zugriff für den QR-Scanner werden von modernen Browsern aus Sicherheitsgründen nur auf verschlüsselten Seiten (<code>https://…</code>, z. B. <code>https://konzept23.github.io/tagesplaner/</code>) oder auf <code>localhost</code> freigegeben. Öffnest du die HTML-Datei nur lokal über <code>file://</code>, blockiert die App bewusst jede unverschlüsselte Übertragung und zeigt einen klaren Hinweis an.
+        </p>
+      </div>
+
+      <h3>9.2 Schritt-für-Schritt für Einsteiger: Kostenloses GitHub-Konto anlegen</h3>
+      <p>
+        Du brauchst keinerlei Programmierkenntnisse, um ein kostenloses GitHub-Konto einzurichten. Viele Nutzer legen sich dafür bewusst ein <strong>separates, eigenes Konto</strong> nur für ihre persönlichen App-Daten an (oder nutzen ein bereits bestehendes Konto). Du musst auf GitHub danach <strong>keine Projekte, keine Ordner und keine Dateien von Hand erstellen</strong> – das erledigt der Tagesplaner später vollautomatisch.
+      </p>
+
+      <div class="step-card">
+        <div class="step-card-head">Schritt 1: GitHub-Startseite öffnen &amp; Registrierung starten</div>
+        <p>
+          Öffne am PC (dort tippt es sich am bequemsten) im Browser die Adresse <code>https://github.com</code> und klicke oben rechts auf den Button <span class="ui-label">Sign up</span> (Registrieren).
+        </p>
+        <div class="step-check">✓ Kontrolle: Es erscheint das Anmeldeformular von GitHub (E-Mail, Passwort, Benutzername).</div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-card-head">Schritt 2: E-Mail, Passwort und Benutzernamen eintragen</div>
+        <p>
+          Trage eine eigene, erreichbare <strong>E-Mail-Adresse</strong> ein (für ein separates Sync-Konto kannst du eine eigene E-Mail-Adresse verwenden). Wähle ein sicheres <strong>Passwort</strong> (mindestens 15 Zeichen oder mindestens 8 Zeichen mit Zahl und Kleinbuchstabe) und einen beliebigen freien <strong>Benutzernamen</strong> (z. B. <code>mein-planer-sync</code> – nur Buchstaben, Zahlen und Bindestriche). Der Haken für Werbe-E-Mails (<em>Email preferences</em>) kann leer bleiben.
+        </p>
+        <div class="step-check">✓ Kontrolle: Neben E-Mail, Passwort und Benutzername erscheinen keine roten Fehlermeldungen mehr.</div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-card-head">Schritt 3: Sicherheits-Rätsel lösen &amp; E-Mail-Code bestätigen</div>
+        <p>
+          Klicke auf <span class="ui-label">Create account</span> (bzw. <span class="ui-label">Continue</span>) und löse das kurze Bilderrätsel zur Bestätigung, dass du ein Mensch bist. Direkt danach schickt GitHub dir eine E-Mail mit einem <strong>8-stelligen Bestätigungscode</strong>. Tippe diesen Code auf der GitHub-Seite ein.
+        </p>
+        <div class="step-check">✓ Kontrolle: Nach Eingabe des Codes leitet GitHub dich automatisch in dein neues Konto weiter.</div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-card-head">Schritt 4: Optionale Umfrage überspringen</div>
+        <p>
+          Falls GitHub dich kurz nach Teamgröße oder Interessen fragt, scrolle einfach ganz nach unten und klicke auf <span class="ui-label">Skip personalization</span> (Überspringen). Der kostenlose Tarif (<em>Free</em>) ist standardmäßig aktiv – eine Kreditkarte oder Zahlungsdaten werden niemals benötigt.
+        </p>
+        <div class="step-check">✓ Kontrolle: Du bist auf GitHub angemeldet und siehst oben rechts dein kleines rundes Profil-Symbol.</div>
+      </div>
+
+      <h3>9.3 Schritt-für-Schritt: Den persönlichen Zugangsschlüssel (Token) erzeugen</h3>
+      <p>
+        Damit dein Tagesplaner auf dein privates Gist-Schließfach zugreifen darf, ohne dass du dein echtes GitHub-Passwort in der App speichern musst, erzeugst du jetzt einmalig einen <strong>eingeschränkten Zugangsschlüssel (Personal Access Token – classic)</strong>. Er erhält <strong>ausschließlich das eine Recht <code>gist</code></strong> und kann sonst nichts in deinem Konto verändern.
+      </p>
+
+      <div class="step-card">
+        <div class="step-card-head">Schritt 1: Token-Verwaltung auf GitHub öffnen</div>
+        <p>
+          Klicke auf GitHub oben rechts auf dein <strong>Profilbild ➔ Settings</strong>. Scrolle in der linken Seitenleiste ganz nach unten zu <strong>Developer settings</strong> und klicke dort auf <strong>Personal access tokens ➔ Tokens (classic)</strong>. <em>Abkürzung:</em> Wenn du angemeldet bist, führt dich der Direktlink <code>https://github.com/settings/tokens</code> sofort an die exakte Stelle.
+        </p>
+        <div class="step-check">✓ Kontrolle: Oben steht die Überschrift „Personal access tokens (classic)“ und rechts der Button „Generate new token“.</div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-card-head">Schritt 2: Neues klassisches Token anlegen</div>
+        <p>
+          Klicke rechts auf <span class="ui-label">Generate new token</span> und wähle im Aufklappmenü unbedingt <span class="ui-label">Generate new token (classic)</span> (die neuere Variante „Fine-grained tokens“ unterstützt Gists derzeit noch nicht). Bestätige ggf. kurz dein GitHub-Passwort.
+        </p>
+        <div class="step-check">✓ Kontrolle: Das Formular „New personal access token (classic)“ mit den Bereichen Note, Expiration und Select scopes öffnet sich.</div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-card-head">Schritt 3: Namen und Gültigkeit wählen</div>
+        <p>
+          Trage bei <strong>Note</strong> einen leicht erkennbaren Namen ein, z. B. <code>Tagesplaner_Sync</code>. Wähle bei <strong>Expiration</strong> (Ablaufdatum) für den bequemen Dauerbetrieb <span class="ui-label">No expiration</span> (GitHub zeigt dabei nur einen normalen Hinweis an) – oder eine feste Laufzeit wie <em>1 year</em>, wenn du den Schlüssel regelmäßig erneuern möchtest. <em>Hinweis:</em> Selbst bei „No expiration“ löscht GitHub ein Token automatisch, wenn es 12 Monate am Stück gar nicht benutzt wird.
+        </p>
+        <div class="step-check">✓ Kontrolle: Unter Note steht dein Name und unter Expiration deine gewünschte Laufzeit.</div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-card-head">Schritt 4: Ausschließlich den EINEN Haken bei „gist“ setzen</div>
+        <p>
+          Scrolle in der langen Liste <strong>Select scopes</strong> ungefähr bis zur Mitte (direkt zwischen <code>admin:org_hook</code> und <code>notifications</code>). Setze <strong>ausschließlich</strong> ein Häkchen bei <strong><code>gist</code></strong> (<em>Create gists</em>). Lass alle anderen Kästchen (wie <code>repo</code>, <code>workflow</code>, <code>user</code> oder <code>delete_repo</code>) komplett leer!
+        </p>
+        <div class="step-check">✓ Kontrolle: In der gesamten Liste ist wirklich nur das eine Kästchen vor „gist“ blau abgehakt.</div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-card-head">Schritt 5: Token erzeugen und sofort sicher ablegen</div>
+        <p>
+          Scrolle ganz nach unten und klicke auf den grünen Button <span class="ui-label">Generate token</span>. Auf der nächsten Seite zeigt GitHub deinen fertigen Schlüssel an – er beginnt mit <code>ghp_…</code>. Klicke sofort auf das kleine <strong>Kopier-Symbol</strong> daneben und bewahre ihn an einem sicheren Ort auf (z. B. Passwortmanager oder lokale Notiz – niemals öffentlich weitergeben!).
+        </p>
+        <div class="step-check">✓ Kontrolle: In deiner Zwischenablage liegt eine Zeichenfolge, die mit „ghp_“ beginnt. Achtung: Sobald du diese GitHub-Seite verlässt, zeigt GitHub den Text nie wieder im Klartext an (bei Verlust kannst du aber jederzeit einfach ein neues Token erzeugen).</div>
+      </div>
+
+      <h3>9.4 Einrichtung auf dem ersten Gerät (auch als reines Cloud-Backup)</h3>
+      <p>
+        Nun verbindest du dein erstes Gerät mit deinem neuen Token. Das funktioniert sowohl, wenn du <strong>nur ein einziges Gerät als verschlüsseltes Cloud-Backup</strong> absichern möchtest, als auch als Ausgangspunkt für die Synchronisation mit Handy und Tablet.
+      </p>
+
+      <div class="infobox box-tip">
+        <div class="infobox-head">✅ Praxis-Tipp: Am PC starten – dann musst du am Handy nichts abtippen!</div>
+        <p>
+          Liegen deine echten Aufgaben bisher alle auf dem Smartphone, du möchtest das lange <code>ghp_…</code>-Token aber ungern auf der kleinen Handy-Tastatur eintippen? Kein Problem! Richte den Sync einfach zuerst im <strong>leeren Tagesplaner am PC</strong> ein (verändere dort vorher nicht das Zeitbudget), zeige den QR-Code an und scanne ihn mit dem Smartphone. Weil ein leeres Gerät keine Löschbefehle enthält, löscht der PC <strong>nichts</strong> auf deinem Handy – dein Smartphone lädt seine Aufgaben sauber verschlüsselt in den Gist, und nach einem Klick auf <span class="ui-label">🔄 Sync</span> am PC sind beide Geräte sofort identisch!
+        </p>
+      </div>
+
+      <div class="infobox box-flow">
+        <div class="infobox-head">🧭 Ablauf / Klickpfad: Erstgerät einrichten</div>
+        <ol>
+          <li>Öffne den Tagesplaner (v1.2.0) über HTTPS (<code>https://konzept23.github.io/tagesplaner/</code>).</li>
+          <li>Wechsle auf <span class="ui-label">Einstellungen</span> und klappe die sechste Jalousie <strong>„Geräte-Synchronisation (GitHub-Gist, optional)“</strong> auf.</li>
+          <li>Füge im Feld <strong>GitHub Personal Access Token</strong> dein kopiertes <code>ghp_…</code>-Token ein (über <span class="ui-label">👁</span> kannst du es kurz sichtbar machen).</li>
+          <li>Lass das Feld <strong>Gist-ID</strong> beim allerersten Gerät unbedingt <strong>leer</strong> – die App legt deinen privaten Gist gleich selbstständig an und trägt die neue ID automatisch ein.</li>
+          <li>Wähle im Feld <strong>Sync-PIN / Passphrase</strong> dein persönliches Verschlüsselungskennwort (technisch ab 4 Zeichen, <strong>empfohlen mindestens 6–8 Zeichen oder ein kurzes Passwort</strong>, da die Datei verschlüsselt in der Cloud liegt). Merke dir diese PIN gut – sie wird für jedes weitere Gerät benötigt!</li>
+          <li><strong>Haken „Fremder / geteilter PC“:</strong> Auf deinem <em>eigenen</em> PC oder Handy lässt du dieses Kästchen <strong>leer</strong>, damit du künftig mit nur einem Klick synchronisieren kannst. Setze den Haken ausschließlich auf fremden oder gemeinsam genutzten Rechnern (dann merkt sich der Browser die PIN nur bis zum Schließen des Tabs im <code>sessionStorage</code>).</li>
+          <li>Klicke auf <span class="ui-label">Speichern &amp; Synchronisieren</span>.</li>
+        </ol>
+      </div>
+
+      <p>
+        Nach ein bis zwei Sekunden färbt sich die Statuskarte grün (<em>„Status: Verbunden &amp; aktuell (AES-256-GCM verschlüsselt)“</em>), das Feld <strong>Gist-ID</strong> ist automatisch ausgefüllt und oben rechts in der Kopfzeile erscheint der neue Button <span class="ui-label">🔄 Sync</span>. Sobald du später lokal Aufgaben änderst, erscheint an diesem Button ein kleiner gelber Punkt als freundliche Erinnerung, dass ungesyncte Änderungen vorliegen.
+      </p>
+
+      <h4>Nutzung als reines verschlüsseltes Cloud-Backup (nur 1 Gerät)</h4>
+      <p>
+        Wenn du den Tagesplaner nur auf einem einzigen Smartphone oder PC nutzt, bist du nach diesen sieben Schritten bereits komplett fertig! Immer wenn du abends oder am Wochenende auf <span class="ui-label">🔄 Sync</span> tippst, legt die App eine frische, verschlüsselte Sicherung in deinem privaten GitHub-Gist ab. Geht dein Handy jemals kaputt oder werden deine Browserdaten versehentlich gelöscht, trägst du auf dem neuen Gerät einfach dein Token, deine Gist-ID (notiere sie dir sicherheitshalber zusammen mit dem Token) und deine Sync-PIN ein – und mit einem Klick ist dein gesamter Planer wieder da.
+      </p>
+
+      <h3>9.5 Zweitgerät koppeln (Handy, Tablet oder zweiter PC) per QR-Code</h3>
+      <p>
+        Damit du weder das lange Token noch die Gist-ID auf deinem Smartphone oder Tablet abtippen musst, bringt der Tagesplaner sowohl einen lokalen <strong>QR-Code-Generator</strong> als auch einen <strong>universellen Kamera-QR-Scanner</strong> direkt eingebaut mit – ganz ohne externe Apps oder Online-Dienste.
+      </p>
+
+      <div class="infobox box-flow">
+        <div class="infobox-head">🧭 Ablauf / Klickpfad: Zweitgerät in 20 Sekunden verbinden</div>
+        <ol>
+          <li><strong>Am Erstgerät (z. B. PC):</strong> Klappe unter <span class="ui-label">Einstellungen</span> die Jalousie <em>„Geräte-Synchronisation“</em> auf und klicke direkt unter der grünen Statuskarte auf <span class="ui-label">📱 Zweitgerät koppeln (QR)</span>. Auf dem Bildschirm erscheint ein scharfer QR-Code sowie darunter ein Text-Kopplungs-Code (<code>TP2SYNC:…</code>).</li>
+          <li><strong>Am Zweitgerät (z. B. Handy / Tablet):</strong> Öffne ebenfalls die App über HTTPS, gehe auf <span class="ui-label">Einstellungen ➔ Geräte-Synchronisation</span> und tippe auf <span class="ui-label">📷 QR-Code scannen (Zweitgerät)</span>. Erlaube dem Browser kurz den Kamerazugriff und halte die Rückkamera ruhig auf den QR-Code am PC. <em>(Funktioniert dank integriertem Universal-Scanner sowohl in Android-Chrome als auch in Firefox und auf iPhone/iPad. Hat dein Zweitgerät keine Kamera, kopierst du am PC per <span class="ui-label">Code kopieren</span> den <code>TP2SYNC:…</code>-Code und fügst ihn am Zweitgerät im Scanner-Fenster unten bei „Oder Kopplungs-Code direkt einfügen“ ➔ <span class="ui-label">Übernehmen</span> ein.)</em></li>
+          <li><strong>Sync-PIN eingeben:</strong> Direkt nach dem Scan öffnet sich am Zweitgerät das Fenster <strong>„🔒 Sync-PIN eingeben“</strong>. Gib genau die Sync-PIN ein, die du am Erstgerät festgelegt hast, und tippe auf <span class="ui-label">Bestätigen &amp; Sync</span>.</li>
+          <li><strong>Fertig:</strong> Beide Geräte greifen ab sofort auf denselben verschlüsselten Gist zu und zeigen oben rechts den <span class="ui-label">🔄 Sync</span>-Button. <em>(Hast du wie im Praxis-Tipp zuerst am leeren PC gestartet, klicke jetzt am PC noch einmal auf <span class="ui-label">🔄 Sync</span>, um die frisch hochgeladenen Handy-Aufgaben herunterzuladen.)</em></li>
+        </ol>
+      </div>
+
+      <div class="infobox box-why">
+        <div class="infobox-head">💡 Warum &amp; Hintergrund: Warum die Sync-PIN niemals im QR-Code steckt</div>
+        <p>
+          Der QR-Code und der <code>TP2SYNC:…</code>-Kopplungs-Code übertragen bewusst ausschließlich dein GitHub-Token und die Gist-ID – <strong>niemals deine Sync-PIN</strong>. Selbst wenn jemand unbemerkt deinen Bildschirm abfotografieren oder den Kopplungs-Code abfangen würde, könnte diese Person deine Aufgaben ohne deine separat eingegebene Sync-PIN nicht entschlüsseln.
+        </p>
+      </div>
+
+      <h3>9.6 Alltag, Merge-Logik &amp; das dreifache Sicherheitsnetz</h3>
+      <p>
+        Im normalen Alltag arbeitest du flexibel mal am Smartphone und mal am PC. Wenn du anschließend auf <span class="ui-label">🔄 Sync</span> (oder in den Einstellungen auf <span class="ui-label">🔄 Jetzt zusammenführen (Sync)</span>) klickst, überschreibt die App nicht blind das andere Gerät, sondern führt beide Stände intelligent zusammen (<strong>Merge</strong>):
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 26%;">Datenbereich</th>
+            <th>Wie die Merge-Engine beide Geräte zusammenführt</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Offene Aufgaben</strong></td>
+            <td>Abgleich über eindeutige <code>id</code> und Zeitstempel <code>letzteBearbeitung</code>. Neue Aufgaben beider Geräte werden ergänzt; wurde dieselbe Aufgabe auf beiden Geräten bearbeitet, gewinnt die neuere Änderung.</td>
+          </tr>
+          <tr>
+            <td><strong>Bewusst gelöschte Aufgaben</strong></td>
+            <td>Löschst du aktiv eine Aufgabe, merkt sich die App deren ID samt Zeitstempel für 90 Tage in einer internen Löschliste (<code>deletedIds</code> / „Grabstein“), damit sie beim nächsten Sync nicht vom anderen Gerät als „Zombie“ zurückkehrt.</td>
+          </tr>
+          <tr>
+            <td><strong>Leeres oder zurückgesetztes Gerät</strong></td>
+            <td>Ein neues Gerät oder ein geleerter Browser besitzt eine <em>leere</em> Löschliste. Beim Sync wird in der Cloud daher <strong>nichts gelöscht</strong> – stattdessen lädt die App deinen kompletten Stand wie aus einem Backup wieder herunter.</td>
+          </tr>
+          <tr>
+            <td><strong>Erledigt-Archiv &amp; Abhaken</strong></td>
+            <td>Alle Archiv-Einträge beider Geräte werden vereinigt. Wurde eine endliche Aufgabe auf Gerät A bereits abgehakt und liegt auf Gerät B noch offen, erkennt der Abgleich dies über die Aufgaben-ID und entfernt sie auf Gerät B automatisch aus der offenen Liste.</td>
+          </tr>
+          <tr>
+            <td><strong>Bereiche &amp; Export-Vermerke</strong></td>
+            <td>Eigene Bereiche (<code>kategorien</code>) werden nach dem Safe-Join-Prinzip ergänzt; bereits exportierte Archiv-Tage (<code>exportedDays</code>) werden aus beiden Geräten vereinigt.</td>
+          </tr>
+          <tr>
+            <td><strong>Wochen-Zeitbudget</strong></td>
+            <td>Der neuere Änderungs-Zeitstempel (<code>budgetUpdatedAt</code>) gewinnt. Ist das lokale Gerät komplett leer, übernimmt es automatisch das Budget aus der Cloud.</td>
+          </tr>
+          <tr>
+            <td><strong>Demo-Daten &amp; Farbmodus</strong></td>
+            <td>Markierte <span class="badge badge-warn">DEMO</span>-Einträge und dein gewählter Hell-/Dunkel-Modus bleiben strikt <strong>lokal auf dem jeweiligen Gerät</strong> und werden nicht mit synchronisiert.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h4>Die drei eingebauten Sicherheitsnetze (Anki-Prinzip, Bremse &amp; Zeitmaschine)</h4>
+      <p>
+        Was passiert, wenn du einmal versehentlich wichtige Aufgaben gelöscht hast oder einen älteren Stand zurückbrauchst? Genau für diese Momente besitzt der Sync – zusätzlich zum sofortigen <span class="ui-label">↶ Rückgängig</span> im Toast – drei gestaffelte Sicherheitsnetze:
+      </p>
+
+      <div class="card-grid-2">
+        <div class="mini-card">
+          <h4>1. Richtungswahl (Anki-Prinzip)</h4>
+          <p>
+            In der Sync-Jalousie liegen im gelben Kasten zwei Einbahnstraßen-Buttons (jeweils mit 2-Stufen-Abfrage):
+          </p>
+          <ul>
+            <li><span class="ui-label">⬇️ Cloud → Gerät</span>: Verwirft deinen aktuellen lokalen Stand und holt 1:1 den sauberen Stand aus deinem GitHub-Gist zurück (ideal, wenn du lokal versehentlich etwas gelöscht und noch <em>nicht</em> gesynct hast).</li>
+            <li><span class="ui-label">⬆️ Gerät → Cloud</span>: Überschreibt den Cloud-Stand 1:1 mit deinem aktuellen Gerät (ideal nach einer Zeitmaschinen-Wiederherstellung).</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h4>2. Automatische Massenlösch-Bremse</h4>
+          <p>
+            Würde ein regulärer Sync plötzlich <strong>mehr als 50 % deiner offenen Aufgaben</strong> entfernen (sobald eine Seite mindestens 4 Aufgaben enthält), stoppt die App den Vorgang automatisch! Im Fenster <strong>„⚠️ Sicherheitsstopp beim Synchronisieren“</strong> siehst du die genauen Stückzahlen von Gerät und Cloud nebeneinander und entscheidest bewusst zwischen <em>Cloud behalten</em>, <em>Lokal behalten</em>, <em>Trotzdem zusammenführen</em> oder <em>Abbrechen</em>.
+          </p>
+        </div>
+      </div>
+
+      <div class="mini-card" style="margin-bottom: 16px;">
+        <h4>3. 🕰️ Gist-Zeitmaschine (Frühere Stände wiederherstellen)</h4>
+        <p>
+          Selbst wenn du einen Fehler erst bemerkst, <em>nachdem</em> du bereits synchronisiert hast, ist nichts verloren: Jeder GitHub-Gist ist im Hintergrund ein echtes Versions-Archiv und hebt automatisch jede frühere Sync-Version mit Datum und Uhrzeit auf. Klicke in der Sync-Jalousie auf <span class="ui-label">🕰️ Frühere Stände laden</span>, wähle aus der Liste der letzten bis zu 20 gespeicherten Stände den gewünschten Zeitpunkt und tippe auf <span class="ui-label">Wiederherstellen</span>. Die App entschlüsselt diese historische Version und lädt sie lokal auf dein Gerät. Prüfe in Ruhe, ob alles wieder da ist – und wenn du diesen Zustand dauerhaft zur neuen Cloud-Version machen möchtest, klickst du anschließend einfach auf <span class="ui-label">⬆️ Gerät → Cloud</span>.
+        </p>
+      </div>
+
+      <h4>Sync auf einem Gerät wieder trennen</h4>
+      <p>
+        Möchtest du ein Gerät nicht mehr abgleichen (z. B. vor dem Verkauf eines Smartphones), klickst du ganz unten in der Sync-Jalousie auf <span class="ui-label">Sync auf diesem Gerät trennen</span>. Nach der 2-Stufen-Bestätigung löscht die App Token, Gist-ID und PIN aus diesem Browser – deine lokalen Aufgaben sowie dein GitHub-Gist bleiben dabei vollständig erhalten.
+      </p>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- KAPITEL 10: RECHTLICHES, DATENSCHUTZ, LIZENZ & SUPPORT    -->
+    <!-- ========================================================= -->
+    <section class="chapter" id="kapitel-10">
+      <h2>10. Rechtliches, Datenschutz, Lizenz &amp; Unterstützung</h2>
+
+      <h3>10.1 Entwickler-Impressum (gem. § 5 DDG)</h3>
+      <p>
+        <strong>Heiko Limbeck (Konzept23)</strong><br>
+        Lindenstraße 61<br>
+        53945 Blankenheim, Deutschland<br>
+        Web: <a href="https://www.konzept23.de" target="_blank" rel="noopener noreferrer">www.konzept23.de</a> &nbsp;|&nbsp;
+        E-Mail: <a href="mailto:info@konzept23.de">info@konzept23.de</a>
+      </p>
+      <p>
+        <em>Haftungsausschluss:</em> Diese WebApp dient der persönlichen Selbstorganisation und wird unentgeltlich „wie besehen“ bereitgestellt. Für die rechtzeitige Einhaltung von Terminen und Fristen, die Verwahrung eigener Sync-Zugangsdaten/PINs sowie für regelmäßige eigene Datensicherungen (JSON-/CSV-Backup) ist ausschließlich die nutzende Person selbst verantwortlich. Eine Haftung für Datenverlust im lokalen Browser-Speicher oder in externen Nutzerkonten (z. B. durch Löschen von Browserdaten, vergessene Sync-PIN oder Gerätedefekt) ist ausgeschlossen.
+      </p>
+
+      <h3>10.2 Datenschutz (DSGVO)</h3>
+      <p>
+        Die App folgt dem Prinzip der strikten <strong>Datenminimierung (Art. 5, 25 DSGVO)</strong>. Je nach Nutzungsart gelten folgende datenschutzrechtliche Rahmenbedingungen:
+      </p>
+      <ul>
+        <li><strong>100 % lokale Offline-Nutzung (Zero-Server):</strong> Standardmäßig werden alle Aufgaben, Stand-Notizen, Bereiche, Zeitbudgets und Archiv-Einträge ausschließlich lokal im Speicher deines eigenen Browsers (<code>localStorage</code>) abgelegt. Es gibt keine Benutzerkonten beim Entwickler, keine Cookies, kein Tracking, keine Werbung, keine externen Schriftarten (System-Font-Stack) und keine nachgeladenen CDNs. Bei lokaler Nutzung der gespeicherten HTML-Datei (<code>file://</code>) oder im Offline-Betrieb ohne aktiven Sync findet keinerlei Serverkontakt statt.</li>
+        <li><strong>Optionaler verschlüsselter Geräte-Sync (eigenes GitHub-Konto):</strong> Die Funktion <em>„Geräte-Synchronisation“</em> ist standardmäßig inaktiv und erzeugt keinen Hintergrund-Traffic. Erst wenn du selbst aktiv dein eigenes GitHub-Token und eine eigene Sync-PIN einträgst und manuell auf <span class="ui-label">🔄 Sync</span> klickst, verschlüsselt dein Browser deine Daten lokal per <strong>AES-256-GCM</strong> (PBKDF2-SHA256, 150.000 Iterationen) und überträgt ausschließlich den verschlüsselten Chiffretext direkt an die API deines eigenen GitHub-Kontos (<code>api.github.com</code>). Der Entwickler dieser App erhält zu keinem Zeitpunkt Zugriff auf deine Daten, dein Token oder deine PIN. Der Kamera-Zugriff beim QR-Code-Scan erfolgt rein lokal im Browser zur Erkennung des Kopplungs-Codes; es werden weder Bilder gespeichert noch übertragen.</li>
+        <li><strong>Optionaler Online-Aufruf über GitHub Pages:</strong> Rufst du die App online über GitHub Pages auf, verarbeitet der Hoster (GitHub Inc.) beim Ausliefern der statischen Dateien technisch bedingt Server-Logfiles (z. B. IP-Adresse, Zeitpunkt, Browser-Kennung). Deine eigentlichen Aufgaben-, Notiz- und Planungsdaten verlassen dabei dennoch niemals dein Endgerät, solange kein eigener Sync ausgelöst wird.</li>
+        <li><strong>Betroffenenrechte &amp; Datenkontrolle (Art. 17 DSGVO):</strong> Da sämtliche Inhalte lokal bei dir (bzw. optional verschlüsselt in deinem eigenen GitHub-Gist) liegen, kannst du sie jederzeit vollständig einsehen, als JSON- oder CSV-Datei exportieren sowie einzeln, zeitraumbezogen oder komplett (<em>„Alle lokalen Daten löschen“</em>) entfernen. Bitte erfasse im Sinne der Datensparsamkeit keine unnötigen sensiblen oder personenbezogenen Daten Dritter in den Textfeldern.</li>
+        <li><strong>Externe Links:</strong> Die App und dieses Handbuch enthalten ausschließlich klar gekennzeichnete externe Links (z. B. zu GitHub, konzept23.de und Ko-fi). Eine Verbindung zu diesen externen Diensten entsteht erst dann, wenn du aktiv auf den jeweiligen Link klickst.</li>
+      </ul>
+
+      <h3>10.3 Open-Source-Lizenz (MIT License)</h3>
+      <p>
+        Der <strong>Tageszettel &amp; Eisenhower-Planer</strong> steht als freie Open-Source-Software unter der <strong>MIT-Lizenz</strong>. Du darfst den Code kostenlos nutzen, kopieren, weitergeben und für eigene Zwecke anpassen – unter der Bedingung, dass der ursprüngliche Urheberrechts- und Lizenzvermerk (<strong>Heiko Limbeck / Konzept23</strong>) in allen Kopien und wesentlichen Teilen erhalten bleibt. Bei Modifikationen oder Weiterentwicklungen wird ausdrücklich um eine sichtbare Nennung als ursprünglicher Entwickler gebeten. <strong>Wichtiger Hinweis:</strong> Wer eine eigene oder modifizierte Fassung öffentlich im Internet bereitstellt, muss im Impressum verpflichtend die eigenen Anbieterangaben eintragen.
+      </p>
+
+      <pre class="license-block">MIT License
+
+Copyright (c) 2026 Heiko Limbeck / Konzept23
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+
+      <h3>10.4 Quellcode &amp; freiwillige Unterstützung</h3>
+      <div class="support-card">
+        <h4>☕ Kostenlos, werbefrei &amp; Open Source</h4>
+        <p>
+          Der <strong>Tageszettel &amp; Eisenhower-Planer</strong> bleibt dauerhaft kostenlos, werbefrei und ohne Tracking. Den vollständigen offenen Quellcode, Updates und weitere Dateien findest du im offiziellen GitHub-Repository:
+        </p>
+        <p>
+          <strong>GitHub-Repository:</strong> <a href="https://github.com/Konzept23/tagesplaner" target="_blank" rel="noopener noreferrer">https://github.com/Konzept23/tagesplaner</a>
+        </p>
+        <p>
+          Wenn dir die App und dieses Handbuch im Alltag spürbar weiterhelfen, freue ich mich über eine kleine freiwillige Unterstützung in Form eines virtuellen Kaffees für Entwicklung und Pflege:
+        </p>
+        <p style="margin-bottom: 0;">
+          <strong>Freiwillige Unterstützung (virtueller Kaffee via Ko-fi):</strong> <a href="https://ko-fi.com/heikolimbeck" target="_blank" rel="noopener noreferrer">https://ko-fi.com/heikolimbeck</a>
+        </p>
+      </div>
+    </section>
+
+    <footer class="doc-footer">
+      Benutzerhandbuch zum Tageszettel &amp; Eisenhower-Planer (v1.2.0) • Heiko Limbeck / Konzept23 • Druckfertige Single-File-HTML-Vorlage
+    </footer>
+
+  </main>
+</body>
+</html>
